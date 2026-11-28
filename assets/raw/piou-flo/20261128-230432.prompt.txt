@@ -1,0 +1,20 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of separate body parts for a cute, round, lemon-yellow chick-and-flower creature. Do not draw the creature's body itself, only the parts listed below. Arrange exactly 6 parts in a neat grid of 2 rows and 3 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Eye white: one large, slightly tall oval eyeball, sclera only, with NO pupil and NO iris. Soft milky white with a faint cool lilac shading along the bottom edge and a glossy highlight at the top-left. Proportions about 1 wide by 1.15 tall.
+2. Pupil: one glossy, very dark plum-black disc (#1E0E26) with a big round white highlight at the top-right and a tiny second highlight at the bottom-left.
+3. Upper beak: a small, rounded, candy-orange triangle (#FF9F43) pointing up, with a flat, straight bottom edge.
+
+Bottom row, left to right:
+4. Lower beak: a slightly smaller, rounded, deeper orange triangle (#F28A2E) pointing down, with a flat, straight top edge.
+5. Foot: one chubby, rounded chick foot seen from the front, three soft round toes side by side, in candy orange (#FF9F43), flat bottom.
+6. Flower: a cute six-petal flower seen from the front, petals in soft candy pink (#FF9CC2), with a glossy round yellow centre (#FFD23F).
+
+Art direction shared by every Tamashi sprite sheet.
+
+Kawaii mobile-game parts for soft jelly creatures. Material: glossy, slightly translucent gummy candy, like soft jelly sweets. Gentle inner glow, smooth soft gradients, one soft specular highlight on the top-left (light comes from the top-left). No hard black outlines: at most a thin edge a little darker than the part's own colour. Pastel candy palette, clean painterly rendering with crisp, clean silhouettes that are easy to cut out.
+
+Strict front view, orthographic, no perspective tilt. No cast shadows, no ground, no scenery, no text, no numbers, no labels, no watermark. Every part is completely separate, with a lot of empty space around it: parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in that cell.
