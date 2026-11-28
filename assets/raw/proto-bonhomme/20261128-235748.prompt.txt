@@ -1,0 +1,13 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of separate parts for a cute, round jelly-candy character that has floating hands and feet like a classic cartoon platformer hero (no arms and no legs). Do not draw any face. Arrange exactly 3 parts side by side in one row, each centred in its own third of the image, as large as the cell allows:
+1. Body: a round, slightly pear-shaped glossy gummy body in soft mint green, front view, completely smooth: NO face, NO eyes, NO mouth, NO arms, NO legs, with a small curl of jelly on top of the head.
+2. Hand: one chunky white cartoon glove hand with four rounded fingers, palm facing the viewer, fingers pointing up, thumb on the right side.
+3. Foot: one chubby rounded foot like a soft sneaker, coral pink with a white sole, seen from the side, toe pointing to the left, flat sole at the bottom.
+
+Art direction shared by every Tamashi sprite sheet.
+
+Kawaii mobile-game parts for soft jelly creatures. Material: glossy, slightly translucent gummy candy, like soft jelly sweets. Gentle inner glow, smooth soft gradients, one soft specular highlight on the top-left (light comes from the top-left). No hard black outlines: at most a thin edge a little darker than the part's own colour. Pastel candy palette, clean painterly rendering with crisp, clean silhouettes that are easy to cut out.
+
+Strict front view, orthographic, no perspective tilt. No cast shadows, no ground, no scenery, no text, no numbers, no labels, no watermark. Every part is completely separate, with a lot of empty space around it: parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in that cell.

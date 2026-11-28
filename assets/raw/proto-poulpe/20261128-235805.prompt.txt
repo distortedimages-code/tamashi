@@ -1,0 +1,13 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of separate parts for a cute, round jelly-candy octopus. Do not draw any face. Arrange exactly 3 parts side by side in one row, each centred in its own third of the image, as large as the cell allows:
+1. Body: a round dome-shaped octopus head and mantle, glossy lilac-pink gummy with a few lighter round spots, front view, NO face, NO eyes, NO mouth, NO tentacles, slightly flattened bottom edge.
+2. Tentacle: one long straight tentacle hanging perfectly vertically, filling the whole height of its cell, thick at the top with a flat straight cut top edge, tapering down to a thin rounded tip at the bottom, glossy lilac-pink with a single row of small round pale suckers down its middle.
+3. Tentacle: the same tentacle but only two thirds as long and a little chubbier, also perfectly vertical with a flat cut top edge.
+
+Art direction shared by every Tamashi sprite sheet.
+
+Kawaii mobile-game parts for soft jelly creatures. Material: glossy, slightly translucent gummy candy, like soft jelly sweets. Gentle inner glow, smooth soft gradients, one soft specular highlight on the top-left (light comes from the top-left). No hard black outlines: at most a thin edge a little darker than the part's own colour. Pastel candy palette, clean painterly rendering with crisp, clean silhouettes that are easy to cut out.
+
+Strict front view, orthographic, no perspective tilt. No cast shadows, no ground, no scenery, no text, no numbers, no labels, no watermark. Every part is completely separate, with a lot of empty space around it: parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in that cell.
