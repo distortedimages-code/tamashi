@@ -1,0 +1,23 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of 8 separate expressive eye stickers for cute jelly creatures. Each is the creature's LEFT eye only, roughly the same size. Wherever a part is drawn with lines (closed eyes, mouths, brows), use smooth soft rounded strokes in deep plum (#3B2340), all of the same medium thickness, like a high-quality kawaii sticker set.
+Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Happy closed eye: an upward arch line like a little rainbow (^ shape).
+2. Squeezed shut eye: a sideways chevron pointing right (> shape).
+3. Peaceful sleeping closed eye: a gentle downward curve with two tiny lashes.
+4. Crying closed eye: a squeezed curve with a big wavy stream of light-blue tears pouring down beneath it.
+
+Bottom row, left to right:
+5. Angry eye: white eyeball cut by a heavy slanted plum lid sloping down towards the inside, small dark pupil.
+6. Glossy pink heart-shaped eye.
+7. Glossy golden five-point star-shaped eye.
+8. Dizzy eye: a plum spiral.
+
+Art direction shared by every Tamashi sprite sheet.
+
+Kawaii mobile-game parts for soft jelly creatures. Material: glossy, slightly translucent gummy candy, like soft jelly sweets. Gentle inner glow, smooth soft gradients, one soft specular highlight on the top-left (light comes from the top-left). No hard black outlines: at most a thin edge a little darker than the part's own colour. Pastel candy palette, clean painterly rendering with crisp, clean silhouettes that are easy to cut out.
+
+Strict front view, orthographic, no perspective tilt. No cast shadows, no ground, no scenery, no text, no numbers, no labels, no watermark. Every part is completely separate, with a lot of empty space around it: parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in that cell.

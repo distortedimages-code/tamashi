@@ -1,0 +1,23 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of 8 separate small face details for cute jelly creatures, seen from the front, glossy candy look. Wherever a part is drawn with lines (closed eyes, mouths, brows), use smooth soft rounded strokes in deep plum (#3B2340), all of the same medium thickness, like a high-quality kawaii sticker set.
+Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Tiny pink triangle cat nose.
+2. Small round button nose, soft rose.
+3. Pink pig snout with two nostrils.
+4. Tiny glossy heart-shaped nose.
+
+Bottom row, left to right:
+5. Pink oval blush sticker with three short diagonal lines.
+6. A small cluster of five caramel freckles.
+7. A cute sticking plaster bandage forming an X, beige with dots.
+8. Three thin plum whisker lines fanning out to the left.
+
+Art direction shared by every Tamashi sprite sheet.
+
+Kawaii mobile-game parts for soft jelly creatures. Material: glossy, slightly translucent gummy candy, like soft jelly sweets. Gentle inner glow, smooth soft gradients, one soft specular highlight on the top-left (light comes from the top-left). No hard black outlines: at most a thin edge a little darker than the part's own colour. Pastel candy palette, clean painterly rendering with crisp, clean silhouettes that are easy to cut out.
+
+Strict front view, orthographic, no perspective tilt. No cast shadows, no ground, no scenery, no text, no numbers, no labels, no watermark. Every part is completely separate, with a lot of empty space around it: parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in that cell.

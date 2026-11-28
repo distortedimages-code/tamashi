@@ -1,0 +1,34 @@
+{
+  "mouth_grin": {
+    "w": 342,
+    "h": 227
+  },
+  "mouth_scream": {
+    "w": 224,
+    "h": 352
+  },
+  "mouth_wail": {
+    "w": 341,
+    "h": 244
+  },
+  "mouth_blep": {
+    "w": 280,
+    "h": 157
+  },
+  "mouth_drool": {
+    "w": 336,
+    "h": 264
+  },
+  "mouth_smirk": {
+    "w": 316,
+    "h": 178
+  },
+  "mouth_fang": {
+    "w": 325,
+    "h": 220
+  },
+  "mouth_chew": {
+    "w": 318,
+    "h": 206
+  }
+}
