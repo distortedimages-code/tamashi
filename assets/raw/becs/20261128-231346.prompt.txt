@@ -1,0 +1,23 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of 4 different cute candy beaks for jelly creatures, each beak split into an upper half and a lower half drawn separately. The top row shows the 4 upper halves and the bottom row the 4 matching lower halves, in the same column order, so each column is one beak.
+Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Upper half of a round duck bill, butter yellow-orange, flat straight bottom edge.
+2. Upper half of a tiny pointy chick beak, soft coral pink, flat straight bottom edge.
+3. Upper half of a hooked parrot beak, cherry red with a curved tip, flat straight bottom edge.
+4. Upper half of a big toucan-like beak with candy stripes of orange, yellow and pink, flat straight bottom edge.
+
+Bottom row, left to right:
+5. Lower half of the round duck bill, slightly darker yellow-orange, flat straight top edge.
+6. Lower half of the tiny pointy chick beak, slightly darker coral pink, flat straight top edge.
+7. Lower half of the hooked parrot beak, darker cherry red, small and rounded, flat straight top edge.
+8. Lower half of the toucan-like beak with matching candy stripes, flat straight top edge.
+
+Art direction shared by every Tamashi sprite sheet.
+
+Kawaii mobile-game parts for soft jelly creatures. Material: glossy, slightly translucent gummy candy, like soft jelly sweets. Gentle inner glow, smooth soft gradients, one soft specular highlight on the top-left (light comes from the top-left). No hard black outlines: at most a thin edge a little darker than the part's own colour. Pastel candy palette, clean painterly rendering with crisp, clean silhouettes that are easy to cut out.
+
+Strict front view, orthographic, no perspective tilt. No cast shadows, no ground, no scenery, no text, no numbers, no labels, no watermark. Every part is completely separate, with a lot of empty space around it: parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in that cell.

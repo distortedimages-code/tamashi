@@ -1,0 +1,34 @@
+{
+  "food_strawberry": {
+    "w": 283,
+    "h": 335
+  },
+  "food_cookie": {
+    "w": 296,
+    "h": 296
+  },
+  "food_candy": {
+    "w": 356,
+    "h": 211
+  },
+  "food_cupcake": {
+    "w": 287,
+    "h": 375
+  },
+  "food_onigiri": {
+    "w": 316,
+    "h": 309
+  },
+  "food_apple": {
+    "w": 294,
+    "h": 333
+  },
+  "food_donut": {
+    "w": 324,
+    "h": 320
+  },
+  "food_icecream": {
+    "w": 255,
+    "h": 383
+  }
+}

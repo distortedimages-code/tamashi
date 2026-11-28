@@ -1,0 +1,23 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of 8 separate cute snacks for a pet game, each seen from the front, glossy candy look.
+Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Strawberry with tiny seeds and green leaves.
+2. Chocolate chip cookie.
+3. Wrapped pink candy sweet.
+4. Cupcake with pink frosting and a cherry.
+
+Bottom row, left to right:
+5. Onigiri rice ball with a nori strip.
+6. Shiny red apple with a leaf.
+7. Donut with pink icing and sprinkles.
+8. Ice cream cone with a mint scoop.
+
+Art direction shared by every Tamashi sprite sheet.
+
+Kawaii mobile-game parts for soft jelly creatures. Material: glossy, slightly translucent gummy candy, like soft jelly sweets. Gentle inner glow, smooth soft gradients, one soft specular highlight on the top-left (light comes from the top-left). No hard black outlines: at most a thin edge a little darker than the part's own colour. Pastel candy palette, clean painterly rendering with crisp, clean silhouettes that are easy to cut out.
+
+Strict front view, orthographic, no perspective tilt. No cast shadows, no ground, no scenery, no text, no numbers, no labels, no watermark. Every part is completely separate, with a lot of empty space around it: parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in that cell.

@@ -1,0 +1,34 @@
+{
+  "bow_pink": {
+    "w": 316,
+    "h": 288
+  },
+  "clip_star": {
+    "w": 296,
+    "h": 205
+  },
+  "clip_heart": {
+    "w": 300,
+    "h": 184
+  },
+  "pin_daisy": {
+    "w": 311,
+    "h": 247
+  },
+  "tie_cherry": {
+    "w": 262,
+    "h": 300
+  },
+  "clip_butterfly": {
+    "w": 325,
+    "h": 226
+  },
+  "glasses_round": {
+    "w": 360,
+    "h": 161
+  },
+  "glasses_heart": {
+    "w": 369,
+    "h": 164
+  }
+}

@@ -1,0 +1,23 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of 8 separate, perfectly round eye irises for cute jelly creatures, each one a filled disc of exactly the same size, seen straight on, ready to be placed inside a white eyeball. Glossy, with a big soft white highlight at the top-right and a tiny one at the bottom-left on every disc.
+Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Deep plum-black pupil filling the whole disc, with a big glossy highlight.
+2. Anime-style iris: violet to pink gradient with a dark centre pupil and sparkling flecks.
+3. Iris with a dark pupil shaped like a heart in the centre, pink iris ring.
+4. Iris with a dark pupil shaped like a five-point star, sky-blue iris ring.
+
+Bottom row, left to right:
+5. Cat-like iris: amber-gold disc with a narrow vertical slit pupil.
+6. Dizzy spiral iris: a dark plum spiral swirling to the centre on a lilac disc.
+7. Galaxy iris: deep navy disc with tiny stars and a soft pink nebula.
+8. Flower iris: mint-green disc with a small dark pupil surrounded by a ring of tiny petal shapes.
+
+Art direction shared by every Tamashi sprite sheet.
+
+Kawaii mobile-game parts for soft jelly creatures. Material: glossy, slightly translucent gummy candy, like soft jelly sweets. Gentle inner glow, smooth soft gradients, one soft specular highlight on the top-left (light comes from the top-left). No hard black outlines: at most a thin edge a little darker than the part's own colour. Pastel candy palette, clean painterly rendering with crisp, clean silhouettes that are easy to cut out.
+
+Strict front view, orthographic, no perspective tilt. No cast shadows, no ground, no scenery, no text, no numbers, no labels, no watermark. Every part is completely separate, with a lot of empty space around it: parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in that cell.

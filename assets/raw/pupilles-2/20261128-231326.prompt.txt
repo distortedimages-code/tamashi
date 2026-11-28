@@ -1,0 +1,23 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of 8 separate, perfectly round eye irises for cute jelly creatures, each one a filled disc of exactly the same size, seen straight on, ready to be placed inside a white eyeball. Glossy, with a big soft white highlight at the top-right and a tiny one at the bottom-left on every disc. Each has a dark round pupil in the centre unless stated.
+Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Emerald-green anime iris with lighter rim.
+2. Ocean-blue anime iris with a ring of tiny sparkles.
+3. Strawberry-pink anime iris.
+4. Honey-amber anime iris.
+
+Bottom row, left to right:
+5. Lavender iris with a dark pupil shaped like a crescent moon.
+6. Rainbow iris with soft concentric pastel rings.
+7. Candy iris: dark pupil inside a swirl of white and red like a peppermint sweet.
+8. Sleepy iris: dark disc with a heavy glossy reflection like a wet bead, no visible iris ring.
+
+Art direction shared by every Tamashi sprite sheet.
+
+Kawaii mobile-game parts for soft jelly creatures. Material: glossy, slightly translucent gummy candy, like soft jelly sweets. Gentle inner glow, smooth soft gradients, one soft specular highlight on the top-left (light comes from the top-left). No hard black outlines: at most a thin edge a little darker than the part's own colour. Pastel candy palette, clean painterly rendering with crisp, clean silhouettes that are easy to cut out.
+
+Strict front view, orthographic, no perspective tilt. No cast shadows, no ground, no scenery, no text, no numbers, no labels, no watermark. Every part is completely separate, with a lot of empty space around it: parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in that cell.

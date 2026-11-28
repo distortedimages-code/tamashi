@@ -1,0 +1,23 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of 8 separate cute feet for round jelly creatures, each a single foot seen from the front, toes pointing down towards the viewer, flat bottom, sized to peek out under a round body.
+Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Chubby cat paw, white with pink toe beans.
+2. Webbed duck foot, candy orange, three rounded toes joined by webbing.
+3. Little dinosaur foot, mint green with three short rounded cream claws.
+4. Round bear paw, caramel brown with darker pads.
+
+Bottom row, left to right:
+5. Long soft bunny foot, pink-white with a pink pad.
+6. Frog foot, lime green with round toe pads.
+7. Tiny cute sneaker, white with a pink sole and a lilac lace.
+8. Little rain boot, glossy yellow with a white rim.
+
+Art direction shared by every Tamashi sprite sheet.
+
+Kawaii mobile-game parts for soft jelly creatures. Material: glossy, slightly translucent gummy candy, like soft jelly sweets. Gentle inner glow, smooth soft gradients, one soft specular highlight on the top-left (light comes from the top-left). No hard black outlines: at most a thin edge a little darker than the part's own colour. Pastel candy palette, clean painterly rendering with crisp, clean silhouettes that are easy to cut out.
+
+Strict front view, orthographic, no perspective tilt. No cast shadows, no ground, no scenery, no text, no numbers, no labels, no watermark. Every part is completely separate, with a lot of empty space around it: parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in that cell.

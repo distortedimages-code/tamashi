@@ -1,0 +1,23 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of 8 separate single horns or antennae for cute jelly creatures, each one standing upright, pointing up, with a flat or rounded base at the bottom so it can be planted on top of a head. Only one horn per part, never a pair.
+Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Unicorn horn, spiral, pastel rainbow gradient.
+2. Small devil horn, glossy cherry red, slightly curved outwards.
+3. Curled ram horn, cream with soft caramel rings.
+4. Small deer antler with two short rounded branches, light brown.
+
+Bottom row, left to right:
+5. Short dinosaur horn, mint cone with a lighter tip.
+6. Candy-cane horn, white with red stripes, slightly curved.
+7. Snail antenna: a thin lilac stalk ending in a round glossy ball.
+8. Crystal horn, faceted translucent pink-violet gem.
+
+Art direction shared by every Tamashi sprite sheet.
+
+Kawaii mobile-game parts for soft jelly creatures. Material: glossy, slightly translucent gummy candy, like soft jelly sweets. Gentle inner glow, smooth soft gradients, one soft specular highlight on the top-left (light comes from the top-left). No hard black outlines: at most a thin edge a little darker than the part's own colour. Pastel candy palette, clean painterly rendering with crisp, clean silhouettes that are easy to cut out.
+
+Strict front view, orthographic, no perspective tilt. No cast shadows, no ground, no scenery, no text, no numbers, no labels, no watermark. Every part is completely separate, with a lot of empty space around it: parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in that cell.

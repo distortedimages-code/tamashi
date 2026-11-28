@@ -1,0 +1,34 @@
+{
+  "horn_unicorn": {
+    "w": 162,
+    "h": 369
+  },
+  "horn_devil": {
+    "w": 146,
+    "h": 287
+  },
+  "horn_ram": {
+    "w": 268,
+    "h": 286
+  },
+  "antler_deer": {
+    "w": 220,
+    "h": 339
+  },
+  "horn_dino": {
+    "w": 169,
+    "h": 279
+  },
+  "horn_candy": {
+    "w": 159,
+    "h": 347
+  },
+  "antenna_snail": {
+    "w": 126,
+    "h": 348
+  },
+  "horn_crystal": {
+    "w": 151,
+    "h": 332
+  }
+}
