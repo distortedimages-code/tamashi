@@ -1,29 +1,33 @@
 {
-  "part-01": {
+  "nose_cat": {
     "w": 168,
     "h": 138
   },
-  "part-02": {
+  "nose_button": {
     "w": 157,
     "h": 154
   },
-  "part-03": {
+  "nose_pig": {
     "w": 243,
     "h": 188
   },
-  "part-04": {
+  "nose_heart": {
     "w": 180,
     "h": 152
   },
-  "part-05": {
+  "blush_lines": {
     "w": 241,
     "h": 180
   },
-  "part-06": {
+  "freckles": {
+    "w": 195,
+    "h": 144
+  },
+  "bandage": {
     "w": 250,
     "h": 253
   },
-  "part-07": {
+  "whiskers": {
     "w": 215,
     "h": 205
   }

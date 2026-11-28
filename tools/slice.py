@@ -65,11 +65,32 @@ def checker(w, h, s=16):
     return bg
 
 
+def grid_parts(alpha, rows, cols):
+    """One part per grid cell, keeping every piece inside the cell (pairs of fangs, freckles)."""
+    h, w = alpha.shape
+    labels = np.zeros_like(alpha, dtype=np.int32)
+    parts = []
+    for r in range(rows):
+        for c in range(cols):
+            y0, y1, x0, x1 = r * h // rows, (r + 1) * h // rows, c * w // cols, (c + 1) * w // cols
+            cell = alpha[y0:y1, x0:x1] > 24
+            if not cell.any():
+                continue
+            ys, xs = np.nonzero(cell)
+            idx = len(parts) + 1
+            labels[y0:y1, x0:x1][cell] = idx
+            parts.append({"label": idx, "box": (int(x0 + xs.min()), int(y0 + ys.min()), int(x0 + xs.max() + 1), int(y0 + ys.max() + 1)), "area": int(cell.sum())})
+    return labels, parts
+
+
 def slice_sheet(path, spec):
     im = Image.open(path).convert("RGBA")
     arr = np.asarray(im)
-    labels, boxes = components(arr[..., 3], merge_px=max(4, im.width // 140))
-    parts = order_rows(boxes, spec.get("rows"))
+    if spec.get("grid"):
+        labels, parts = grid_parts(arr[..., 3], spec.get("rows", 2), spec.get("cols", 4))
+    else:
+        labels, boxes = components(arr[..., 3], merge_px=max(4, im.width // 140))
+        parts = order_rows(boxes, spec.get("rows"))
     names = spec.get("parts") or []
     if len(parts) != len(names):
         print(f"Attention : {len(parts)} morceaux trouvés, {len(names)} attendus. Noms génériques utilisés.")

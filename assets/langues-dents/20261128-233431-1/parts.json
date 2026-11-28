@@ -1,37 +1,33 @@
 {
-  "part-01": {
+  "tongue_short": {
     "w": 215,
     "h": 179
   },
-  "part-02": {
+  "tongue_long": {
     "w": 220,
     "h": 289
   },
-  "part-03": {
+  "tongue_lick": {
     "w": 261,
     "h": 229
   },
-  "part-04": {
+  "tongue_side": {
     "w": 274,
     "h": 248
   },
-  "part-05": {
+  "teeth_buck": {
     "w": 273,
     "h": 201
   },
-  "part-06": {
-    "w": 99,
+  "teeth_fangs": {
+    "w": 278,
     "h": 130
   },
-  "part-07": {
-    "w": 98,
-    "h": 129
-  },
-  "part-08": {
+  "teeth_row": {
     "w": 302,
     "h": 123
   },
-  "part-09": {
+  "tooth_single": {
     "w": 166,
     "h": 213
   }

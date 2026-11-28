@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MAX_SIDE = 256
+MAX_SIDE = 200
 
 
 def use_decor(src):
