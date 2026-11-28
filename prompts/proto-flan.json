@@ -1,0 +1,12 @@
+{
+  "title": "Prototype : flan qui tremblote",
+  "size": "1536x1024",
+  "rows": 1,
+  "cols": 2,
+  "grid": true,
+  "parts": [
+    "flan",
+    "plate"
+  ],
+  "prompt": "A sprite sheet of separate parts for a cute wobbly pudding creature. Do not draw any face. Arrange exactly 2 parts side by side in one row, each centred in its own half of the image, as large as the cell allows:\n1. Flan: a big crème caramel pudding seen from the front, glossy golden custard body, a shiny dark amber caramel layer on top dripping a little down the sides, soft jelly look, NO face, NO eyes, NO mouth, flat bottom edge.\n2. Plate: a small round white plate with a pale pink rim, seen slightly from above so it looks like a flat ellipse, empty."
+}

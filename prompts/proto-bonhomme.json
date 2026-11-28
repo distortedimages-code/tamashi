@@ -1,0 +1,13 @@
+{
+  "title": "Prototype : petit bonhomme à mains et pieds flottants",
+  "size": "1536x1024",
+  "rows": 1,
+  "cols": 3,
+  "grid": true,
+  "parts": [
+    "body",
+    "hand",
+    "foot"
+  ],
+  "prompt": "A sprite sheet of separate parts for a cute, round jelly-candy character that has floating hands and feet like a classic cartoon platformer hero (no arms and no legs). Do not draw any face. Arrange exactly 3 parts side by side in one row, each centred in its own third of the image, as large as the cell allows:\n1. Body: a round, slightly pear-shaped glossy gummy body in soft mint green, front view, completely smooth: NO face, NO eyes, NO mouth, NO arms, NO legs, with a small curl of jelly on top of the head.\n2. Hand: one chunky white cartoon glove hand with four rounded fingers, palm facing the viewer, fingers pointing up, thumb on the right side.\n3. Foot: one chubby rounded foot like a soft sneaker, coral pink with a white sole, seen from the side, toe pointing to the left, flat sole at the bottom."
+}

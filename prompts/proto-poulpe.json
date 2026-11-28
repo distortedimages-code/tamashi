@@ -1,0 +1,13 @@
+{
+  "title": "Prototype : poulpe à tentacules",
+  "size": "1536x1024",
+  "rows": 1,
+  "cols": 3,
+  "grid": true,
+  "parts": [
+    "body",
+    "tentacle",
+    "tentacle_short"
+  ],
+  "prompt": "A sprite sheet of separate parts for a cute, round jelly-candy octopus. Do not draw any face. Arrange exactly 3 parts side by side in one row, each centred in its own third of the image, as large as the cell allows:\n1. Body: a round dome-shaped octopus head and mantle, glossy lilac-pink gummy with a few lighter round spots, front view, NO face, NO eyes, NO mouth, NO tentacles, slightly flattened bottom edge.\n2. Tentacle: one long straight tentacle hanging perfectly vertically, filling the whole height of its cell, thick at the top with a flat straight cut top edge, tapering down to a thin rounded tip at the bottom, glossy lilac-pink with a single row of small round pale suckers down its middle.\n3. Tentacle: the same tentacle but only two thirds as long and a little chubbier, also perfectly vertical with a flat cut top edge."
+}
