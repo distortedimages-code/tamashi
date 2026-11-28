@@ -17,7 +17,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Nunito',system-ui,sans-serif;overflow-x:clip}
-.app{min-height:100dvh;display:grid;grid-template-rows:auto auto minmax(360px,1fr) auto auto;max-width:900px;margin:0 auto;padding:14px max(3vw,12px) 14px;gap:10px}
+.app{min-height:100dvh;display:grid;grid-template-rows:auto auto minmax(340px,1fr) auto auto auto;max-width:900px;margin:0 auto;padding:14px max(3vw,12px) 14px;gap:10px}
 h1{margin:0;font:700 clamp(26px,5vw,38px)/1.05 'Fredoka',sans-serif;text-wrap:balance}
 .chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -38,9 +38,9 @@ button:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
 .meter{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:5px;padding:7px 12px 10px;border-radius:16px;background:rgba(255,255,255,.86);color:#3B2340;font-weight:800;font-size:13px;line-height:1.2;pointer-events:none;min-width:150px;white-space:nowrap}
 .meter i{position:relative;display:block;height:8px;border-radius:99px;background:linear-gradient(90deg,#A9B8E8 0%,#A9B8E8 12%,#9FE0B4 26%,#9FE0B4 46%,#FFC86B 72%,#FF7F8F 100%)}
 .meter b{position:absolute;top:50%;left:33.3%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px #3B2340;transition:left .25s}
-.pills{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .pill[hidden]{display:none}
-.pill{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.86);color:#3B2340;font:800 13px 'Nunito',sans-serif;cursor:pointer}
+.pill{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);font:800 13px 'Nunito',sans-serif;cursor:pointer}
 </style>
 </head>
 <body>
@@ -51,8 +51,8 @@ button:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
 <canvas id="scene" role="img" aria-label="Une petite créature en gelée. Caresse-la en glissant le doigt, ou presse-la, écrase-la, étire-la et lance-la."></canvas>
 <p class="bubble" id="status" aria-live="polite">Caresse-le, presse-le, lance-le !</p>
 <div class="meter" aria-hidden="true"><span id="condLabel">Ventre : En forme</span><i><b id="condDot"></b></i></div>
-<div class="pills"><button type="button" class="pill" id="bParts" hidden>Pièces : images</button><button type="button" class="pill" id="bOutline">Contour : fin</button></div>
 </section>
+<div class="pills" role="group" aria-label="Réglages"><button type="button" class="pill" id="bDecor">Décor : aucun</button><button type="button" class="pill" id="bParts" hidden>Pièces : images</button><button type="button" class="pill" id="bOutline">Contour : aucun</button></div>
 <nav class="bar" aria-label="Actions">
 <button type="button" id="bFeed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-4-2-8 0-8 5 0 5 4 9 8 8 4 1 8-3 8-8 0-5-4-7-8-5z"/><path d="M12 7c0-2 1-3 3-4"/></svg><span>Manger</span></button>
 <button type="button" id="bHug"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Câlin</span></button>
@@ -66,7 +66,11 @@ button:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
 <script>
 {
 const canvas = document.getElementById('scene');
-const ctx = canvas.getContext('2d');
+const mainCtx = canvas.getContext('2d');
+let ctx = mainCtx;
+const layer = document.createElement('canvas');
+const lctx = layer.getContext('2d');
+const BODY_ALPHA = 0.8;
 const stage = document.getElementById('stage');
 const statusEl = document.getElementById('status');
 const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -84,7 +88,7 @@ const PALETTES = [
 const PAT_LABEL = ['uni', 'à pois', 'à cœurs', 'à étoiles', 'à rayures', 'à taches'];
 
 const SPECIES = [
-  { n: 'Pompon', kind: 'le lapin-mochi', trait: 'rêveur et câlin', likes: ['tete'], likeTxt: 'Pompon fond quand on lui caresse la tête.', shape: 'mochi', pal: 0, voice: 784, fm: 1,
+  { n: 'Pompon', kind: 'le lapin-mochi', trait: 'rêveur et câlin', slots: ['hat', 'side', 'glasses', 'feet'], likes: ['tete'], likeTxt: 'Pompon fond quand on lui caresse la tête.', shape: 'mochi', pal: 0, voice: 784, fm: 1,
     face: { eyes: [[-0.39, 0.0], [0.39, 0.0]], er: [0.185, 0.225], style: 'sparkle', mouth: 'w', my: 0.31, cheeks: [[-0.7, 0.3], [0.7, 0.3]], idle: 'blep' },
     apps: [
       { type: 'ear', at: [-0.42, -1], ang: -0.2, n: 6, seg: 0.18, stiff: 0.22 },
@@ -93,7 +97,7 @@ const SPECIES = [
       { type: 'hair', at: [0, -1], ang: 0.05, n: 5, seg: 0.11, w: 0.05, stiff: 0.16, curl: 0.5, inset: 0.02, color: 'dark' },
       { type: 'hair', at: [0.08, -1], ang: 0.55, n: 5, seg: 0.09, w: 0.045, stiff: 0.16, curl: 0.45, inset: 0.02, color: 'dark' }
     ] },
-  { n: 'Brumi', kind: 'le chat-nuage', trait: 'flemmard et toujours fatigué', likes: ['joue'], dislikes: ['ventre'], likeTxt: 'Ronron… Brumi adore les gratouilles sur les joues.', shape: 'cloud', pal: 3, voice: 523, fm: 1, float: true,
+  { n: 'Brumi', kind: 'le chat-nuage', trait: 'flemmard et toujours fatigué', slots: ['hat', 'side', 'glasses'], likes: ['joue'], dislikes: ['ventre'], likeTxt: 'Ronron… Brumi adore les gratouilles sur les joues.', shape: 'cloud', pal: 3, voice: 523, fm: 1, float: true,
     face: { eyes: [[-0.34, 0.06], [0.34, 0.06]], er: [0.13, 0.15], style: 'sleepy', mouth: 'cat', my: 0.26, cheeks: [[-0.62, 0.26], [0.62, 0.26]], whiskers: true, star: [0, -0.33], idle: 'yawn' },
     apps: [
       { type: 'puff', at: [1, 0.25], ang: 1.7, n: 4, seg: 0.17, stiff: 0.12 },
@@ -105,7 +109,7 @@ const SPECIES = [
       { type: 'catEar', at: [-0.55, -1], ang: -0.42, n: 3, seg: 0.15, stiff: 0.45 },
       { type: 'catEar', at: [0.55, -1], ang: 0.42, n: 3, seg: 0.15, stiff: 0.45 }
     ] },
-  { n: 'Gloupi', kind: 'le dino-bonbon', trait: 'glouton et un peu bêta', likes: ['ventre'], likeTxt: 'Gloupi adore les papouilles sur le ventre !', shape: 'bean', pal: 1, voice: 392, fm: 0.75,
+  { n: 'Gloupi', kind: 'le dino-bonbon', trait: 'glouton et un peu bêta', slots: ['side', 'glasses', 'feet'], likes: ['ventre'], likeTxt: 'Gloupi adore les papouilles sur le ventre !', shape: 'bean', pal: 1, voice: 392, fm: 0.75,
     face: { eyes: [[-0.33, -0.17], [0.31, -0.13]], er: [0.18, 0.18], er2: [0.125, 0.125], style: 'googly', mouth: 'grin', my: 0.1, cheeks: [[-0.64, 0.1], [0.64, 0.1]], belly: [0, 0.58, 0.55, 0.3], spots: true, idle: 'drool' },
     apps: [
       { type: 'tail', at: [-1, 0.55], ang: -2.15, n: 5, seg: 0.17, stiff: 0.2, w: [0.2, 0.05] },
@@ -116,7 +120,7 @@ const SPECIES = [
       { type: 'spike', at: [0, -1], ang: 0, n: 3, seg: 0.18, stiff: 0.45, inset: 0.05, color: '#FFD66B' },
       { type: 'hair', at: [0.2, -1], ang: 0.2, n: 6, seg: 0.12, w: 0.03, stiff: 0.06, curl: 0.35, inset: 0.02, color: 'ink' }
     ] },
-  { n: 'Piou-Flo', kind: 'le poussin-fleur', trait: 'hyperactif et bavard', sprites: 'piou-flo', likes: ['tete'], likeTxt: 'Piou-Flo se calme enfin quand on lui lisse la huppe.', shape: 'round', pal: 4, voice: 1046, fm: 1.2,
+  { n: 'Piou-Flo', kind: 'le poussin-fleur', trait: 'hyperactif et bavard', sprites: 'piou-flo', slots: ['side', 'glasses', 'feet'], likes: ['tete'], likeTxt: 'Piou-Flo se calme enfin quand on lui lisse la huppe.', shape: 'round', pal: 4, voice: 1046, fm: 1.2,
     face: { eyes: [[-0.36, -0.17], [0.36, -0.17]], er: [0.19, 0.22], style: 'wide', mouth: 'beak', my: 0.12, cheeks: [[-0.64, 0.1], [0.64, 0.1]], fluff: [0, 0.52, 0.52, 0.32], feet: true, idle: 'chirp' },
     apps: [
       { type: 'wing', at: [-1, 0.1], ang: -2.0, n: 3, seg: 0.18, stiff: 0.3, inset: 0.05 },
@@ -126,7 +130,7 @@ const SPECIES = [
       { type: 'hair', at: [0.22, -1], ang: 0.75, n: 4, seg: 0.12, w: 0.05, stiff: 0.2, curl: 0.55, inset: 0.02, color: 'dark' },
       { type: 'stem', at: [0, -1], ang: 0, n: 4, seg: 0.13, stiff: 0.4 }
     ] },
-  { n: 'Lunabulle', kind: 'l’axolotl-lune', trait: 'toujours dans la lune', likes: ['corps', 'joue'], likeTxt: 'Lunabulle plane quand on lui caresse les flancs.', shape: 'axo', pal: 2, voice: 622, fm: 0.9,
+  { n: 'Lunabulle', kind: 'l’axolotl-lune', trait: 'toujours dans la lune', slots: ['hat', 'side', 'glasses', 'horns', 'feet'], likes: ['corps', 'joue'], likeTxt: 'Lunabulle plane quand on lui caresse les flancs.', shape: 'axo', pal: 2, voice: 622, fm: 0.9,
     face: { eyes: [[-0.6, -0.08], [0.6, -0.08]], er: [0.055, 0.06], style: 'dot', mouth: 'derp', my: 0.08, cheeks: [[-0.8, 0.14], [0.8, 0.14]], freckles: [[0, -0.48], [-0.18, -0.52], [0.18, -0.44]], idle: 'bubble' },
     apps: [
       { type: 'tail', at: [1, 0.5], ang: 2.1, n: 5, seg: 0.16, stiff: 0.18, w: [0.17, 0.05] },
@@ -164,6 +168,7 @@ function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = Math.round(W * dpr);
   canvas.height = Math.round(H * dpr);
+  layer.width = canvas.width; layer.height = canvas.height;
   U = Math.min(W / 3.9, H / 3.5);
   ox = W / 2; oy = H * 0.82;
   wall = W / 2 / U - 0.04;
@@ -236,6 +241,8 @@ function build(idx) {
     return ap;
   });
   footIdx = [nearestAngle(-0.35, 1), nearestAngle(0.35, 1)];
+  hatIdx = nearestAngle(0, -1); sideIdx = nearestAngle(0.72, -0.72); hornIdx = [nearestAngle(-0.36, -0.95), nearestAngle(0.36, -0.95)];
+  clearLookParts();
   pointers.clear();
   resetPersona();
   foods.length = 0; crumbs.length = 0; gape = 0; chompT = 0; mo = 0; burpT = 0; core.x = core.y = core.vx = core.vy = 0;
@@ -298,6 +305,24 @@ function syllable(a, out, t, d, f, kind) {
   saw.connect(form); form.connect(fg); fg.connect(e); sine.connect(sg); sg.connect(e); e.connect(out);
   [saw, sine, lfo].forEach((n) => { n.start(t); n.stop(t + d + 0.05); });
 }
+function glide(a, out, t, d, f0, f1, kind) {
+  const saw = a.createOscillator(); saw.type = 'sawtooth';
+  const sine = a.createOscillator(); sine.type = 'sine';
+  [saw, sine].forEach((o) => { o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d * 0.85); });
+  const form = a.createBiquadFilter(); form.type = 'bandpass'; form.Q.value = 5; form.frequency.value = (kind === 'pi' ? 2800 : 1200) * S.fm;
+  const fg = a.createGain(); fg.gain.value = 2; const sg = a.createGain(); sg.gain.value = 0.45;
+  const e = a.createGain(); e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(1, t + 0.02); e.gain.exponentialRampToValueAtTime(0.6, t + d * 0.7); e.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  saw.connect(form); form.connect(fg); fg.connect(e); sine.connect(sg); sg.connect(e); e.connect(out);
+  [saw, sine].forEach((n) => { n.start(t); n.stop(t + d + 0.05); });
+}
+function boingAt(a, o, t, b) {
+  const os = a.createOscillator(); os.type = 'triangle';
+  const lfo = a.createOscillator(); lfo.frequency.value = 16; const dep = a.createGain();
+  dep.gain.setValueAtTime(b * 0.25, t); dep.gain.exponentialRampToValueAtTime(1, t + 0.3);
+  lfo.connect(dep); dep.connect(os.frequency);
+  os.frequency.setValueAtTime(b * 0.5, t); os.frequency.exponentialRampToValueAtTime(b, t + 0.06);
+  const e = env(a, t, 0.01, 0.3, 0.6); os.connect(e); e.connect(o); os.start(t); lfo.start(t); os.stop(t + 0.32); lfo.stop(t + 0.32);
+}
 function noise(a, d) {
   const len = Math.floor(a.sampleRate * d), buf = a.createBuffer(1, len, a.sampleRate), ch = buf.getChannelData(0);
   for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
@@ -323,6 +348,44 @@ const sfx = {
   growl() { const a = audio(); if (!a) return; const o = outGain(a, 0.45), t = a.currentTime + 0.01, s = noise(a, 0.9), bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 4; bp.frequency.setValueAtTime(190, t); bp.frequency.linearRampToValueAtTime(330, t + 0.5); bp.frequency.linearRampToValueAtTime(150, t + 0.9); const am = a.createGain(); am.gain.value = 0.5; const lfo = a.createOscillator(); lfo.frequency.value = 21; const lg = a.createGain(); lg.gain.value = 0.5; lfo.connect(lg); lg.connect(am.gain); const e = env(a, t, 0.08, 0.9, 1); s.connect(bp); bp.connect(am); am.connect(e); e.connect(o); s.start(t); lfo.start(t); lfo.stop(t + 0.95); syllable(a, outGain(a, 0.18), t + 0.95, 0.4, voice() * 0.8, 'pou'); },
   coo() { const a = audio(); if (!a) return; syllable(a, outGain(a, 0.14), a.currentTime + 0.01, 0.2, voice() * 1.15, 'pou'); },
   purr() { const a = audio(); if (!a) return; const o = outGain(a, 0.2), t = a.currentTime + 0.01, s = noise(a, 0.55), bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = 1.4; const am = a.createGain(); am.gain.value = 0.5; const lfo = a.createOscillator(); lfo.type = 'square'; lfo.frequency.value = 24; const lg = a.createGain(); lg.gain.value = 0.5; lfo.connect(lg); lg.connect(am.gain); const e = env(a, t, 0.06, 0.55, 0.9); s.connect(bp); bp.connect(am); am.connect(e); e.connect(o); s.start(t); lfo.start(t); lfo.stop(t + 0.6); syllable(a, outGain(a, 0.12), t + 0.1, 0.35, voice() * 1.05, 'pou'); },
+  whee2() { const a = audio(); if (!a) return; glide(a, outGain(a, 0.24), a.currentTime + 0.01, 0.6, voice() * 1.0, voice() * 2.3, 'pi'); },
+  stretch(amt) { const a = audio(); if (!a) return; glide(a, outGain(a, 0.24), a.currentTime + 0.01, 0.45, voice() * 1.1, voice() * (1.8 + amt * 0.9), 'pi'); },
+  squeak() {
+    const a = audio(); if (!a) return; const o = outGain(a, 0.22), t = a.currentTime + 0.01;
+    for (let k = 0; k < 2; k++) {
+      const t0 = t + k * 0.15, os = a.createOscillator(); os.type = 'triangle';
+      os.frequency.setValueAtTime(1050, t0); os.frequency.exponentialRampToValueAtTime(1750, t0 + 0.05); os.frequency.exponentialRampToValueAtTime(1150, t0 + 0.12);
+      const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 3;
+      const e = env(a, t0, 0.008, 0.13, 0.9); os.connect(bp); bp.connect(e); e.connect(o); os.start(t0); os.stop(t0 + 0.15);
+    }
+  },
+  poke(v) {
+    const a = audio(); if (!a) return; const o = outGain(a, 0.26), t = a.currentTime + 0.01;
+    if (v === 0) { sfx.squeak(); syllable(a, o, t + 0.3, 0.12, voice() * 1.9, 'pi'); }
+    else if (v === 1) {
+      const os = a.createOscillator(); os.type = 'sawtooth'; os.frequency.setValueAtTime(340, t); os.frequency.exponentialRampToValueAtTime(270, t + 0.28);
+      const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 950; bp.Q.value = 2;
+      const e = env(a, t, 0.01, 0.3, 0.8); os.connect(bp); bp.connect(e); e.connect(o); os.start(t); os.stop(t + 0.32);
+      syllable(a, o, t + 0.32, 0.12, voice() * 1.6, 'pi'); syllable(a, o, t + 0.45, 0.22, voice() * 1.1, 'pou');
+    } else {
+      const os = a.createOscillator(); os.type = 'sine'; os.frequency.setValueAtTime(500, t); os.frequency.exponentialRampToValueAtTime(1900, t + 0.3);
+      const e = env(a, t, 0.01, 0.32, 0.8); os.connect(e); e.connect(o); os.start(t); os.stop(t + 0.34);
+    }
+  },
+  dizzy() {
+    const a = audio(); if (!a) return; const o = outGain(a, 0.24), t = a.currentTime + 0.01;
+    const os = a.createOscillator(); os.type = 'sine'; os.frequency.setValueAtTime(1700, t); os.frequency.exponentialRampToValueAtTime(380, t + 0.5);
+    const e = env(a, t, 0.01, 0.5, 0.7); os.connect(e); e.connect(o); os.start(t); os.stop(t + 0.52);
+    [1, 0.8, 0.62].forEach((m, k) => boingAt(a, o, t + 0.5 + k * 0.24, voice() * 0.8 * m));
+    syllable(a, o, t + 1.25, 0.35, voice() * 0.85, 'pou');
+  },
+  grumpy() {
+    const a = audio(); if (!a) return; const o = outGain(a, 0.26), t = a.currentTime + 0.01;
+    syllable(a, o, t, 0.25, voice() * 0.55, 'pou'); syllable(a, o, t + 0.28, 0.35, voice() * 0.5, 'pou');
+    const s = noise(a, 0.5), hp = a.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3000;
+    const e = env(a, t + 0.2, 0.05, 0.5, 0.35); s.connect(hp); hp.connect(e); e.connect(o); s.start(t + 0.2);
+  },
+  nom() { const a = audio(); if (!a) return; const o = outGain(a, 0.26), t = a.currentTime + 0.01; const s = noise(a, 0.07), bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 2; const e = env(a, t, 0.005, 0.07, 0.9); s.connect(bp); bp.connect(e); e.connect(o); s.start(t); syllable(a, o, t + 0.08, 0.16, voice() * 1.0, 'pou'); sfx.giggle(); },
   boing() {
     const a = audio(); if (!a) return;
     const o = outGain(a, 0.25), t = a.currentTime, b = voice() * 0.8, os = a.createOscillator(); os.type = 'triangle';
@@ -377,7 +440,7 @@ function crossed(t) { return exprPrev < t && exprT >= t; }
 function updateExpr(dt) {
   if (!expr) {
     const moody = condState === 'gave' || condState === 'faim' || condState === 'flasque';
-    if (!pointers.size && !epave && !happyT && !laughT && !squintT && !foods.length && chompT <= 0 && !moody) exprNext -= dt;
+    if (!pointers.size && !epave && !happyT && !laughT && !squintT && !foods.length && chompT <= 0 && !moody && !dizzyT && !grumpyT && !pokeT && airT <= 0) exprNext -= dt;
     if (exprNext <= 0) startExpr();
     return;
   }
@@ -446,12 +509,14 @@ function drawPersonaFx(dt) {
 const COND = SPECIES.map(() => ({ fat: 0, fatT: 0 }));
 let fat = 0, fatT = 0, condApplied = 99, condState = 'ok', complainT = 6, burpT = 0, nightT = 0;
 let bqx = null, bqy = null, bMaxY = 1;
-let outline = 'fin';
+let outline = 'aucun';
 const HUNGER = 1 / 300;
 const foods = [], crumbs = [];
 let gape = 0, chompT = 0, mo = 0, petGlow = 0;
 const core = { x: 0, y: 0, vx: 0, vy: 0 };
 const FOOD_KINDS = ['fraise', 'cookie', 'bonbon'];
+const FOOD_CODE = { food_strawberry: 'fraise', food_cookie: 'cookie', food_candy: 'bonbon', food_cupcake: 'bonbon', food_onigiri: 'cookie', food_apple: 'fraise', food_donut: 'bonbon', food_icecream: 'bonbon' };
+const FOOD_TINT = { food_strawberry: '#FF4F6E', food_cookie: '#D9A05B', food_candy: '#FF5C93', food_cupcake: '#FF9EC4', food_onigiri: '#F4F1EA', food_apple: '#E8384F', food_donut: '#FF8FB8', food_icecream: '#8FE3C0' };
 const FOOD_COL = { fraise: '#FF4F6E', cookie: '#D9A05B', bonbon: '#FF5C93' };
 const COND_LABEL = { gave: 'Gavé', dodu: 'Dodu', ok: 'En forme', faim: 'A faim', flasque: 'Tout flasque' };
 const COND_MSG = { gave: ' a trop mangé… il est malheureux.', dodu: ' est tout dodu !', ok: ' est en pleine forme.', faim: ' a faim…', flasque: ' est tout flasque ! Nourris-le.' };
@@ -463,32 +528,211 @@ const WISPS = [
 ];
 const SPECKS = [[-0.5, 0.3, 0.016], [0.42, 0.05, 0.012], [0.1, 0.55, 0.018], [-0.2, -0.3, 0.01], [0.6, 0.42, 0.014], [-0.62, -0.05, 0.011], [0.25, -0.4, 0.012]];
 /* ---------- Image parts (generated sprites, attached to the physics) ---------- */
-const SPRITE_SETS = { 'piou-flo': ['eye_white', 'pupil', 'beak_top', 'beak_bottom', 'foot', 'flower'] };
-const SPR = {};
-let partsMode = 'images';
-function loadSprites(key) {
-  for (const n of SPRITE_SETS[key] || []) {
-    const img = new Image();
-    img.onload = () => {
-      const e = { img, w: img.naturalWidth || 1, h: img.naturalHeight || 1, grey: null };
-      try {
-        const c = document.createElement('canvas'); c.width = e.w; c.height = e.h;
-        const g = c.getContext('2d'); g.drawImage(img, 0, 0);
-        const d = g.getImageData(0, 0, e.w, e.h), px4 = d.data;
-        for (let i = 0; i < px4.length; i += 4) { const l = px4[i] * 0.3 + px4[i + 1] * 0.59 + px4[i + 2] * 0.11; px4[i] = px4[i + 1] = px4[i + 2] = l * 0.8 + 163 * 0.2; }
-        g.putImageData(d, 0, 0); e.grey = c;
-      } catch (err) { e.grey = null; }
-      SPR[key + '/' + n] = e;
-    };
-    img.src = 'assets/parts/' + key + '/' + n + '.png';
-  }
+const LIB = {
+  'piou-flo': ['eye_white', 'pupil', 'beak_top', 'beak_bottom', 'foot', 'flower'],
+  pupilles: ['pupil_black', 'iris_anime', 'iris_heart', 'iris_star', 'iris_cat', 'iris_spiral', 'iris_galaxy', 'iris_flower'],
+  'pupilles-2': ['iris_emerald', 'iris_ocean', 'iris_strawberry', 'iris_amber', 'iris_moon', 'iris_rainbow', 'iris_peppermint', 'iris_bead'],
+  becs: ['beak1_top', 'beak2_top', 'beak3_top', 'beak4_top', 'beak1_bottom', 'beak2_bottom', 'beak3_bottom', 'beak4_bottom'],
+  pattes: ['paw_cat', 'foot_duck', 'foot_dino', 'paw_bear', 'foot_bunny', 'foot_frog', 'shoe_sneaker', 'shoe_boot'],
+  cornes: ['horn_unicorn', 'horn_devil', 'horn_ram', 'antler_deer', 'horn_dino', 'horn_candy', 'antenna_snail', 'horn_crystal'],
+  chapeaux: ['hat_crown', 'hat_beret', 'hat_wizard', 'hat_beanie', 'hat_flowers', 'hat_tophat', 'hat_chef', 'hat_party'],
+  accessoires: ['bow_pink', 'clip_star', 'clip_heart', 'pin_daisy', 'tie_cherry', 'clip_butterfly', 'glasses_round', 'glasses_heart'],
+  nourriture: ['food_strawberry', 'food_cookie', 'food_candy', 'food_cupcake', 'food_onigiri', 'food_apple', 'food_donut', 'food_icecream']
+};
+const AVAILABLE = {};
+const ITEM_LABEL = {
+  hat_crown: 'une couronne', hat_beret: 'un béret fraise', hat_wizard: 'un chapeau de magicien', hat_beanie: 'un bonnet', hat_flowers: 'une couronne de fleurs', hat_tophat: 'un haut-de-forme', hat_chef: 'une toque', hat_party: 'un chapeau de fête',
+  bow_pink: 'un gros nœud', clip_star: 'une barrette étoile', clip_heart: 'une barrette cœur', pin_daisy: 'une pâquerette', tie_cherry: 'des cerises', clip_butterfly: 'un papillon',
+  glasses_round: 'des lunettes', glasses_heart: 'des lunettes cœur'
+};
+const SPR = {}, SPR_TRY = {};
+function makeEntry(img) {
+  const e = { img, w: img.naturalWidth || 1, h: img.naturalHeight || 1, grey: null };
+  try {
+    const c = document.createElement('canvas'); c.width = e.w; c.height = e.h;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, e.w, e.h), px4 = d.data;
+    for (let i = 0; i < px4.length; i += 4) { const l = px4[i] * 0.3 + px4[i + 1] * 0.59 + px4[i + 2] * 0.11; px4[i] = px4[i + 1] = px4[i + 2] = l * 0.8 + 163 * 0.2; }
+    g.putImageData(d, 0, 0); e.grey = c;
+  } catch (err) { e.grey = null; }
+  return e;
 }
-for (const sp of SPECIES) if (sp.sprites) loadSprites(sp.sprites);
-function spr(n) { return partsMode === 'images' && S.sprites ? SPR[S.sprites + '/' + n] || null : null; }
+function sprite(set, name) {
+  if (!set || !name) return null;
+  const k = set + '/' + name;
+  if (SPR[k]) return SPR[k];
+  if (!SPR_TRY[k]) {
+    SPR_TRY[k] = true;
+    const img = new Image();
+    img.onload = () => { SPR[k] = makeEntry(img); };
+    img.src = 'assets/parts/' + set + '/' + name + '.png';
+  }
+  return null;
+}
+let partsMode = 'images';
+function spr(n) { return partsMode === 'images' && S.sprites ? sprite(S.sprites, n) : null; }
+function lib(set, name) { return partsMode === 'images' ? sprite(set, name) : null; }
 function drawSpr(e, x0, y0, w, h) {
   ctx.drawImage(e.img, x0, y0, w, h);
   const t = Math.min(0.75, (epave ? 0.55 : 0) + Math.max(0, -fat) * 0.3);
   if (t > 0.02 && e.grey) { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * t; ctx.drawImage(e.grey, x0, y0, w, h); ctx.globalAlpha = ga; }
+}
+for (const sp of SPECIES) if (sp.sprites) for (const n of LIB[sp.sprites]) sprite(sp.sprites, n);
+for (const n of LIB.nourriture) sprite('nourriture', n);
+
+/* look parts chosen by "Nouveau look" */
+const lookParts = { hat: null, side: null, glasses: null, horns: null, pupil: null, beak: 0, feet: null };
+function clearLookParts() { lookParts.hat = lookParts.side = lookParts.glasses = lookParts.horns = lookParts.pupil = lookParts.feet = null; lookParts.beak = 0; }
+const pickOf = (arr) => arr[Math.floor(Math.random() * arr.length)];
+function randomLookParts() {
+  clearLookParts();
+  if (partsMode !== 'images') return [];
+  const sl = S.slots || [], said = [];
+  if (sl.includes('hat') && Math.random() < 0.45) { lookParts.hat = pickOf(LIB.chapeaux); said.push(ITEM_LABEL[lookParts.hat]); }
+  if (sl.includes('side') && !lookParts.hat && Math.random() < 0.55) { lookParts.side = pickOf(LIB.accessoires.slice(0, 6)); said.push(ITEM_LABEL[lookParts.side]); }
+  if (sl.includes('glasses') && Math.random() < 0.25) { lookParts.glasses = pickOf(['glasses_round', 'glasses_heart']); said.push(ITEM_LABEL[lookParts.glasses]); }
+  if (sl.includes('horns') && Math.random() < 0.5) { lookParts.horns = pickOf(LIB.cornes); said.push('des cornes'); }
+  if (S.face.style !== 'dot' && Math.random() < 0.6) { const set = Math.random() < 0.5 ? 'pupilles' : 'pupilles-2'; lookParts.pupil = [set, pickOf(LIB[set])]; said.push('de nouveaux yeux'); }
+  if (S.face.mouth === 'beak' && Math.random() < 0.7) { lookParts.beak = 1 + Math.floor(Math.random() * 4); said.push('un autre bec'); }
+  if (sl.includes('feet') && Math.random() < 0.6) { lookParts.feet = pickOf(LIB.pattes); said.push('de nouveaux pieds'); }
+  // start loading right away so the parts show up within a frame or two
+  for (const [set, n] of [['chapeaux', lookParts.hat], ['accessoires', lookParts.side], ['accessoires', lookParts.glasses], ['cornes', lookParts.horns], ['pattes', lookParts.feet]]) if (n) sprite(set, n);
+  if (lookParts.pupil) sprite(lookParts.pupil[0], lookParts.pupil[1]);
+  if (lookParts.beak) { sprite('becs', 'beak' + lookParts.beak + '_top'); sprite('becs', 'beak' + lookParts.beak + '_bottom'); }
+  return said;
+}
+function lookPupil() { return lookParts.pupil ? lib(lookParts.pupil[0], lookParts.pupil[1]) : null; }
+function drawAccessories(layerName) {
+  if (partsMode !== 'images') return;
+  if (layerName === 'back' && lookParts.horns) {
+    const e = lib('cornes', lookParts.horns);
+    if (e) hornIdx.forEach((i, k) => {
+      const w = 0.24, h = w * e.h / e.w;
+      ctx.save(); ctx.translate(x[i], y[i]); ctx.rotate(th + (k === 0 ? -0.28 : 0.28)); if (k === 0) ctx.scale(-1, 1);
+      drawSpr(e, -w / 2, -h + 0.1, w, h); ctx.restore();
+    });
+  }
+  if (layerName === 'front') {
+    if (lookParts.hat) {
+      const e = lib('chapeaux', lookParts.hat);
+      if (e) { const i = hatIdx, w = lookParts.hat === 'hat_crown' ? 0.46 : 0.66, h = w * e.h / e.w; ctx.save(); ctx.translate(x[i], y[i]); ctx.rotate(th); drawSpr(e, -w / 2, -h + 0.12, w, h); ctx.restore(); }
+    }
+    if (lookParts.side) {
+      const e = lib('accessoires', lookParts.side);
+      if (e) { const i = sideIdx, w = 0.32, h = w * e.h / e.w; ctx.save(); ctx.translate(x[i], y[i]); ctx.rotate(th + 0.55); drawSpr(e, -w / 2, -h / 2 - 0.02, w, h); ctx.restore(); }
+    }
+  }
+}
+let hatIdx = 0, sideIdx = 0, hornIdx = [0, 0];
+
+/* room backgrounds */
+const DECORS = [['aucun', null], ['chambre', 'chambre'], ['salle de bain', 'salle-de-bain'], ['cuisine', 'cuisine'], ['coiffeuse', 'coiffeuse'], ['jardin', 'jardin']];
+let decorIdx = 0;
+const DECOR_IMG = {};
+function decorImage() {
+  const key = DECORS[decorIdx][1];
+  if (!key) return null;
+  if (!DECOR_IMG[key]) { const img = new Image(); img.src = 'assets/decors/' + key + '.jpg'; DECOR_IMG[key] = img; }
+  const img = DECOR_IMG[key];
+  return img.complete && img.naturalWidth ? img : null;
+}
+/* ---------- Exaggerated reactions: stretch, squash, flight, dizzy, pokes, nibbling ---------- */
+let dizzyT = 0, pokeT = 0, pokeEye = 0, pokeCount = 0, pokeClock = 0, grumpyT = 0, nomT = 0;
+let stretchAmt = 0, squashAmt = 0, stretchOn = false, stretchMax = false, squashOn = false;
+let airT = 0, airMax = 0, airSpeed = 0, floorTouch = 0, fingerGape = 0, nearMouthT = 0, hoverPt = null;
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+function eyeEmote(k) {
+  if (dizzyT > 0) return 'dizzy';
+  if (pokeT > 0) return k === pokeEye ? 'squint' : 'shock';
+  if (grumpyT > 0) return null;
+  if (stretchAmt > 0.35) return 'shock';
+  if (squashAmt > 0.4) return 'squint';
+  if (airT > 0.12) return airSpeed > 8 ? 'shock' : 'joy';
+  return null;
+}
+function pokeReact(pt) {
+  const l = toLocal(pt.x, pt.y), f = S.face;
+  pokeEye = Math.hypot(l.x - f.eyes[0][0], l.y - f.eyes[0][1]) <= Math.hypot(l.x - f.eyes[1][0], l.y - f.eyes[1][1]) ? 0 : 1;
+  pokeCount = pokeClock > 0 ? pokeCount + 1 : 1; pokeClock = 2.5;
+  for (let i = 0; i < NB; i++) { x[i] += (x[i] - cx) * 0.05; y[i] += (y[i] - cy) * 0.05; }
+  if (expr) endExpr();
+  if (pokeCount >= 3) {
+    pokeCount = 0; pokeT = 0; grumpyT = 2.6; sfx.grumpy();
+    setStatus('Grrr ! ' + S.n + ' en a marre qu’on lui touche les yeux !', 2400);
+    return;
+  }
+  pokeT = 0.9;
+  const v = Math.floor(Math.random() * 3);
+  sfx.poke(v);
+  setStatus(['Pouic ! Pas dans l’œil !', 'Aïe ! Ouille ouille !', 'Hé ! Ça pique !'][v], 1800);
+}
+function updateEmotes(dt) {
+  dizzyT = Math.max(0, dizzyT - dt); pokeT = Math.max(0, pokeT - dt); grumpyT = Math.max(0, grumpyT - dt);
+  nomT = Math.max(0, nomT - dt); pokeClock = Math.max(0, pokeClock - dt);
+  const grabs = bodyGrabs();
+  let st = 0, sq = 0;
+  if (grabs.length >= 2) {
+    const d = Math.hypot(grabs[0].x - grabs[1].x, grabs[0].y - grabs[1].y), r = d / (pinchBase || d || 1);
+    st = clamp01((r - 1.12) / 0.55); sq = clamp01((0.88 - r) / 0.3);
+  } else if (grabs.length === 1) {
+    const g = grabs[0], asp = Math.max(scX / scY, scY / scX) - 1;
+    if (g.moved) st = clamp01((asp - 0.18) / 0.45);
+    sq = clamp01((g.press - 0.12) / 0.15);
+  }
+  stretchAmt += (st - stretchAmt) * Math.min(1, dt * 10);
+  squashAmt += (sq - squashAmt) * Math.min(1, dt * 10);
+  if (stretchAmt > 0.4 && !stretchOn) { stretchOn = true; sfx.stretch(stretchAmt); setStatus('Il s’étiiiiire !', 1400); }
+  if (stretchAmt > 0.85 && !stretchMax) { stretchMax = true; sfx.stretch(1.2); setStatus('Wouaaaaah ! Ça va craquer !', 1400); }
+  if (stretchAmt < 0.25) stretchOn = false;
+  if (stretchAmt < 0.6) stretchMax = false;
+  if (squashAmt > 0.5 && !squashOn) { squashOn = true; sfx.squeak(); setStatus('Pouic ! Tout écrabouillé.', 1400); }
+  if (squashAmt < 0.3) squashOn = false;
+
+  airSpeed = Math.hypot(lastVx, lastVy);
+  const flying = !grabs.length && (S.float ? airSpeed > 4.5 : floorTouch <= 1 && airSpeed > 3);
+  if (flying) {
+    airT += dt; airMax = Math.max(airMax, airT);
+    if (airT - dt < 0.12 && airT >= 0.12) { sfx.whee2(); setStatus('Wiiiiiiii !', 1400); if (expr) endExpr(); }
+  } else if (grabs.length || floorTouch > 2 || S.float) { airT = 0; if (grabs.length) airMax = 0; }
+
+  const f = S.face, mw = lToW(0, f.my + 0.06);
+  let near = 0, touchNear = false;
+  const cand = [];
+  for (const p of pointers.values()) if ((p.kind === 'body' && p.mode !== 'grab') || p.kind === 'none') cand.push(p);
+  if (hoverPt) cand.push(hoverPt);
+  for (const p of cand) {
+    const d = Math.hypot(p.x - mw.x, p.y - mw.y);
+    near = Math.max(near, clamp01(1 - (d - 0.12) / 0.9));
+    if (d < 0.26 && p !== hoverPt) touchNear = true;
+  }
+  if (dizzyT > 0 || grumpyT > 0 || epave || pokeT > 0) near = 0;
+  fingerGape += (near - fingerGape) * Math.min(1, dt * 8);
+  if (fingerGape < 0.01) fingerGape = 0;
+  if (touchNear && near > 0) {
+    nearMouthT += dt;
+    if (nearMouthT > 0.45 && nomT <= 0) { nomT = 0.8; chompT = 0.8; nearMouthT = -1.5; sfx.nom(); setStatus('Nom ! ' + S.n + ' te mordille le doigt, tout doux.', 2000); }
+  } else nearMouthT = Math.min(0, nearMouthT + dt);
+}
+function onHardLanding(v) {
+  if (airMax > 0.22 && v > 0.045) {
+    dizzyT = 1.9; sfx.dizzy(); setStatus('Boiiing… la tête lui tourne !', 2000);
+    if (expr) endExpr();
+  } else if (v > 0.045) { squashAmt = Math.max(squashAmt, 0.7); sfx.squeak(); }
+  airMax = 0; airT = 0;
+}
+function spiralEye(ex, ey, r) {
+  ctx.beginPath();
+  const N = 44, turns = 2.6, rot = reduceMotion ? 0 : time * 9;
+  for (let i = 0; i <= N; i++) { const tt = i / N, a = tt * turns * Math.PI * 2 + rot, rr = r * tt; const qx1 = ex + Math.cos(a) * rr, qy1 = ey + Math.sin(a) * rr; if (i) ctx.lineTo(qx1, qy1); else ctx.moveTo(qx1, qy1); }
+  ctx.strokeStyle = INK; ctx.lineWidth = 0.026; ctx.stroke();
+}
+function shockEye(ex, ey, erx, ery, amt) {
+  const R = Math.max(0.1, Math.max(erx, ery)) * (1.12 + 0.4 * amt);
+  const jx = reduceMotion ? 0 : Math.sin(time * 47) * 0.006, jy = reduceMotion ? 0 : Math.cos(time * 53) * 0.006;
+  ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.ellipse(ex, ey, R * 0.92, R, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.lineWidth = 0.018; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.fillStyle = '#1E0E26'; ctx.beginPath(); ctx.arc(ex + jx, ey + jy, R * 0.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(ex + jx + R * 0.07, ey + jy - R * 0.07, R * 0.06, 0, Math.PI * 2); ctx.fill();
 }
 function condOf(v) { return v >= 1.25 ? 'gave' : v >= 0.45 ? 'dodu' : v > -0.35 ? 'ok' : v > -0.75 ? 'faim' : 'flasque'; }
 function applyCondition(force) {
@@ -538,13 +782,13 @@ function updateCondState(dt) {
 function feed() {
   if (foods.length >= 3) return;
   if (expr) endExpr();
-  foods.push({ x: cx + (Math.random() - 0.5) * 0.5, y: -ceil + 0.3, vx: 0, vy: 0, k: FOOD_KINDS[Math.floor(Math.random() * FOOD_KINDS.length)], st: 'fall', life: 2.5, rot: (Math.random() - 0.5) * 0.6, vr: (Math.random() - 0.5) * 3 });
+  foods.push({ x: cx + (Math.random() - 0.5) * 0.5, y: -ceil + 0.3, vx: 0, vy: 0, k: pickOf(LIB.nourriture), st: 'fall', life: 2.5, rot: (Math.random() - 0.5) * 0.6, vr: (Math.random() - 0.5) * 3 });
 }
 function eat(f) {
   fatT = Math.min(2, fatT + 0.28);
   chompT = 0.9; gape = 0;
   sfx.chomp();
-  for (let k = 0; k < 7; k++) crumbs.push({ x: f.x, y: f.y, vx: (Math.random() - 0.5) * 1.8, vy: -Math.random() * 1.6, life: 0.9, c: FOOD_COL[f.k] });
+  for (let k = 0; k < 7; k++) crumbs.push({ x: f.x, y: f.y, vx: (Math.random() - 0.5) * 1.8, vy: -Math.random() * 1.6, life: 0.9, c: FOOD_TINT[f.k] || '#FF5C93' });
   for (let i = 0; i < NB; i++) if (y[i] < cy) y[i] += 0.05;
   if (fatT >= 1.25) { burpT = 1.1; setStatus(S.n + (fatT >= 1.7 ? ' n’en peut plus… il se force !' : ' mange encore… c’est trop !'), 2200); }
   else { happyT = Math.max(happyT, 1); spawnHearts(2); setStatus('Miam ! ' + S.n + ' se régale.', 1800); }
@@ -591,9 +835,13 @@ function stepFoods(dt) {
 function updateMouth(dt) {
   const ep = expr ? Math.min(1, exprT / exprDur) : 0, bell = expr ? Math.sin(ep * Math.PI) : 0;
   let t = 0;
-  if (laughT > 0) t = 0.6 + 0.4 * Math.abs(Math.sin(time * 16));
+  if (dizzyT > 0 || grumpyT > 0) t = 0;
+  else if (stretchAmt > 0.3) t = 0.5 + stretchAmt * 0.8;
+  else if (pokeT > 0) t = 0.55;
+  else if (airT > 0.12) t = 0.95 + 0.15 * Math.sin(time * 20);
+  else if (laughT > 0) t = 0.6 + 0.4 * Math.abs(Math.sin(time * 16));
   else if (chompT > 0) t = 0.2 + 0.6 * Math.abs(Math.sin(chompT * 14));
-  else if (gape > 0.05) t = gape;
+  else if (Math.max(gape, fingerGape) > 0.05) t = Math.max(gape, fingerGape * 1.25);
   else if (expr === 'yawn') t = Math.min(1, bell * 1.6);
   mo += (t - mo) * Math.min(1, dt * 18);
   if (mo < 0.002) mo = 0;
@@ -611,12 +859,14 @@ function stepCore(dt) {
 function drawFood(f) {
   ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot);
   if (f.st === 'floor') ctx.globalAlpha = Math.min(1, f.life * 2);
-  if (f.k === 'fraise') {
+  const fe = lib('nourriture', f.k), kind = FOOD_CODE[f.k] || 'bonbon';
+  if (fe) { const w = 0.3, h = w * fe.h / fe.w; ctx.drawImage(fe.img, -w / 2, -h / 2, w, h); ctx.restore(); return; }
+  if (kind === 'fraise') {
     ctx.fillStyle = '#FF4F6E'; ctx.beginPath(); ctx.moveTo(0, 0.13); ctx.bezierCurveTo(-0.17, 0.02, -0.13, -0.1, 0, -0.08); ctx.bezierCurveTo(0.13, -0.1, 0.17, 0.02, 0, 0.13); ctx.fill();
     ctx.fillStyle = 'rgba(160,20,50,0.25)'; ctx.beginPath(); ctx.ellipse(0.04, 0.04, 0.07, 0.06, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#FFE08A'; for (const [a, b] of [[-0.05, -0.02], [0.04, -0.03], [0, 0.03], [-0.035, 0.07], [0.045, 0.05], [0.01, -0.05]]) { ctx.beginPath(); ctx.ellipse(a, b, 0.009, 0.013, 0, 0, Math.PI * 2); ctx.fill(); }
     ctx.fillStyle = '#5DBB63'; for (const r of [-0.9, 0, 0.9]) { ctx.save(); ctx.translate(0, -0.085); ctx.rotate(r); ctx.beginPath(); ctx.ellipse(0, -0.03, 0.022, 0.045, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
-  } else if (f.k === 'cookie') {
+  } else if (kind === 'cookie') {
     ctx.fillStyle = '#E2A65E'; ctx.beginPath(); ctx.arc(0, 0, 0.12, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = 'rgba(150,90,30,0.3)'; ctx.beginPath(); ctx.arc(0.025, 0.03, 0.1, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#6B3E26'; for (const [a, b, r] of [[-0.05, -0.04, 0.022], [0.05, -0.02, 0.018], [-0.01, 0.05, 0.02], [0.06, 0.06, 0.014], [-0.07, 0.04, 0.013]]) { ctx.beginPath(); ctx.arc(a, b, r, 0, Math.PI * 2); ctx.fill(); }
@@ -639,7 +889,7 @@ function drawFoods() {
 function zoneLikes(zone) { return (S.likes || []).includes(zone); }
 function petStep(p, pt, d) {
   const zone = zoneAt(pt, true);
-  if (zone === 'oeil') { if (squintT <= 0.05) { squintT = 0.6; sfx.hmpf(); setStatus('Hé ! Pas dans l’œil !', 1500); } return; }
+  if (zone === 'oeil') { if (pokeT <= 0 && grumpyT <= 0) pokeReact(pt); return; }
   const loved = zoneLikes(zone);
   p.petD += d; p.heartD += d; p.cooD += d;
   happyT = Math.max(happyT, loved ? 0.55 : 0.3);
@@ -773,7 +1023,8 @@ function step(dt) {
     }
     if (x[i] <= -wall + 1e-4 || x[i] >= wall - 1e-4) { const vx = x[i] - px[i]; px[i] = x[i] + vx * 0.3; }
   }
-  if (touching > 2 && fallV > 0.035 && impact <= 0) { impact = 0.25; onLand(fallV); }
+  floorTouch = touching;
+  if (touching > 2 && fallV > 0.035 && impact <= 0) { impact = 0.25; onLand(fallV); onHardLanding(fallV); }
   impact = Math.max(0, impact - dt);
   stepApps(dt, S.float ? 0.4 : 1);
 }
@@ -870,7 +1121,8 @@ function zoneAt(pt, strict) {
 function spawnHearts(n) {
   for (let i = 0; i < n; i++) hearts.push({ x: cx + (Math.random() - 0.5) * 0.9, y: cy - 1.05 - Math.random() * 0.2, vx: (Math.random() - 0.5) * 0.4, vy: -0.9 - Math.random() * 0.4, life: 1.3 });
 }
-function react(zone) {
+function react(zone, pt) {
+  if (zone === 'oeil' && pt) { pokeReact(pt); return; }
   sfx.squelch();
   if (zone === 'tete') {
     happyT = 1.3; spawnHearts(2); sfx.blop();
@@ -907,7 +1159,7 @@ function releasePointer(p, snapped) {
   for (let i = 0; i < NB; i++) { vx += x[i] - px[i]; vy += y[i] - py[i]; }
   const speed = Math.hypot(vx, vy) / NB / DT;
   if (snapped) { sfx.blop(); setStatus('Ça a lâché ! Il reprend sa forme.', 1800); }
-  else if (speed > 3) { sfx.whee(); setStatus('Wiiii !', 1400); }
+  else if (speed > 3) { /* the flight reaction takes over */ }
   else if (p.moved || p.hold > 0.35) { sfx.blop(); if (!bodyGrabs().length) setStatus('Sbloing ! Il reprend sa forme en tremblotant.', 1600); }
 }
 canvas.addEventListener('pointerdown', (ev) => {
@@ -935,7 +1187,7 @@ canvas.addEventListener('pointerdown', (ev) => {
     } else {
       p.mode = 'wait'; p.t0 = performance.now(); p.lx = pt.x; p.ly = pt.y; p.petD = 0; p.heartD = 0; p.cooD = 0; p.msgZone = null;
       grabRegion(p, pt);
-      react(zoneAt(pt));
+      react(zoneAt(pt), pt);
     }
     return;
   }
@@ -969,6 +1221,10 @@ canvas.addEventListener('pointermove', (ev) => {
     if (ws > 0 && Math.hypot(gx / ws - pt.x, gy / ws - pt.y) > 1.9) releasePointer(p, true);
   }
 });
+canvas.addEventListener('pointermove', (ev) => {
+  if (ev.pointerType === 'mouse' && !pointers.has(ev.pointerId)) { const pt = toWorld(ev); hoverPt = { x: pt.x, y: pt.y }; }
+});
+canvas.addEventListener('pointerleave', () => { hoverPt = null; });
 function up(ev) {
   const p = pointers.get(ev.pointerId);
   if (!p) return;
@@ -1007,7 +1263,9 @@ document.getElementById('bWait').addEventListener('click', () => {
   setStatus('Quelques heures passent…', 1600);
 });
 const bParts = document.getElementById('bParts');
-function syncPartsButton() { bParts.hidden = !S.sprites; bParts.textContent = 'Pièces : ' + (partsMode === 'images' ? 'images' : 'dessin'); }
+function syncPartsButton() { bParts.hidden = false; bParts.textContent = 'Pièces : ' + (partsMode === 'images' ? 'images' : 'dessin'); }
+const bDecor = document.getElementById('bDecor');
+bDecor.addEventListener('click', () => { decorIdx = (decorIdx + 1) % DECORS.length; bDecor.textContent = 'Décor : ' + DECORS[decorIdx][0]; decorImage(); });
 bParts.addEventListener('click', () => { partsMode = partsMode === 'images' ? 'dessin' : 'images'; syncPartsButton(); });
 document.getElementById('bOutline').addEventListener('click', (ev) => {
   outline = outline === 'fin' ? 'aucun' : 'fin';
@@ -1039,7 +1297,8 @@ document.getElementById('bLook').addEventListener('click', () => {
   pal = np; pat = Math.floor(Math.random() * PAT_LABEL.length);
   applyLook(); sfx.blop();
   for (let i = 0; i < NB; i++) if (y[i] < cy) y[i] += 0.06;
-  setStatus('Nouveau look : ' + PALETTES[pal].n.toLowerCase() + ' ' + PAT_LABEL[pat], 1800);
+  const said = randomLookParts();
+  setStatus('Nouveau look : ' + PALETTES[pal].n.toLowerCase() + ' ' + PAT_LABEL[pat] + (said.length ? ', avec ' + said.slice(0, 2).join(' et ') : ''), 2200);
 });
 document.getElementById('bEpave').addEventListener('click', (ev) => {
   audio();
@@ -1124,6 +1383,15 @@ function inFrame(fn) {
 /* ---------- Drawing ---------- */
 function drawBackground() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const dimg = decorImage();
+  if (dimg) {
+    const sc = Math.max(W / dimg.naturalWidth, H / dimg.naturalHeight), dw = dimg.naturalWidth * sc, dh = dimg.naturalHeight * sc;
+    ctx.drawImage(dimg, (W - dw) / 2, Math.min(0, H * 0.82 - dh * 0.8), dw, dh);
+    const fg = ctx.createLinearGradient(0, oy - 6, 0, H);
+    fg.addColorStop(0, 'rgba(60,30,60,0)'); fg.addColorStop(0.15, 'rgba(60,30,60,0.06)'); fg.addColorStop(1, 'rgba(60,30,60,0.1)');
+    ctx.fillStyle = fg; ctx.fillRect(0, oy - 6, W, H - oy + 6);
+    return;
+  }
   const g = ctx.createLinearGradient(0, 0, 0, oy);
   g.addColorStop(0, '#FFEFF5'); g.addColorStop(1, '#FFDCE9');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, oy);
@@ -1161,8 +1429,8 @@ function gloss(sp, from, to, off) {
   ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 0.03; ctx.lineCap = 'round'; ctx.stroke();
 }
 function fillGoo(path, fill, edge) {
-  ctx.globalAlpha = 0.93; ctx.fillStyle = fill; ctx.fill(path); ctx.globalAlpha = 1;
-  ctx.save(); ctx.clip(path); ctx.lineWidth = 0.05; ctx.strokeStyle = rgba(mixHex(col.dark, '#2A0F2E', 0.15), outline === 'aucun' ? 0.32 : 0.18); ctx.stroke(path); ctx.restore();
+  ctx.fillStyle = fill; ctx.fill(path);
+  ctx.save(); ctx.clip(path); ctx.lineWidth = outline === 'aucun' ? 0.09 : 0.05; ctx.strokeStyle = rgba(mixHex(col.dark, '#2A0F2E', 0.15), outline === 'aucun' ? 0.12 : 0.18); ctx.stroke(path); ctx.restore();
   if (outline === 'fin') { ctx.lineWidth = 0.012; ctx.strokeStyle = edge; ctx.lineJoin = 'round'; ctx.stroke(path); }
 }
 function drawApps() {
@@ -1200,7 +1468,7 @@ function drawApps() {
       for (let s = d.n - 1; s >= 1; s--) {
         const r = 0.17 - s * 0.025;
         ctx.beginPath(); ctx.arc(ap.x[s], ap.y[s], r, 0, Math.PI * 2);
-        ctx.globalAlpha = 0.93; ctx.fillStyle = col.body; ctx.fill(); ctx.globalAlpha = 1;
+        ctx.fillStyle = col.body; ctx.fill();
         if (outline === 'fin') { ctx.lineWidth = 0.012; ctx.strokeStyle = col.edge; ctx.stroke(); }
         ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.arc(ap.x[s] - r * 0.35, ap.y[s] - r * 0.35, r * 0.22, 0, Math.PI * 2); ctx.fill();
       }
@@ -1217,17 +1485,13 @@ function drawApps() {
       ctx.fillStyle = epave ? '#A9BC80' : '#8ED48B';
       ctx.beginPath(); ctx.ellipse(mid[0] + 0.1, mid[1], 0.1, 0.045, -0.5 + th, 0, Math.PI * 2); ctx.fill();
       const fl = spr('flower');
-      if (fl) {
-        const w = 0.42, h = w * fl.h / fl.w;
-        ctx.save(); ctx.translate(tip[0], tip[1] + (epave ? 0.06 : 0)); ctx.rotate(th + (epave ? 0.5 : 0) + (reduceMotion ? 0 : Math.sin(time * 1.5) * 0.08));
-        drawSpr(fl, -w / 2, -h / 2, w, h); ctx.restore();
-      }
+      if (fl) pendingFlower = { e: fl, x: tip[0], y: tip[1] };
       const pr = 0.09, ring = 0.1;
       for (let k = 0; k < (fl ? 0 : 6); k++) {
         const a = th + (k / 6) * Math.PI * 2;
         const ppx = tip[0] + Math.cos(a) * ring, ppy = tip[1] + Math.sin(a) * ring + (epave ? 0.06 : 0);
         ctx.beginPath(); ctx.arc(ppx, ppy, pr, 0, Math.PI * 2);
-        ctx.globalAlpha = 0.93; ctx.fillStyle = col.inner; ctx.fill(); ctx.globalAlpha = 1;
+        ctx.fillStyle = col.inner; ctx.fill();
         if (outline === 'fin') { ctx.lineWidth = 0.012; ctx.strokeStyle = mixHex(col.inner, '#000000', 0.2); ctx.stroke(); }
       }
       if (!fl) {
@@ -1238,6 +1502,14 @@ function drawApps() {
     ctx.restore();
   }
 }
+let pendingFlower = null;
+function drawPendingFlower() {
+  if (!pendingFlower) return;
+  const { e, x: fx, y: fy } = pendingFlower, w = 0.42, h = w * e.h / e.w;
+  ctx.save(); ctx.translate(fx, fy + (epave ? 0.06 : 0)); ctx.rotate(th + (epave ? 0.5 : 0) + (reduceMotion ? 0 : Math.sin(time * 1.5) * 0.08));
+  drawSpr(e, -w / 2, -h / 2, w, h); ctx.restore();
+  pendingFlower = null;
+}
 function drawBody(path) {
   const hu = Math.max(0, -fat), ob = Math.max(0, fat);
   let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
@@ -1245,9 +1517,7 @@ function drawBody(path) {
   const rw = (maxX - minX) / 2, rh = (maxY - minY) / 2, mx = (minX + maxX) / 2;
   const deep = mixHex(col.dark, '#2A0F2E', 0.15);
   ctx.save();
-  ctx.globalAlpha = 0.95 - hu * 0.1;
   ctx.fillStyle = col.body; ctx.fill(path);
-  ctx.globalAlpha = 1;
   ctx.clip(path);
   const lg = ctx.createLinearGradient(mx - rw * 0.6, minY, mx + rw * 0.35, maxY);
   lg.addColorStop(0, rgba(col.light, 0.7)); lg.addColorStop(0.42, rgba(col.light, 0)); lg.addColorStop(1, rgba(col.dark, 0.3));
@@ -1284,7 +1554,8 @@ function drawBody(path) {
   }
   ctx.lineJoin = 'round';
   ctx.lineWidth = 0.22; ctx.strokeStyle = rgba(col.light, 0.2); ctx.stroke(path);
-  ctx.lineWidth = 0.07; ctx.strokeStyle = rgba(deep, outline === 'aucun' ? 0.4 : 0.24); ctx.stroke(path);
+  if (outline === 'aucun') { ctx.lineWidth = 0.2; ctx.strokeStyle = rgba(deep, 0.06); ctx.stroke(path); ctx.lineWidth = 0.08; ctx.strokeStyle = rgba(deep, 0.08); ctx.stroke(path); }
+  else { ctx.lineWidth = 0.07; ctx.strokeStyle = rgba(deep, 0.24); ctx.stroke(path); }
   const rim = ctx.createLinearGradient(minX, minY, mx + rw * 0.3, minY + rh * 1.3);
   rim.addColorStop(0, 'rgba(255,255,255,0.85)'); rim.addColorStop(0.5, 'rgba(255,255,255,0)');
   ctx.lineWidth = 0.1; ctx.strokeStyle = rim; ctx.stroke(path);
@@ -1344,10 +1615,11 @@ function drawFeatures(path) {
   ctx.restore();
 }
 function drawFeet() {
-  if (!S.face.feet) return;
+  if (!S.face.feet && !(lookParts.feet && partsMode === 'images')) return;
   ctx.save();
   ctx.fillStyle = '#FF9F43'; ctx.strokeStyle = '#D9701A'; ctx.lineWidth = 0.012;
-  const fs = spr('foot');
+  const fs = (lookParts.feet && lib('pattes', lookParts.feet)) || spr('foot');
+  if (!S.face.feet && !fs) { ctx.restore(); return; }
   footIdx.forEach((i, k) => {
     if (fs) {
       const w = 0.3, h = w * fs.h / fs.w;
@@ -1412,7 +1684,7 @@ function drawFace() {
   const f = S.face, st = f.style || 'sparkle';
   const happy = happyT > 0, laughing = laughT > 0, squint = squintT > 0;
   const blink = blinkP > 0 ? Math.abs(Math.cos((blinkP / 0.16) * Math.PI)) : 1;
-  const lt = lastPointer && pointers.has(lastPointer.id) ? lastPointer : look;
+  const lt = lastPointer && pointers.has(lastPointer.id) ? lastPointer : hoverPt || look;
   const ll = toLocal(lt.x, lt.y);
   const my = f.my;
   const ep = expr ? Math.min(1, exprT / exprDur) : 0;
@@ -1423,8 +1695,9 @@ function drawFace() {
   inFrame(() => {
     for (const [bx, by] of f.cheeks) {
       const g = ctx.createRadialGradient(bx, by, 0, bx, by, 0.17);
-      g.addColorStop(0, rgba(col.blush, Math.min(0.9, (happy ? 0.8 : 0.55) + petGlow * 0.2))); g.addColorStop(1, rgba(col.blush, 0));
-      const cs = 1 + 0.35 * Math.min(1.5, ob) + petGlow * 0.15;
+      const bcol = grumpyT > 0 ? '#FF3B4E' : col.blush;
+      g.addColorStop(0, rgba(bcol, Math.min(0.9, (happy ? 0.8 : 0.55) + petGlow * 0.2 + (grumpyT > 0 ? 0.25 : 0)))); g.addColorStop(1, rgba(bcol, 0));
+      const cs = 1 + 0.35 * Math.min(1.5, ob) + petGlow * 0.15 + squashAmt * 0.5 + (grumpyT > 0 ? 0.25 : 0);
       ctx.fillStyle = g; ctx.save(); ctx.translate(bx * (1 + 0.06 * ob), by); ctx.scale(cs, cs); ctx.beginPath(); ctx.ellipse(0, 0, 0.17, 0.11, 0, 0, Math.PI * 2); ctx.restore(); ctx.fill();
     }
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -1434,13 +1707,16 @@ function drawFace() {
     }
     f.eyes.forEach(([ex, ey], k) => {
       const [erx, ery] = eyeR(k);
-      if (squint) {
+      const em = eyeEmote(k);
+      if (em === 'dizzy') { spiralEye(ex, ey, Math.max(0.1, Math.max(erx, ery) * 1.05)); return; }
+      if (em === 'shock') { shockEye(ex, ey, erx, ery, pokeT > 0 ? 0.9 : stretchAmt); return; }
+      if (em === 'squint' || (!em && squint)) {
         const s = k === 0 ? 1 : -1;
         ctx.beginPath(); ctx.moveTo(ex - s * 0.07, ey - 0.06); ctx.lineTo(ex + s * 0.05, ey); ctx.lineTo(ex - s * 0.07, ey + 0.06);
         ctx.strokeStyle = INK; ctx.lineWidth = 0.035; ctx.stroke();
         return;
       }
-      if (happy || (expr === 'blep' && k === 0)) {
+      if (em === 'joy' || happy || (expr === 'blep' && k === 0)) {
         const rr = Math.max(0.07, erx * 0.78);
         ctx.beginPath(); ctx.arc(ex, ey + 0.04, rr, Math.PI * 1.12, Math.PI * 1.88);
         ctx.strokeStyle = INK; ctx.lineWidth = 0.036; ctx.stroke();
@@ -1469,8 +1745,12 @@ function drawFace() {
         g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.7, '#FBF7FC'); g.addColorStop(1, '#E4D9EA');
         ctx.fillStyle = g; ctx.fill();
         ctx.save(); ctx.clip();
-        ctx.fillStyle = '#1E0E26'; ctx.beginPath(); ctx.arc(p.x, p.y, R * 0.45, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(p.x + R * 0.14, p.y - R * 0.16, R * 0.13, 0, Math.PI * 2); ctx.fill();
+        const lp = lookPupil();
+        if (lp) drawSpr(lp, p.x - R * 0.5, p.y - R * 0.5, R, R);
+        else {
+          ctx.fillStyle = '#1E0E26'; ctx.beginPath(); ctx.arc(p.x, p.y, R * 0.45, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(p.x + R * 0.14, p.y - R * 0.16, R * 0.13, 0, Math.PI * 2); ctx.fill();
+        }
         if (blink < 0.98) { ctx.fillStyle = col.body; ctx.fillRect(-R * 1.1, -R * 1.1, R * 2.2, R * 2.2 * (1 - blink)); }
         ctx.restore();
         ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.lineWidth = eyeLine; ctx.strokeStyle = INK; ctx.stroke();
@@ -1479,10 +1759,14 @@ function drawFace() {
         ctx.translate(ex + lx * 0.6, ey + ly * 0.6);
         ctx.save();
         ctx.beginPath(); ctx.ellipse(0, 0, erx, ery, 0, 0, Math.PI * 2); ctx.clip();
-        const g = ctx.createRadialGradient(-erx * 0.3, ery * 0.1, 0.01, 0, 0, ery * 1.15);
-        g.addColorStop(0, '#7C5893'); g.addColorStop(1, '#22102A');
-        ctx.fillStyle = g; ctx.fill();
-        ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(erx * 0.32, ery * 0.25, erx * 0.3, 0, Math.PI * 2); ctx.fill();
+        const lp = lookPupil();
+        if (lp) drawSpr(lp, -erx * 1.05, -ery * 1.05, erx * 2.1, ery * 2.1);
+        else {
+          const g = ctx.createRadialGradient(-erx * 0.3, ery * 0.1, 0.01, 0, 0, ery * 1.15);
+          g.addColorStop(0, '#7C5893'); g.addColorStop(1, '#22102A');
+          ctx.fillStyle = g; ctx.fill();
+          ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(erx * 0.32, ery * 0.25, erx * 0.3, 0, Math.PI * 2); ctx.fill();
+        }
         const lid = Math.min(1, Math.max(0.42, 1 - blink * 0.58) + (reduceMotion ? 0 : 0.06 * Math.sin(time * 1.3 + k)));
         const lidY = -ery + 2 * ery * lid;
         ctx.fillStyle = mixHex(col.body, col.dark, 0.2); ctx.fillRect(-erx * 1.3, -ery * 1.3, erx * 2.6, lidY + ery * 1.3);
@@ -1493,7 +1777,7 @@ function drawFace() {
         ctx.beginPath(); ctx.arc(0, ery * 0.5, erx * 0.85, Math.PI * 0.22, Math.PI * 0.78); ctx.stroke();
       } else if (st === 'wide') {
         ctx.translate(ex, ey); ctx.scale(1, Math.max(0.08, blink));
-        const ew = spr('eye_white'), pu = spr('pupil');
+        const ew = spr('eye_white'), pu = lookPupil() || spr('pupil');
         if (ew) { const w2 = erx * 2.12, h2 = w2 * ew.h / ew.w; drawSpr(ew, -w2 / 2, -h2 / 2, w2, h2); }
         else { ctx.beginPath(); ctx.ellipse(0, 0, erx, ery, 0, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.lineWidth = eyeLine; ctx.strokeStyle = INK; ctx.stroke(); }
         const m = erx * 0.5;
@@ -1515,14 +1799,18 @@ function drawFace() {
         ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(erx * 0.3, -ery * 0.35, erx * 0.32, 0, Math.PI * 2); ctx.fill();
       } else {
         ctx.translate(ex + lx, ey + ly); ctx.scale(1, Math.max(0.08, blink));
+        const lp = lookPupil();
         ctx.beginPath(); ctx.ellipse(0, 0, erx, ery, 0, 0, Math.PI * 2);
-        const g = ctx.createRadialGradient(-erx * 0.2, -ery * 0.45, 0.01, 0, 0, ery * 1.15);
-        g.addColorStop(0, '#9466B5'); g.addColorStop(0.55, '#40204F'); g.addColorStop(1, '#1E0E26');
-        ctx.fillStyle = g; ctx.fill();
-        ctx.save(); ctx.clip();
-        ctx.fillStyle = rgba(col.blush, 0.85); ctx.beginPath(); ctx.ellipse(0, ery * 0.85, erx * 0.8, ery * 0.42, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-        if (blink > 0.5) {
+        if (lp) { ctx.save(); ctx.clip(); drawSpr(lp, -erx * 1.06, -ery * 1.06, erx * 2.12, ery * 2.12); ctx.restore(); }
+        else {
+          const g = ctx.createRadialGradient(-erx * 0.2, -ery * 0.45, 0.01, 0, 0, ery * 1.15);
+          g.addColorStop(0, '#9466B5'); g.addColorStop(0.55, '#40204F'); g.addColorStop(1, '#1E0E26');
+          ctx.fillStyle = g; ctx.fill();
+          ctx.save(); ctx.clip();
+          ctx.fillStyle = rgba(col.blush, 0.85); ctx.beginPath(); ctx.ellipse(0, ery * 0.85, erx * 0.8, ery * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        if (blink > 0.5 && !lp) {
           ctx.fillStyle = '#FFFFFF';
           ctx.beginPath(); ctx.arc(erx * 0.33, -ery * 0.33, erx * 0.42, 0, Math.PI * 2); ctx.fill();
           ctx.beginPath(); ctx.arc(-erx * 0.36, ery * 0.28, erx * 0.16, 0, Math.PI * 2); ctx.fill();
@@ -1543,7 +1831,11 @@ function drawFace() {
         ctx.restore();
         ctx.strokeStyle = INK; ctx.lineWidth = 0.024; ctx.beginPath(); ctx.moveTo(ex - hwl, ey + lidY); ctx.quadraticCurveTo(ex, ey + lidY + 0.018, ex + hwl, ey + lidY); ctx.stroke();
       }
-      if (sad && !epave) {
+      if (grumpyT > 0) {
+        const sd = ex < 0 ? -1 : 1, by = ey - ery - 0.05;
+        ctx.strokeStyle = INK; ctx.lineWidth = 0.032; ctx.beginPath();
+        ctx.moveTo(ex + sd * Math.max(0.07, erx * 0.95), by - 0.05); ctx.lineTo(ex - sd * Math.max(0.06, erx * 0.85), by + 0.025); ctx.stroke();
+      } else if (sad && !epave) {
         const sd = ex < 0 ? -1 : 1, by = ey - ery - 0.06;
         ctx.strokeStyle = INK; ctx.lineWidth = 0.024; ctx.beginPath();
         ctx.moveTo(ex + sd * Math.max(0.06, erx * 0.95), by + 0.02); ctx.quadraticCurveTo(ex, by - 0.005, ex - sd * Math.max(0.05, erx * 0.8), by - 0.05); ctx.stroke();
@@ -1553,14 +1845,38 @@ function drawFace() {
         ctx.fillStyle = 'rgba(175,222,255,0.95)'; ctx.beginPath(); ctx.moveTo(tx, ty - 0.05); ctx.bezierCurveTo(tx + 0.035, ty - 0.01, tx + 0.03, ty + 0.025, tx, ty + 0.025); ctx.bezierCurveTo(tx - 0.03, ty + 0.025, tx - 0.035, ty - 0.01, tx, ty - 0.05); ctx.fill();
       }
     });
+    if (lookParts.glasses && partsMode === 'images') {
+      const e = lib('accessoires', lookParts.glasses);
+      if (e) {
+        const [e0, e1] = f.eyes, rr = Math.max(...eyeR(0), ...eyeR(1));
+        const w = Math.max(0.8, (Math.abs(e1[0] - e0[0]) + 2 * rr) * 1.22), h = w * e.h / e.w;
+        drawSpr(e, (e0[0] + e1[0]) / 2 - w / 2, (e0[1] + e1[1]) / 2 - h / 2, w, h);
+      }
+    }
     ctx.strokeStyle = INK; ctx.lineWidth = 0.028;
     const big = f.mouth === 'grin' || f.mouth === 'derp' ? 1.6 : 1;
-    if (f.mouth === 'beak') {
+    const bigS = f.mouth === 'grin' || f.mouth === 'derp' ? 1.5 : 1;
+    if (dizzyT > 0 && f.mouth !== 'beak') {
+      const w = 0.09 * bigS;
+      ctx.strokeStyle = INK; ctx.lineWidth = 0.028;
+      ctx.beginPath(); ctx.moveTo(-w, my); ctx.quadraticCurveTo(-w / 2, my - 0.045, 0, my); ctx.quadraticCurveTo(w / 2, my + 0.045, w, my); ctx.stroke();
+      ctx.save(); ctx.translate(w * 0.5, my + 0.02); ctx.rotate(0.3); tongueLobe(0.032, 0.03); ctx.restore();
+    } else if (grumpyT > 0 && f.mouth !== 'beak') {
+      const w = 0.09 * bigS;
+      ctx.strokeStyle = INK; ctx.lineWidth = 0.028; ctx.beginPath();
+      for (let k = 0; k <= 4; k++) { const zx = -w + (k / 4) * 2 * w, zy = my + (k % 2 ? -0.015 : 0.03); if (k) ctx.lineTo(zx, zy); else ctx.moveTo(zx, zy); }
+      ctx.stroke();
+    } else if (squashAmt > 0.4 && mo <= 0.04 && f.mouth !== 'beak') {
+      ctx.fillStyle = '#FF7FA0'; ctx.beginPath(); ctx.ellipse(0, my + 0.01, 0.042 * bigS, 0.034, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = INK; ctx.lineWidth = 0.02; ctx.stroke();
+    } else if (f.mouth === 'beak') {
       const chirpO = expr === 'chirp' ? 0.075 * Math.abs(Math.sin(ep * Math.PI * 3)) : 0;
       const open = Math.max(epave ? 0.02 : 0, chirpO, mo * 0.08);
       ctx.save(); ctx.translate(0, my); ctx.scale(1.35, 1.35); ctx.translate(0, -my);
       if (open > 0.012) { ctx.fillStyle = '#4A2238'; ctx.beginPath(); ctx.ellipse(0, my + open * 0.35, 0.075, open * 0.65 + 0.01, 0, 0, Math.PI * 2); ctx.fill(); }
-      const bk = outline === 'fin', bt = spr('beak_top'), bb = spr('beak_bottom');
+      const bk = outline === 'fin';
+      const bt = (lookParts.beak && lib('becs', 'beak' + lookParts.beak + '_top')) || spr('beak_top');
+      const bb = (lookParts.beak && lib('becs', 'beak' + lookParts.beak + '_bottom')) || spr('beak_bottom');
       if (bt && bb) {
         const wB = 0.16, hB = wB * bb.h / bb.w;
         drawSpr(bb, -wB / 2, my + open - 0.02, wB, hB);
@@ -1584,7 +1900,7 @@ function drawFace() {
     } else if (mo > 0.04) {
       const yw = (expr === 'yawn' || gape > 0.3) && !laughing;
       const o = mo;
-      const hw = 0.075 * big * (yw ? 1.15 : 1), hh = Math.max(0.008, 0.09 * big * (yw ? 1.5 : 1) * o);
+      const hw = 0.075 * big * (yw ? 1.15 : 1) * (1 - stretchAmt * 0.25), hh = Math.max(0.008, 0.09 * big * (yw ? 1.5 : 1) * o * (1 + stretchAmt * 0.7));
       const mc = my + 0.02 + hh * 0.45;
       ctx.fillStyle = '#4A2238'; ctx.beginPath(); ctx.ellipse(0, mc, hw, hh, 0, 0, Math.PI * 2); ctx.fill();
       ctx.save(); ctx.clip();
@@ -1633,6 +1949,17 @@ function drawFace() {
       ctx.beginPath(); ctx.arc(r, my, r, Math.PI * 0.05, Math.PI * 0.95); ctx.stroke();
     }
     if (f.mouth === 'cat') { ctx.fillStyle = '#FF9EC0'; ctx.beginPath(); ctx.moveTo(-0.035, my - 0.06); ctx.lineTo(0.035, my - 0.06); ctx.lineTo(0, my - 0.025); ctx.closePath(); ctx.fill(); }
+    if (dizzyT > 0) {
+      ctx.fillStyle = '#FFD45C';
+      for (let k = 0; k < 3; k++) { const a = (reduceMotion ? 0 : time * 5) + k * 2.09; sparklePath(ctx, Math.cos(a) * 0.55, -1.02 + Math.sin(a) * 0.13, 0.09); ctx.fill(); }
+    }
+    if (grumpyT > 0) {
+      for (let k = 0; k < 4; k++) {
+        const ph = ((reduceMotion ? 0 : time * 1.3) + k * 0.25) % 1, sd = k % 2 ? 1 : -1;
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.85 * (1 - ph)).toFixed(2) + ')';
+        ctx.beginPath(); ctx.arc(sd * (0.5 + ph * 0.15), -0.8 - ph * 0.45, 0.05 + ph * 0.07, 0, Math.PI * 2); ctx.fill();
+      }
+    }
     if (ob > 0.6) {
       const chinY = my + (f.mouth === 'grin' ? 0.42 : f.mouth === 'derp' ? 0.26 : f.mouth === 'beak' ? 0.24 : 0.15), r = 0.2 + 0.05 * ob;
       ctx.strokeStyle = rgba(col.dark, Math.min(0.5, (ob - 0.6) * 0.7)); ctx.lineWidth = 0.02;
@@ -1728,10 +2055,7 @@ function pinchFeedback(dt) {
   if (g.length < 2) { pinchBase = 0; return; }
   const d = Math.hypot(g[0].x - g[1].x, g[0].y - g[1].y);
   if (!pinchBase) pinchBase = d;
-  squishCool = Math.max(0, squishCool - dt);
-  const r = d / (pinchBase || 1);
-  if (squishCool <= 0 && r < 0.75) { squishCool = 0.9; squintT = 0.7; sfx.squish(); setStatus('Squiiish !', 1400); }
-  else if (squishCool <= 0 && r > 1.35) { squishCool = 0.9; happyT = 0.8; sfx.squelch(); setStatus('Ça s’étiiire !', 1400); }
+
 }
 
 /* ---------- Loop ---------- */
@@ -1756,6 +2080,7 @@ function frame(now) {
   applyCondition(false);
   updateCondState(dt);
   updatePointerModes();
+  updateEmotes(dt);
   stepFoods(dt);
   stepPupils(dt);
   stepCore(dt);
@@ -1775,12 +2100,25 @@ function frame(now) {
   drawBackground();
   world();
   drawShadow();
+  drawAccessories('back');
+  lctx.setTransform(1, 0, 0, 1, 0, 0);
+  lctx.clearRect(0, 0, layer.width, layer.height);
+  ctx = lctx;
+  world();
   drawApps();
   const path = bodyPath();
   drawBody(path);
   drawFeatures(path);
+  ctx = mainCtx;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = BODY_ALPHA - Math.max(0, -fat) * 0.08;
+  ctx.drawImage(layer, 0, 0);
+  ctx.globalAlpha = 1;
+  world();
+  drawPendingFlower();
   drawFeet();
   drawFace();
+  drawAccessories('front');
   drawStrands();
   drawFoods();
   drawFx(dt);
