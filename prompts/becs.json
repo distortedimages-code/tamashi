@@ -1,0 +1,16 @@
+{
+  "title": "Becs en deux moitiés",
+  "size": "1536x1024",
+  "rows": 2,
+  "parts": [
+    "beak1_top",
+    "beak2_top",
+    "beak3_top",
+    "beak4_top",
+    "beak1_bottom",
+    "beak2_bottom",
+    "beak3_bottom",
+    "beak4_bottom"
+  ],
+  "prompt": "A sprite sheet of 4 different cute candy beaks for jelly creatures, each beak split into an upper half and a lower half drawn separately. The top row shows the 4 upper halves and the bottom row the 4 matching lower halves, in the same column order, so each column is one beak.\nArrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Upper half of a round duck bill, butter yellow-orange, flat straight bottom edge.\n2. Upper half of a tiny pointy chick beak, soft coral pink, flat straight bottom edge.\n3. Upper half of a hooked parrot beak, cherry red with a curved tip, flat straight bottom edge.\n4. Upper half of a big toucan-like beak with candy stripes of orange, yellow and pink, flat straight bottom edge.\n\nBottom row, left to right:\n5. Lower half of the round duck bill, slightly darker yellow-orange, flat straight top edge.\n6. Lower half of the tiny pointy chick beak, slightly darker coral pink, flat straight top edge.\n7. Lower half of the hooked parrot beak, darker cherry red, small and rounded, flat straight top edge.\n8. Lower half of the toucan-like beak with matching candy stripes, flat straight top edge."
+}

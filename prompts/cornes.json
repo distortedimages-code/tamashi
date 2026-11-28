@@ -1,0 +1,16 @@
+{
+  "title": "Cornes et antennes",
+  "size": "1536x1024",
+  "rows": 2,
+  "parts": [
+    "horn_unicorn",
+    "horn_devil",
+    "horn_ram",
+    "antler_deer",
+    "horn_dino",
+    "horn_candy",
+    "antenna_snail",
+    "horn_crystal"
+  ],
+  "prompt": "A sprite sheet of 8 separate single horns or antennae for cute jelly creatures, each one standing upright, pointing up, with a flat or rounded base at the bottom so it can be planted on top of a head. Only one horn per part, never a pair.\nArrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Unicorn horn, spiral, pastel rainbow gradient.\n2. Small devil horn, glossy cherry red, slightly curved outwards.\n3. Curled ram horn, cream with soft caramel rings.\n4. Small deer antler with two short rounded branches, light brown.\n\nBottom row, left to right:\n5. Short dinosaur horn, mint cone with a lighter tip.\n6. Candy-cane horn, white with red stripes, slightly curved.\n7. Snail antenna: a thin lilac stalk ending in a round glossy ball.\n8. Crystal horn, faceted translucent pink-violet gem."
+}

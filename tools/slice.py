@@ -111,19 +111,24 @@ def main():
     ap.add_argument("--latest")
     a = ap.parse_args()
     files = [pathlib.Path(f) for f in a.files]
-    if a.latest:
-        raw = sorted((ROOT / "assets" / "raw" / a.latest).glob("*.png"))
+    for sheet in [s.strip() for s in (a.latest or "").split(",") if s.strip()]:
+        raw = sorted((ROOT / "assets" / "raw" / sheet).glob("*.png"))
         if not raw:
-            sys.exit("Aucune planche brute trouvée.")
+            print(f"{sheet} : aucune planche brute, rien à découper.")
+            continue
         stamp = raw[-1].stem.rsplit("-", 1)[0]
         files += [f for f in raw if f.stem.rsplit("-", 1)[0] == stamp]
-    if not files:
-        sys.exit("Rien à découper.")
     for f in files:
         f = f if f.is_absolute() else (pathlib.Path.cwd() / f)
         spec_path = ROOT / "prompts" / f"{f.parent.name}.json"
         spec = json.loads(spec_path.read_text(encoding="utf-8")) if spec_path.exists() else {}
-        slice_sheet(f.resolve(), spec)
+        if spec.get("slice") is False:
+            print(f"{f.name} : décor, pas de découpe.")
+            continue
+        try:
+            slice_sheet(f.resolve(), spec)
+        except Exception as e:  # one bad sheet must not block the others
+            print(f"{f.name} : découpe impossible ({type(e).__name__}: {e})")
 
 
 if __name__ == "__main__":

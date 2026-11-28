@@ -1,0 +1,16 @@
+{
+  "title": "Barrettes, nœuds et lunettes",
+  "size": "1536x1024",
+  "rows": 2,
+  "parts": [
+    "bow_pink",
+    "clip_star",
+    "clip_heart",
+    "pin_daisy",
+    "tie_cherry",
+    "clip_butterfly",
+    "glasses_round",
+    "glasses_heart"
+  ],
+  "prompt": "A sprite sheet of 8 separate cute accessories for round jelly creatures, each seen from the front.\nArrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Big ribbon bow, soft pink satin.\n2. Hair clip shaped like a yellow star.\n3. Hair clip shaped like a red heart.\n4. Daisy hair pin, white petals and yellow centre.\n\nBottom row, left to right:\n5. Cherry hair tie: two glossy red cherries on a green stem.\n6. Butterfly hair clip, lilac and blue wings.\n7. Round glasses, thin plum frames joined by a small bridge, completely empty clear lenses (no glass tint), seen straight on, wide.\n8. Heart-shaped sunglasses, pink frames with dark pink tinted lenses, seen straight on, wide."
+}

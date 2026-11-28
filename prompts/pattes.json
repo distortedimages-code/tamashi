@@ -1,0 +1,16 @@
+{
+  "title": "Pattes et pieds",
+  "size": "1536x1024",
+  "rows": 2,
+  "parts": [
+    "paw_cat",
+    "foot_duck",
+    "foot_dino",
+    "paw_bear",
+    "foot_bunny",
+    "foot_frog",
+    "shoe_sneaker",
+    "shoe_boot"
+  ],
+  "prompt": "A sprite sheet of 8 separate cute feet for round jelly creatures, each a single foot seen from the front, toes pointing down towards the viewer, flat bottom, sized to peek out under a round body.\nArrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Chubby cat paw, white with pink toe beans.\n2. Webbed duck foot, candy orange, three rounded toes joined by webbing.\n3. Little dinosaur foot, mint green with three short rounded cream claws.\n4. Round bear paw, caramel brown with darker pads.\n\nBottom row, left to right:\n5. Long soft bunny foot, pink-white with a pink pad.\n6. Frog foot, lime green with round toe pads.\n7. Tiny cute sneaker, white with a pink sole and a lilac lace.\n8. Little rain boot, glossy yellow with a white rim."
+}

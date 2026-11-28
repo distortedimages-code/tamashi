@@ -3,13 +3,11 @@ name: Générer des assets
 on:
   workflow_dispatch:
     inputs:
-      sheet:
-        description: "Planche à générer"
-        type: choice
+      sheets:
+        description: "Planches à générer, séparées par des virgules (voir le dossier prompts)"
+        type: string
         required: true
         default: piou-flo
-        options:
-          - piou-flo
       variants:
         description: "Nombre de variantes"
         type: choice
@@ -33,7 +31,7 @@ concurrency:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -48,24 +46,24 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           IMAGE_MODEL: ${{ vars.IMAGE_MODEL }}
-          SHEET: ${{ inputs.sheet }}
+          SHEETS: ${{ inputs.sheets }}
           VARIANTS: ${{ inputs.variants }}
           QUALITY: ${{ inputs.quality }}
-        run: python tools/generate.py --sheet "$SHEET" --n "$VARIANTS" --quality "$QUALITY"
+        run: python tools/generate.py --sheets "$SHEETS" --n "$VARIANTS" --quality "$QUALITY"
 
       - name: Découper les morceaux
         env:
-          SHEET: ${{ inputs.sheet }}
-        run: python tools/slice.py --latest "$SHEET"
+          SHEETS: ${{ inputs.sheets }}
+        run: python tools/slice.py --latest "$SHEETS"
 
       - name: Enregistrer dans le dépôt
+        if: always()
         env:
-          SHEET: ${{ inputs.sheet }}
+          SHEETS: ${{ inputs.sheets }}
         run: |
           git config user.name "tamashi-assets"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets
           if git diff --cached --quiet; then echo "Rien de nouveau."; exit 0; fi
-          git commit -m "Assets : $SHEET"
-          git pull --rebase
-          git push
+          git commit -m "Assets : $SHEETS"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done

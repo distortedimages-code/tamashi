@@ -1,0 +1,16 @@
+{
+  "title": "Pupilles et iris fantaisie (2)",
+  "size": "1536x1024",
+  "rows": 2,
+  "parts": [
+    "iris_emerald",
+    "iris_ocean",
+    "iris_strawberry",
+    "iris_amber",
+    "iris_moon",
+    "iris_rainbow",
+    "iris_peppermint",
+    "iris_bead"
+  ],
+  "prompt": "A sprite sheet of 8 separate, perfectly round eye irises for cute jelly creatures, each one a filled disc of exactly the same size, seen straight on, ready to be placed inside a white eyeball. Glossy, with a big soft white highlight at the top-right and a tiny one at the bottom-left on every disc. Each has a dark round pupil in the centre unless stated.\nArrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Emerald-green anime iris with lighter rim.\n2. Ocean-blue anime iris with a ring of tiny sparkles.\n3. Strawberry-pink anime iris.\n4. Honey-amber anime iris.\n\nBottom row, left to right:\n5. Lavender iris with a dark pupil shaped like a crescent moon.\n6. Rainbow iris with soft concentric pastel rings.\n7. Candy iris: dark pupil inside a swirl of white and red like a peppermint sweet.\n8. Sleepy iris: dark disc with a heavy glossy reflection like a wet bead, no visible iris ring."
+}

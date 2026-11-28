@@ -1,0 +1,16 @@
+{
+  "title": "Nourriture",
+  "size": "1536x1024",
+  "rows": 2,
+  "parts": [
+    "food_strawberry",
+    "food_cookie",
+    "food_candy",
+    "food_cupcake",
+    "food_onigiri",
+    "food_apple",
+    "food_donut",
+    "food_icecream"
+  ],
+  "prompt": "A sprite sheet of 8 separate cute snacks for a pet game, each seen from the front, glossy candy look.\nArrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Strawberry with tiny seeds and green leaves.\n2. Chocolate chip cookie.\n3. Wrapped pink candy sweet.\n4. Cupcake with pink frosting and a cherry.\n\nBottom row, left to right:\n5. Onigiri rice ball with a nori strip.\n6. Shiny red apple with a leaf.\n7. Donut with pink icing and sprinkles.\n8. Ice cream cone with a mint scoop."
+}

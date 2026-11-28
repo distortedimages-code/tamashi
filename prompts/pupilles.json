@@ -1,0 +1,16 @@
+{
+  "title": "Pupilles et iris fantaisie (1)",
+  "size": "1536x1024",
+  "rows": 2,
+  "parts": [
+    "pupil_black",
+    "iris_anime",
+    "iris_heart",
+    "iris_star",
+    "iris_cat",
+    "iris_spiral",
+    "iris_galaxy",
+    "iris_flower"
+  ],
+  "prompt": "A sprite sheet of 8 separate, perfectly round eye irises for cute jelly creatures, each one a filled disc of exactly the same size, seen straight on, ready to be placed inside a white eyeball. Glossy, with a big soft white highlight at the top-right and a tiny one at the bottom-left on every disc.\nArrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Deep plum-black pupil filling the whole disc, with a big glossy highlight.\n2. Anime-style iris: violet to pink gradient with a dark centre pupil and sparkling flecks.\n3. Iris with a dark pupil shaped like a heart in the centre, pink iris ring.\n4. Iris with a dark pupil shaped like a five-point star, sky-blue iris ring.\n\nBottom row, left to right:\n5. Cat-like iris: amber-gold disc with a narrow vertical slit pupil.\n6. Dizzy spiral iris: a dark plum spiral swirling to the centre on a lilac disc.\n7. Galaxy iris: deep navy disc with tiny stars and a soft pink nebula.\n8. Flower iris: mint-green disc with a small dark pupil surrounded by a ring of tiny petal shapes."
+}

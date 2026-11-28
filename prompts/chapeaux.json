@@ -1,0 +1,16 @@
+{
+  "title": "Chapeaux et couronnes",
+  "size": "1536x1024",
+  "rows": 2,
+  "parts": [
+    "hat_crown",
+    "hat_beret",
+    "hat_wizard",
+    "hat_beanie",
+    "hat_flowers",
+    "hat_tophat",
+    "hat_chef",
+    "hat_party"
+  ],
+  "prompt": "A sprite sheet of 8 separate tiny hats for round jelly creatures, each seen from the front, sitting level, with a flat or slightly curved bottom edge so it can rest on top of a round head. No head inside the hats.\nArrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Tiny golden crown with three round pink gems.\n2. Strawberry beret, red with white seeds and a green stalk on top.\n3. Wizard hat, lilac with little gold stars, pointy tip bent to the side.\n4. Knitted beanie, mint with a fluffy white pompom.\n\nBottom row, left to right:\n5. Flower crown, a ring of small pink, white and yellow flowers with leaves.\n6. Small top hat, plum with a pink ribbon band.\n7. Puffy white chef hat.\n8. Party hat cone, pastel stripes with a fluffy pompom on the tip."
+}

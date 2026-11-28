@@ -1,6 +1,7 @@
 """Choose a sliced set of parts for the game.
 
 Usage: python tools/use_parts.py assets/piou-flo/20261128-230329-1
+       python tools/use_parts.py assets/raw/decor-chambre/20261129-000000-1.png   (décor)
 
 Copies every part into assets/parts/<sheet>/, cleans the alpha (nearly
 opaque pixels become fully opaque) and scales the longest side down to
@@ -16,10 +17,23 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MAX_SIDE = 256
 
 
+def use_decor(src):
+    name = src.parent.name.removeprefix("decor-")
+    dst = ROOT / "assets" / "decors"
+    dst.mkdir(parents=True, exist_ok=True)
+    im = Image.open(src).convert("RGB")
+    im.thumbnail((1536, 1536), Image.LANCZOS)
+    im.save(dst / f"{name}.jpg", quality=84, optimize=True, progressive=True)
+    print(f"{src.name} -> assets/decors/{name}.jpg {im.size}")
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     src = pathlib.Path(sys.argv[1]).resolve()
+    if src.is_file():
+        use_decor(src)
+        return
     sheet = src.parent.name
     dst = ROOT / "assets" / "parts" / sheet
     dst.mkdir(parents=True, exist_ok=True)
