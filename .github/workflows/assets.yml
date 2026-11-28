@@ -1,0 +1,71 @@
+name: Générer des assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      sheet:
+        description: "Planche à générer"
+        type: choice
+        required: true
+        default: piou-flo
+        options:
+          - piou-flo
+      variants:
+        description: "Nombre de variantes"
+        type: choice
+        required: true
+        default: "1"
+        options: ["1", "2", "3"]
+      quality:
+        description: "Qualité"
+        type: choice
+        required: true
+        default: high
+        options: [medium, high]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: assets
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer
+        run: pip install openai pillow numpy scipy
+
+      - name: Générer la planche
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          IMAGE_MODEL: ${{ vars.IMAGE_MODEL }}
+          SHEET: ${{ inputs.sheet }}
+          VARIANTS: ${{ inputs.variants }}
+          QUALITY: ${{ inputs.quality }}
+        run: python tools/generate.py --sheet "$SHEET" --n "$VARIANTS" --quality "$QUALITY"
+
+      - name: Découper les morceaux
+        env:
+          SHEET: ${{ inputs.sheet }}
+        run: python tools/slice.py --latest "$SHEET"
+
+      - name: Enregistrer dans le dépôt
+        env:
+          SHEET: ${{ inputs.sheet }}
+        run: |
+          git config user.name "tamashi-assets"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets
+          if git diff --cached --quiet; then echo "Rien de nouveau."; exit 0; fi
+          git commit -m "Assets : $SHEET"
+          git pull --rebase
+          git push

@@ -1,0 +1,7 @@
+{
+  "title": "Piou-Flo, le poussin-fleur : yeux, bec, pattes, fleur",
+  "size": "1536x1024",
+  "parts": ["eye_white", "pupil", "beak_top", "beak_bottom", "foot", "flower"],
+  "rows": 2,
+  "prompt": "A sprite sheet of separate body parts for a cute, round, lemon-yellow chick-and-flower creature. Do not draw the creature's body itself, only the parts listed below. Arrange exactly 6 parts in a neat grid of 2 rows and 3 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Eye white: one large, slightly tall oval eyeball, sclera only, with NO pupil and NO iris. Soft milky white with a faint cool lilac shading along the bottom edge and a glossy highlight at the top-left. Proportions about 1 wide by 1.15 tall.\n2. Pupil: one glossy, very dark plum-black disc (#1E0E26) with a big round white highlight at the top-right and a tiny second highlight at the bottom-left.\n3. Upper beak: a small, rounded, candy-orange triangle (#FF9F43) pointing up, with a flat, straight bottom edge.\n\nBottom row, left to right:\n4. Lower beak: a slightly smaller, rounded, deeper orange triangle (#F28A2E) pointing down, with a flat, straight top edge.\n5. Foot: one chubby, rounded chick foot seen from the front, three soft round toes side by side, in candy orange (#FF9F43), flat bottom.\n6. Flower: a cute six-petal flower seen from the front, petals in soft candy pink (#FF9CC2), with a glossy round yellow centre (#FFD23F)."
+}
