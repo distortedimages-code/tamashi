@@ -1,0 +1,16 @@
+{
+  "title": "Oreilles",
+  "size": "1536x1024",
+  "rows": 2,
+  "parts": [
+    "ear_bunny",
+    "ear_cat",
+    "ear_bear",
+    "ear_dog",
+    "ear_mouse",
+    "ear_fox",
+    "ear_sheep",
+    "ear_leaf"
+  ],
+  "prompt": "A sprite sheet of 8 separate single ears for round jelly creatures. Each is the creature's LEFT ear, standing upright with its base at the bottom centre, so it can be planted on top of a head. Only one ear per part, never a pair. Wherever a part is drawn with lines (closed eyes, mouths, brows), use smooth soft rounded strokes in deep plum (#3B2340), all of the same medium thickness, like a high-quality kawaii sticker set.\nArrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Long bunny ear, white-pink with a pink inner part.\n2. Pointy cat ear with a pink inner part.\n3. Small round bear ear, caramel with a lighter inner part.\n4. Long floppy dog ear, soft brown, rounded tip.\n\nBottom row, left to right:\n5. Big round mouse ear, grey-lilac with a pink inner part.\n6. Fox ear, orange with a fluffy white inner tuft.\n7. Fluffy sheep ear, cream, with a little curl of wool at its base.\n8. Leaf-shaped ear, fresh green with a vein down the middle."
+}

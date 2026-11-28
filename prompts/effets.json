@@ -1,0 +1,16 @@
+{
+  "title": "Larmes et effets",
+  "size": "1536x1024",
+  "rows": 2,
+  "parts": [
+    "fx_tear",
+    "fx_stream",
+    "fx_sweat",
+    "fx_anger",
+    "fx_steam",
+    "fx_heart",
+    "fx_sparkle",
+    "fx_puff"
+  ],
+  "prompt": "A sprite sheet of 8 separate cartoon effect stickers for cute jelly creatures, glossy candy look. Wherever a part is drawn with lines (closed eyes, mouths, brows), use smooth soft rounded strokes in deep plum (#3B2340), all of the same medium thickness, like a high-quality kawaii sticker set.\nArrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. One light-blue tear drop.\n2. A wavy vertical stream of light-blue tears, like a little waterfall.\n3. One light-blue sweat drop with a white shine.\n4. Cartoon anger mark: a red four-branch cross-shaped vein symbol.\n\nBottom row, left to right:\n5. A small round white puff of steam.\n6. A glossy pink heart.\n7. A yellow four-point sparkle star.\n8. A small round puff of white impact dust."
+}

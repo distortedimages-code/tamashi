@@ -1,0 +1,16 @@
+{
+  "title": "Yeux expressifs (1)",
+  "size": "1536x1024",
+  "rows": 2,
+  "parts": [
+    "eye_happy",
+    "eye_squeeze",
+    "eye_closed",
+    "eye_cry",
+    "eye_angry",
+    "eye_heart",
+    "eye_star",
+    "eye_spiral"
+  ],
+  "prompt": "A sprite sheet of 8 separate expressive eye stickers for cute jelly creatures. Each is the creature's LEFT eye only, roughly the same size. Wherever a part is drawn with lines (closed eyes, mouths, brows), use smooth soft rounded strokes in deep plum (#3B2340), all of the same medium thickness, like a high-quality kawaii sticker set.\nArrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Happy closed eye: an upward arch line like a little rainbow (^ shape).\n2. Squeezed shut eye: a sideways chevron pointing right (> shape).\n3. Peaceful sleeping closed eye: a gentle downward curve with two tiny lashes.\n4. Crying closed eye: a squeezed curve with a big wavy stream of light-blue tears pouring down beneath it.\n\nBottom row, left to right:\n5. Angry eye: white eyeball cut by a heavy slanted plum lid sloping down towards the inside, small dark pupil.\n6. Glossy pink heart-shaped eye.\n7. Glossy golden five-point star-shaped eye.\n8. Dizzy eye: a plum spiral."
+}

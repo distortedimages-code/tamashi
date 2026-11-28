@@ -1,0 +1,16 @@
+{
+  "title": "Nez, joues et petits détails",
+  "size": "1536x1024",
+  "rows": 2,
+  "parts": [
+    "nose_cat",
+    "nose_button",
+    "nose_pig",
+    "nose_heart",
+    "blush_lines",
+    "freckles",
+    "bandage",
+    "whiskers"
+  ],
+  "prompt": "A sprite sheet of 8 separate small face details for cute jelly creatures, seen from the front, glossy candy look. Wherever a part is drawn with lines (closed eyes, mouths, brows), use smooth soft rounded strokes in deep plum (#3B2340), all of the same medium thickness, like a high-quality kawaii sticker set.\nArrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Tiny pink triangle cat nose.\n2. Small round button nose, soft rose.\n3. Pink pig snout with two nostrils.\n4. Tiny glossy heart-shaped nose.\n\nBottom row, left to right:\n5. Pink oval blush sticker with three short diagonal lines.\n6. A small cluster of five caramel freckles.\n7. A cute sticking plaster bandage forming an X, beige with dots.\n8. Three thin plum whisker lines fanning out to the left."
+}

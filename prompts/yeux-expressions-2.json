@@ -1,0 +1,16 @@
+{
+  "title": "Yeux expressifs (2)",
+  "size": "1536x1024",
+  "rows": 2,
+  "parts": [
+    "eye_shock",
+    "eye_teary",
+    "eye_ko",
+    "eye_tired",
+    "eye_sad",
+    "eye_smug",
+    "eye_sparkle",
+    "eye_furious"
+  ],
+  "prompt": "A sprite sheet of 8 separate expressive eye stickers for cute jelly creatures. Each is the creature's LEFT eye only, roughly the same size, glossy. Wherever a part is drawn with lines (closed eyes, mouths, brows), use smooth soft rounded strokes in deep plum (#3B2340), all of the same medium thickness, like a high-quality kawaii sticker set.\nArrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Shocked eye: big white eyeball with a tiny dark pupil and a thin plum outline.\n2. Teary eye: big dark glossy eye brimming with light-blue tears along the bottom, about to cry.\n3. Knocked-out eye: a plum X shape.\n4. Tired half-lidded eye with a droopy lid and a soft bag underneath.\n\nBottom row, left to right:\n5. Sad eye: big dark glossy eye looking up, with an upper lid tilted down towards the outer corner.\n6. Smug eye: flat half-closed lid, dark pupil visible underneath.\n7. Excited sparkling eye: big dark glossy eye full of little white stars and sparkles.\n8. Furious eye: small red-plum pupil, white eyeball, very heavy lid slanting steeply down towards the inside."
+}

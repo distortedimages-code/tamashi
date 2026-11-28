@@ -1,0 +1,16 @@
+{
+  "title": "Bouches (1)",
+  "size": "1536x1024",
+  "rows": 2,
+  "parts": [
+    "mouth_smile",
+    "mouth_cat",
+    "mouth_laugh",
+    "mouth_o",
+    "mouth_frown",
+    "mouth_wavy",
+    "mouth_angry",
+    "mouth_pout"
+  ],
+  "prompt": "A sprite sheet of 8 separate mouth stickers for cute round jelly creatures, each seen from the front, symmetrical unless stated, roughly the same width. Open mouths have a dark plum inside and a soft pink tongue. Wherever a part is drawn with lines (closed eyes, mouths, brows), use smooth soft rounded strokes in deep plum (#3B2340), all of the same medium thickness, like a high-quality kawaii sticker set.\nArrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Small closed happy smile: one gentle curved line.\n2. Cat mouth: a little rounded w shape.\n3. Big open laughing mouth, D-shaped, with a pink tongue.\n4. Round open O mouth, surprised.\n\nBottom row, left to right:\n5. Small sad frown: an upside-down curve.\n6. Wavy worried mouth: a squiggly line.\n7. Angry gritted mouth: wide, clenched white teeth visible, corners down.\n8. Pouty kissy mouth: a small pink puckered pout."
+}

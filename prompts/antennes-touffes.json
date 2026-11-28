@@ -1,0 +1,16 @@
+{
+  "title": "Touffes, crêtes et antennes",
+  "size": "1536x1024",
+  "rows": 2,
+  "parts": [
+    "gill_frond",
+    "tuft_curl",
+    "sprout",
+    "antenna_heart",
+    "crest",
+    "cloud_puff",
+    "spike",
+    "hair_single"
+  ],
+  "prompt": "A sprite sheet of 8 separate small head pieces for round jelly creatures. Every part has its base at the bottom centre and extends upwards, ready to be planted on a head or a back. Wherever a part is drawn with lines (closed eyes, mouths, brows), use smooth soft rounded strokes in deep plum (#3B2340), all of the same medium thickness, like a high-quality kawaii sticker set.\nArrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Pink feathery axolotl gill frond.\n2. One curly lock of hair, a single spiral curl.\n3. A small two-leaf green sprout.\n4. A thin antenna with a glossy heart on its tip.\n\nBottom row, left to right:\n5. A fluffy crest of three yellow feathers.\n6. A small round fluffy cloud puff.\n7. One rounded candy dinosaur back spike, triangular, pink.\n8. One wiggly single strand of dark hair."
+}

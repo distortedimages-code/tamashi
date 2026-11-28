@@ -1,0 +1,16 @@
+{
+  "title": "Formes d'yeux vides",
+  "size": "1536x1024",
+  "rows": 2,
+  "parts": [
+    "eye_round",
+    "eye_oval",
+    "eye_anime",
+    "eye_almond",
+    "eye_lashes",
+    "eye_sleepy",
+    "eye_cat",
+    "eye_droopy"
+  ],
+  "prompt": "A sprite sheet of 8 separate empty eyeballs for cute jelly creatures: white sclera only, with NO iris and NO pupil, so a pupil can be added later. Each is the creature's LEFT eye (outer corner on the left). Soft milky white with faint lilac shading at the bottom and a glossy highlight at the top-left. Wherever a part is drawn with lines (closed eyes, mouths, brows), use smooth soft rounded strokes in deep plum (#3B2340), all of the same medium thickness, like a high-quality kawaii sticker set.\nArrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Perfect round eyeball.\n2. Tall oval eyeball.\n3. Big anime oval eye with a thick plum upper lash line across the top.\n4. Almond-shaped eye with two small lashes at the outer corner.\n\nBottom row, left to right:\n5. Wide round eye with three long curly lashes on top.\n6. Sleepy eye: eyeball half covered by a heavy rounded plum upper lid.\n7. Cat-eye shape with a pointed outer corner.\n8. Droopy puppy-dog eye shape, sloping down towards the outer corner."
+}

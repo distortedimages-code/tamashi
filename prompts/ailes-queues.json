@@ -1,0 +1,16 @@
+{
+  "title": "Ailes et queues",
+  "size": "1536x1024",
+  "rows": 2,
+  "parts": [
+    "wing_angel",
+    "wing_bat",
+    "wing_butterfly",
+    "wing_fairy",
+    "tail_fox",
+    "tail_bolt",
+    "tail_axolotl",
+    "tail_dino"
+  ],
+  "prompt": "A sprite sheet of 8 separate wings and tails for round jelly creatures. Every part has its base (where it attaches to the body) at the bottom centre and extends upwards. Wings are the creature's LEFT wing. Wherever a part is drawn with lines (closed eyes, mouths, brows), use smooth soft rounded strokes in deep plum (#3B2340), all of the same medium thickness, like a high-quality kawaii sticker set.\nArrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Small white angel wing with soft feathers.\n2. Small lilac bat wing.\n3. Pastel butterfly wing, pink and blue.\n4. Translucent fairy wing with a soft rainbow sheen.\n\nBottom row, left to right:\n5. Fluffy fox tail, orange with a white tip.\n6. Zigzag lightning-bolt tail, yellow.\n7. Smooth lavender axolotl tail with a soft fin.\n8. Mint dinosaur tail with small rounded spikes along its back."
+}

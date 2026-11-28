@@ -1,0 +1,16 @@
+{
+  "title": "Bouches (2)",
+  "size": "1536x1024",
+  "rows": 2,
+  "parts": [
+    "mouth_grin",
+    "mouth_scream",
+    "mouth_wail",
+    "mouth_blep",
+    "mouth_drool",
+    "mouth_smirk",
+    "mouth_fang",
+    "mouth_chew"
+  ],
+  "prompt": "A sprite sheet of 8 separate mouth stickers for cute round jelly creatures, each seen from the front, roughly the same width. Open mouths have a dark plum inside and a soft pink tongue. Wherever a part is drawn with lines (closed eyes, mouths, brows), use smooth soft rounded strokes in deep plum (#3B2340), all of the same medium thickness, like a high-quality kawaii sticker set.\nArrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Huge wide grin with two big white buck teeth.\n2. Tall screaming mouth: a tall open oval with the tongue at the bottom.\n3. Crying wailing mouth: wide open, corners pulled down, wobbly edge.\n4. Blep: a small closed smile with the tip of a pink tongue sticking out in the middle.\n\nBottom row, left to right:\n5. Drooling open smile with a shiny drop of saliva hanging from one corner.\n6. Lopsided smirk.\n7. Cute vampire smile with two tiny white fangs.\n8. Chewing mouth: closed, bumpy and puffed, munching."
+}
