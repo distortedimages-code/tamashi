@@ -1,0 +1,19 @@
+{
+  "title": "Tama : bouches",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-tama",
+  "parts": [
+    "mouth_smile",
+    "mouth_open",
+    "mouth_cat",
+    "mouth_o",
+    "mouth_teeth",
+    "mouth_pout",
+    "mouth_tongue",
+    "beak"
+  ],
+  "prompt": "A sprite sheet of separate mouths for tiny virtual-pet creatures, each one alone. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Smile: a small closed smile, one curved dark line with tiny ends.\n2. Laughing mouth: a wide open D-shaped laughing mouth, dark inside with a pink-red tongue.\n3. Cat mouth: a small 'w'-shaped cat mouth, one dark line.\n4. Surprised mouth: a small round open 'o' mouth, dark inside.\n\nBottom row, left to right:\n5. Grin: a wide grin showing a row of square white teeth, outlined.\n6. Pout: a small wavy, wobbly pouting line.\n7. Tongue out: a little smile with a pink tongue sticking out on one side.\n8. Beak: a small rounded orange-yellow bird beak seen from the front, slightly open, with a dark line between top and bottom."
+}

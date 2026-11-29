@@ -1,0 +1,19 @@
+{
+  "title": "Tama : corps (1)",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-tama",
+  "parts": [
+    "egg",
+    "bean",
+    "apple",
+    "strawberry",
+    "onion",
+    "ghost",
+    "robot",
+    "chick"
+  ],
+  "prompt": "A sprite sheet of 8 different bodies for tiny virtual-pet creatures. Each body is shown alone, front view, with NO face at all (no eyes, no mouth, no blush, no eyebrows), NO arms and NO legs, so a face and floating hands and feet can be added later. Keep a large plain area in the middle of each body for the face. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Egg body: a plump upright egg, pale buttery yellow.\n2. Bean body: a squat, wide jelly-bean blob, sky blue.\n3. Apple body: a round red apple with a short brown stalk and one green leaf on top.\n4. Strawberry body: a fat strawberry, red with little yellow seeds and a green leafy cap on top.\n\nBottom row, left to right:\n5. Onion body: a round onion bulb in warm orange-brown with a few curved lines and a pointy curled tip on top.\n6. Ghost body: a soft white ghost with a rounded top and a wavy hem at the bottom.\n7. Robot body: a boxy little robot head-body with rounded corners, light grey, a small screen-shaped plain panel in the middle, two bolts on the sides and a short antenna with a red ball.\n8. Chick body: a round fluffy chick body, lemon yellow, with a tiny tuft of three feathers on top."
+}

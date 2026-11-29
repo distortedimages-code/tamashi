@@ -1,0 +1,19 @@
+{
+  "title": "Tama : yeux",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-tama",
+  "parts": [
+    "eye_white",
+    "pupil",
+    "eye_dot",
+    "eye_happy",
+    "eye_sleepy",
+    "eye_angry",
+    "eye_spiral",
+    "blush"
+  ],
+  "prompt": "A sprite sheet of separate face stickers for tiny virtual-pet creatures. Each sticker is ONE single eye (never a pair), or one cheek. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Eye white: one big empty oval eyeball, white with the dark outline, NO pupil.\n2. Pupil: one black oval pupil with a small white highlight.\n3. Dot eye: one small, solid, black bean-shaped eye with a white highlight, a complete eye on its own.\n4. Happy eye: one closed happy eye, an upward arch (^ shape), drawn as a single thick dark line.\n\nBottom row, left to right:\n5. Sleepy eye: one closed eye drawn as a gently curved downward line with two little lashes.\n6. Angry eye: one fierce eye, a black half-moon with a thick slanted brow line on top.\n7. Dizzy eye: one spiral drawn as a single thick dark line.\n8. Cheek blush: one soft pink oval with three short diagonal hatch lines."
+}

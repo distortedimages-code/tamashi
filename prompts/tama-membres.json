@@ -1,0 +1,19 @@
+{
+  "title": "Tama : membres et accessoires",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-tama",
+  "parts": [
+    "hand",
+    "foot",
+    "bird_foot",
+    "wing",
+    "antenna",
+    "sprout",
+    "bow",
+    "halo"
+  ],
+  "prompt": "A sprite sheet of separate limbs and accessories for tiny virtual-pet creatures, each one alone. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Hand: one tiny round mitten-like hand with a little thumb, white, palm facing the viewer, thumb on the right.\n2. Foot: one small chubby round foot seen from the side, white, toe pointing to the left, flat sole.\n3. Bird foot: one orange three-toed bird foot seen from the front, toes pointing down.\n4. Wing: one small fluffy white angel wing with three rounded feather scallops, attached side on the right, tip pointing up and left.\n\nBottom row, left to right:\n5. Antenna: one thin bendy antenna stalk with a round yellow ball on top, base at the bottom.\n6. Sprout: one tiny green sprout with two round leaves on a short stem, base at the bottom.\n7. Bow: one big red ribbon bow with two loops and a knot.\n8. Halo: one golden-yellow halo ring seen slightly from above, a flat open oval."
+}

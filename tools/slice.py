@@ -66,20 +66,39 @@ def checker(w, h, s=16):
 
 
 def grid_parts(alpha, rows, cols):
-    """One part per grid cell, keeping every piece inside the cell (pairs of fangs, freckles)."""
+    """One part per grid cell. Every separate shape goes, whole, to the cell its centre falls in,
+    so a body that spills past its cell stays in one piece and pairs of fangs or freckles stay together."""
     h, w = alpha.shape
-    labels = np.zeros_like(alpha, dtype=np.int32)
+    mask = alpha > 24
+    comp, count = ndimage.label(mask, structure=np.ones((3, 3)))
+    labels = np.zeros_like(comp, dtype=np.int32)
+    cells = {}
+    min_area = mask.size * 0.00004
+    for idx, sl in enumerate(ndimage.find_objects(comp), 1):
+        if sl is None:
+            continue
+        part = comp[sl] == idx
+        area = int(part.sum())
+        if area < min_area:
+            continue
+        ys, xs = np.nonzero(part)
+        cy, cx = sl[0].start + ys.mean(), sl[1].start + xs.mean()
+        key = (min(rows - 1, int(cy * rows / h)), min(cols - 1, int(cx * cols / w)))
+        cells.setdefault(key, []).append((idx, sl, area))
     parts = []
     for r in range(rows):
         for c in range(cols):
-            y0, y1, x0, x1 = r * h // rows, (r + 1) * h // rows, c * w // cols, (c + 1) * w // cols
-            cell = alpha[y0:y1, x0:x1] > 24
-            if not cell.any():
+            members = cells.get((r, c))
+            if not members:
                 continue
-            ys, xs = np.nonzero(cell)
-            idx = len(parts) + 1
-            labels[y0:y1, x0:x1][cell] = idx
-            parts.append({"label": idx, "box": (int(x0 + xs.min()), int(y0 + ys.min()), int(x0 + xs.max() + 1), int(y0 + ys.max() + 1)), "area": int(cell.sum())})
+            lab = len(parts) + 1
+            x0 = y0 = 10 ** 9
+            x1 = y1 = 0
+            for idx, sl, area in members:
+                labels[comp == idx] = lab
+                y0, x0 = min(y0, sl[0].start), min(x0, sl[1].start)
+                y1, x1 = max(y1, sl[0].stop), max(x1, sl[1].stop)
+            parts.append({"label": lab, "box": (int(x0), int(y0), int(x1), int(y1)), "area": sum(m[2] for m in members)})
     return labels, parts
 
 
