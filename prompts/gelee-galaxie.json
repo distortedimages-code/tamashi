@@ -1,0 +1,19 @@
+{
+  "title": "Gelée : galaxie",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-vinyle",
+  "parts": [
+    "x_blob",
+    "x_star",
+    "x_planet",
+    "x_comet",
+    "x_moon",
+    "x_gem",
+    "x_cat",
+    "x_drop"
+  ],
+  "prompt": "A sprite sheet of 8 different jelly-candy bodies for cute, funny vinyl-toy creatures. Style: deep galaxy jelly like a friendly night sky: dark indigo, violet and teal jelly with lighter glowing edges, soft swirls of pink and blue nebula colour, and lots of tiny stars and glitter suspended inside. Each body is shown alone, front view, with NO face at all (no eyes, no mouth, no blush), NO arms and NO legs. Keep a calm area in the middle for the face. Keep the thick dark plum outline. No air bubbles. Everything stays cute and friendly, never spooky. Draw each body LARGE, filling most of its own grid cell; never draw small thumbnails or a sheet inside a cell. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Galaxy blob: a round wobbly blob.\n2. Galaxy star: a chubby five-pointed star with very rounded tips.\n3. Galaxy planet: a round planet with a flat glossy ring sticking out on both sides.\n4. Galaxy comet: a round head with a short soft tail curling up behind it to one side.\n\nBottom row, left to right:\n5. Galaxy moon: a chubby crescent moon standing up.\n6. Galaxy gem: a chubby rounded gem with soft facets.\n7. Galaxy cat: a round body with two pointy cat ears.\n8. Galaxy drop: a plump drop shape with a soft point on top."
+}

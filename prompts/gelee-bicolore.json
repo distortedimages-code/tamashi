@@ -1,0 +1,19 @@
+{
+  "title": "Gelée : bicolore",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-vinyle",
+  "parts": [
+    "b_layer",
+    "b_tower",
+    "b_panna",
+    "b_milkegg",
+    "b_swirl",
+    "b_split",
+    "b_core",
+    "b_pop"
+  ],
+  "prompt": "A sprite sheet of 8 different jelly-candy bodies for cute, funny vinyl-toy creatures. Style: two-tone jellies, a creamy opaque milky layer combined with a glossy clear fruity layer, clean sharp boundaries between the colours. Each body is shown alone, front view, with NO face at all (no eyes, no mouth, no blush), NO arms and NO legs. Keep a calm area in the middle for the face. Keep the thick dark plum outline. No air bubbles. Everything stays cute and friendly, never spooky. Draw each body LARGE, filling most of its own grid cell; never draw small thumbnails or a sheet inside a cell. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Layered dome: a dome with a creamy white bottom layer and a clear raspberry top layer.\n2. Striped tower: a tall rounded jelly with three horizontal layers, mint, cream and pink.\n3. Panna cotta: a creamy vanilla panna cotta dome with a glossy red berry coulis dripping from the top.\n4. Milk egg: an upright egg, milky white jelly with a clear golden yolk zone in the middle.\n\nBottom row, left to right:\n5. Swirl blob: a round blob with a marbled swirl of milky blue and clear violet.\n6. Split jelly: a round jelly split down the middle, left half milky peach, right half clear sky blue.\n7. Cream-core jelly: a clear green jelly ball with a creamy white heart-shaped core visible inside.\n8. Ice-pop jelly: a rounded ice-pop shape with a wooden stick at the bottom, half milky pink, half clear orange."
+}

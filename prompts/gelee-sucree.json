@@ -1,0 +1,19 @@
+{
+  "title": "Gelée : sucrée",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-vinyle",
+  "parts": [
+    "s_cola",
+    "s_peach",
+    "s_rasp",
+    "s_straw",
+    "s_mush",
+    "s_lemon",
+    "s_egg",
+    "s_banana"
+  ],
+  "prompt": "A sprite sheet of 8 different jelly-candy bodies for cute, funny vinyl-toy creatures. Style: sour gummy candies coated in sugar, a soft matte surface covered in fine sparkly sugar crystals, bright candy colours with a slightly translucent rim. Each body is shown alone, front view, with NO face at all (no eyes, no mouth, no blush), NO arms and NO legs. Keep a calm area in the middle for the face. Keep the thick dark plum outline. No air bubbles. Everything stays cute and friendly, never spooky. Draw each body LARGE, filling most of its own grid cell; never draw small thumbnails or a sheet inside a cell. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Cola-bottle gummy: a chubby cola-bottle shape, brown fading to clear at the top.\n2. Peach gummy: a round peach shape, orange and yellow, with a little leaf.\n3. Raspberry gummy: a bumpy raspberry dome, magenta.\n4. Strawberry gummy: a strawberry shape, red top half and creamy white bottom half.\n\nBottom row, left to right:\n5. Mushroom gummy: a mushroom with a big pink cap and a short white stem; the face area is on the cap.\n6. Lemon gummy: a plump lemon shape, bright yellow.\n7. Fried-egg gummy: a soft white blob with a big round yellow yolk in the middle.\n8. Banana gummy: a short, curved, chubby banana standing up, yellow."
+}

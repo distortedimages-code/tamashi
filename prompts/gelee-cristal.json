@@ -1,0 +1,19 @@
+{
+  "title": "Gelée : cristal",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-vinyle",
+  "parts": [
+    "c_bunny",
+    "c_cat",
+    "c_castle",
+    "c_moon",
+    "c_flower",
+    "c_cupcake",
+    "c_tri",
+    "c_puff"
+  ],
+  "prompt": "A sprite sheet of 8 different jelly-candy bodies for cute, funny vinyl-toy creatures. Style: crystal-clear jelly, very see-through with a light candy tint, crisp white highlights, and small things suspended inside like fruit slices, tiny stars and mini hearts. Each body is shown alone, front view, with NO face at all (no eyes, no mouth, no blush), NO arms and NO legs. Keep a calm area in the middle for the face. Keep the thick dark plum outline. No air bubbles. Everything stays cute and friendly, never spooky. Draw each body LARGE, filling most of its own grid cell; never draw small thumbnails or a sheet inside a cell. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Bunny jelly: a round body with two long upright ears, clear strawberry tint with strawberry slices inside.\n2. Cat jelly: a round body with two pointy cat ears, clear lime tint with little lime wedges inside.\n3. Castle jelly: a tall jelly mould with soft ridges and a rounded top, clear blue tint with tiny stars inside.\n4. Moon jelly: a chubby crescent moon standing up, clear lemon tint with tiny sparkles inside.\n\nBottom row, left to right:\n5. Flower jelly: a five-petal rounded flower shape, clear pink tint with mini hearts inside.\n6. Cupcake jelly: a jelly cupcake with a swirly top, clear lilac tint with sprinkles inside.\n7. Triangle jelly: a soft rounded triangle, clear orange tint with orange segments inside.\n8. Puff jelly: a puffy rounded square cushion, clear mint tint with tiny leaves inside."
+}
