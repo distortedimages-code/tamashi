@@ -1,0 +1,20 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of 8 plain base bodies for cute vinyl-toy creatures that will grow up and change shape. Each body is a simple, smooth silhouette in ONE plain colour with only soft shading and one glossy highlight: NO pattern, NO spots, NO texture, NO details, NO face, NO eyes, NO mouth, NO ears, NO arms, NO legs, NO accessories. Front view, thick dark plum outline. Everything stays cute, funny and friendly, never spooky. Draw each part LARGE, filling most of its own grid cell; never draw small thumbnails or a sheet inside a cell. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Round body: an almost perfect soft ball, mint green.
+2. Egg body: an upright egg, buttery yellow.
+3. Pear body: a pear-shaped body, wider at the bottom, coral pink.
+4. Bean body: a wide, squat jelly-bean blob, sky blue.
+
+Bottom row, left to right:
+5. Drop body: a plump drop with a soft point on top, lilac.
+6. Square body: a soft rounded square, peach orange.
+7. Loaf body: a wide loaf with a flat bottom and a domed top, warm beige.
+8. Capsule body: a tall rounded capsule, bubblegum pink.
+
+Art style for the "vinyle" family: designer vinyl toy mixed with bold pop sticker art. Perfectly smooth, glossy vinyl surfaces, a very thick dark plum outline of even weight around every shape, flat bright pop colours with one crisp white highlight, a few tiny halftone dots in the shadows. Playful, weird and cute at the same time, like a collectible art toy. Every design is an original character, not an existing one.
+
+Layout rules: every part is completely separate, with a lot of empty space around it; parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in its cell, in strict front view unless the part says otherwise. Transparent background: no scenery, no ground, no cast shadow, no text, no numbers, no labels, no watermark, no frame. All parts share the same thick plum outline and the same glossy finish.
