@@ -43,7 +43,7 @@ button:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
 <h1>Tamashi : prototype du moteur</h1>
 <div class="chips" id="chips" role="group" aria-label="Choisis ta créature"></div>
 <div class="chips styles" id="styles" role="group" aria-label="Style graphique du bonhomme"></div>
-<div class="chips styles" id="filters" role="group" aria-label="Quelles bestioles tirer au hasard"></div>
+<div class="chips styles" id="filters" role="group" aria-label="Matière des bestioles"></div>
 <section class="stage" id="stage">
 <canvas id="scene" role="img" aria-label="Une créature dessinée qui se déforme quand on la touche, la tire ou la lance."></canvas>
 <p class="bubble" id="status" aria-live="polite">Chargement…</p>
@@ -132,6 +132,95 @@ function lcdEnd() {
   gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
   gl.useProgram(prog); gl.enable(gl.BLEND);
 }
+
+
+/* ---------------- Jelly material: the renderer turns any body into jelly ---------------- */
+// Relief map from the silhouette: height (R) and slope (G, B), so light can bend and shine on it.
+function heightMap(T) {
+  if (T.hm) return T.hm;
+  const w = 128, h = Math.max(8, Math.min(256, Math.round(128 * T.h / T.w)));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(T.img, 0, 0, w, h);
+  const A = g.getImageData(0, 0, w, h).data, N = w * h, d = new Float32Array(N), INF = 1e6;
+  for (let i = 0; i < N; i++) d[i] = A[i * 4 + 3] > 40 ? INF : 0;
+  const at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : d[y * w + x]);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (!d[i]) continue; d[i] = Math.min(d[i], at(x - 1, y) + 1, at(x, y - 1) + 1, at(x - 1, y - 1) + 1.41, at(x + 1, y - 1) + 1.41); }
+  for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; if (!d[i]) continue; d[i] = Math.min(d[i], at(x + 1, y) + 1, at(x, y + 1) + 1, at(x + 1, y + 1) + 1.41, at(x - 1, y + 1) + 1.41); }
+  let dm = 1; for (let i = 0; i < N; i++) dm = Math.max(dm, d[i]);
+  let H = new Float32Array(N); for (let i = 0; i < N; i++) { const t = d[i] / dm; H[i] = 1 - Math.pow(1 - t, 2.4); }
+  for (let pass = 0; pass < 2; pass++) { const B = new Float32Array(N); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let sum = 0, n = 0; for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { const xx = x + k, yy = y + j; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; sum += H[yy * w + xx]; n++; } B[y * w + x] = sum / n; } H = B; }
+  const img = g.createImageData(w, h), S = dm * 0.35, hv = (x, y) => H[Math.max(0, Math.min(h - 1, y)) * w + Math.max(0, Math.min(w - 1, x))];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x, nx = Math.max(-1, Math.min(1, (hv(x + 1, y) - hv(x - 1, y)) * S)), ny = Math.max(-1, Math.min(1, (hv(x, y + 1) - hv(x, y - 1)) * S));
+    img.data[i * 4] = H[i] * 255; img.data[i * 4 + 1] = (nx * 0.5 + 0.5) * 255; img.data[i * 4 + 2] = (ny * 0.5 + 0.5) * 255; img.data[i * 4 + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  T.hm = makeTexture(c); return T.hm;
+}
+const FS_JELLY = 'precision mediump float;varying vec2 vUV;uniform sampler2D uTex;uniform sampler2D uH;uniform sampler2D uBg;uniform vec2 uRes;uniform float uTime;uniform float uHue;'
+  + 'uniform float uDens;uniform float uMilk;uniform float uRefr;uniform float uSpec;uniform float uGlit;uniform float uBits;uniform float uSugar;uniform float uGal;uniform float uCore;'
+  + 'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}'
+  + 'float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}'
+  + 'float fbm(vec2 p){float v=0.0,a=0.5;for(int i=0;i<4;i++){v+=a*noise(p);p=p*2.03+vec2(1.7,9.2);a*=0.5;}return v;}'
+  + 'vec3 hrot(vec3 c,float a){vec3 q=mat3(0.299,0.596,0.211,0.587,-0.274,-0.523,0.114,-0.322,0.312)*c;float cs=cos(a),sn=sin(a);q.yz=vec2(cs*q.y-sn*q.z,sn*q.y+cs*q.z);return clamp(mat3(1.0,1.0,1.0,0.956,-0.272,-1.106,0.621,-0.647,1.703)*q,0.0,1.0);}'
+  + 'void main(){vec4 s=texture2D(uTex,vUV);float a=s.a;if(a<0.02)discard;vec3 c0=s.rgb/a;if(uHue!=0.0)c0=hrot(c0,uHue);'
+  + 'vec3 hn=texture2D(uH,vUV).rgb;float h=hn.r;vec2 n=(hn.gb-0.5)*2.0;vec3 N=normalize(vec3(-n*1.3,1.0));float l0=dot(c0,vec3(0.3,0.59,0.11));'
+  + 'vec3 tint=clamp(mix(vec3(dot(c0,vec3(0.333))),c0,1.35),0.0,1.0);'
+  + 'vec2 suv=gl_FragCoord.xy/uRes;vec2 off=vec2(N.x,-N.y)*uRefr*(0.35+h)/uRes;vec3 bg=texture2D(uBg,suv+off).rgb;'
+  + 'float th=0.25+h*1.5;vec3 col=bg*exp(-(1.0-tint)*uDens*th)*mix(1.0,0.5,uCore*smoothstep(0.45,1.0,h));'
+  + 'vec3 mt=mix(tint,vec3(1.0),0.32*smoothstep(0.4,0.8,uMilk));col=mix(col,mt*(0.84+0.16*h),uMilk*(0.35+0.65*h));'
+  + 'if(uGal>0.5){vec2 q=vUV*2.2+N.xy*0.05+vec2(uTime*0.02,0.0);vec3 neb=mix(vec3(0.04,0.03,0.18),vec3(0.36,0.12,0.55),smoothstep(0.3,0.75,fbm(q*1.5)));neb=mix(neb,vec3(0.15,0.6,0.9),0.7*smoothstep(0.55,0.85,fbm(q*2.0+5.0)));neb=mix(neb,vec3(1.0,0.45,0.75),0.55*smoothstep(0.6,0.9,fbm(q*2.6+11.0)));float sx=step(0.991,hash(floor((vUV+N.xy*0.02)*110.0)));col=mix(col,neb*(0.5+0.8*h),0.86)+sx*0.85;}'
+  + 'if(uBits>0.0){vec2 g=(vUV+N.xy*0.035)*7.0;vec2 ci=floor(g);float r=hash(ci);vec2 cc=ci+0.3+0.4*vec2(hash(ci+1.3),hash(ci+2.7));float d=length(g-cc);float m=smoothstep(0.24,0.12,d)*step(1.0-uBits,r)*smoothstep(0.1,0.35,h);vec3 bc=hrot(tint,2.0+r*2.5)*0.85+0.15;col=mix(col,bc,m*0.6);}'
+  + 'if(uGlit>0.0){vec2 g=(vUV+N.xy*0.02)*38.0;vec2 ci=floor(g);float r=hash(ci);vec2 cc=ci+0.5+0.3*(vec2(hash(ci+4.1),hash(ci+8.3))-0.5);float d=length(g-cc);float tw=pow(0.5+0.5*sin(uTime*(2.0+r*4.0)+r*40.0),8.0);float m=smoothstep(0.2,0.0,d)*step(1.0-uGlit,r)*(step(0.5,uGlit)*0.3+tw)*smoothstep(0.05,0.2,h);col+=m*mix(vec3(1.0),hrot(vec3(1.0,0.75,0.35),r*6.0),0.45)*1.5;}'
+  + 'if(uSugar>0.0){float sg=hash(floor(vUV*150.0));col=mix(col,vec3(1.0),uSugar*0.4*step(0.8,sg));col+=uSugar*0.7*step(0.985,sg)*pow(0.5+0.5*sin(uTime*3.0+sg*60.0),6.0);}'
+  + 'vec3 L=normalize(vec3(-0.45,-0.65,0.6));vec3 R=reflect(-L,N);float sp=pow(max(R.z,0.0),36.0)*uSpec;float soft=pow(max(dot(N,L),0.0),3.0)*0.12*uSpec;float rim=pow(1.0-N.z,2.0)*0.35;'
+  + 'col+=vec3(sp+soft)+rim*mix(vec3(1.0),tint,0.5);'
+  + 'col=mix(col,c0,smoothstep(0.3,0.12,l0));'
+  + 'gl_FragColor=vec4(col*a,a);}';
+const progJ = gl.createProgram();
+gl.attachShader(progJ, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(progJ, sh(gl.FRAGMENT_SHADER, FS_JELLY));
+gl.bindAttribLocation(progJ, loc.pos, 'aPos'); gl.bindAttribLocation(progJ, loc.uv, 'aUV'); gl.linkProgram(progJ);
+if (!gl.getProgramParameter(progJ, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(progJ));
+const locJ = {}; for (const n of ['uScale', 'uOff', 'uTex', 'uH', 'uBg', 'uRes', 'uTime', 'uHue', 'uDens', 'uMilk', 'uRefr', 'uSpec', 'uGlit', 'uBits', 'uSugar', 'uGal', 'uCore']) locJ[n] = gl.getUniformLocation(progJ, n);
+const MATERIALS = {
+  vinyle: { label: 'Vinyle' },
+  gelee: { label: 'Gelée', dens: 2.6, milk: 0.12, refr: 14, spec: 1.0, glit: 0.12, bits: 0.18, sugar: 0, gal: 0, core: 0.5, say: 'Gelée : on voit à travers, plus foncé au cœur.' },
+  cristal: { label: 'Cristal', dens: 1.1, milk: 0, refr: 26, spec: 1.3, glit: 0.25, bits: 0.32, sugar: 0, gal: 0, core: 0.15, say: 'Cristal : très transparent, avec des morceaux dedans.' },
+  lait: { label: 'Lait', dens: 1.6, milk: 0.72, refr: 6, spec: 0.8, glit: 0, bits: 0.1, sugar: 0, gal: 0, core: 0.2, say: 'Lait : gelée laiteuse, façon panna cotta.' },
+  galaxie: { label: 'Galaxie', dens: 2.0, milk: 0.1, refr: 12, spec: 1.0, glit: 0.55, bits: 0, sugar: 0, gal: 1, core: 0.4, say: 'Galaxie : un ciel étoilé en gelée.' },
+  sucre: { label: 'Sucre', dens: 2.2, milk: 0.45, refr: 4, spec: 0.25, glit: 0.15, bits: 0, sugar: 1, gal: 0, core: 0.3, say: 'Sucre : bonbon acidulé enrobé de sucre.' },
+  paillettes: { label: 'Paillettes', dens: 2.0, milk: 0.2, refr: 14, spec: 1.1, glit: 0.7, bits: 0, sugar: 0, gal: 0, core: 0.4, say: 'Paillettes : ça brille de partout.' }
+};
+let material = 'gelee';
+const jel = { fbo: null, tex: null, bg: null, w: 0, h: 0, copied: false, on: false };
+function jellyTargets() {
+  const w = canvas.width, h = canvas.height; if (jel.fbo && jel.w === w && jel.h === h) return; jel.w = w; jel.h = h;
+  const mk = (t) => { t = t || gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+  jel.tex = mk(jel.tex); jel.bg = mk(jel.bg);
+  if (!jel.fbo) jel.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, jel.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, jel.tex, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+const BG_QUAD = new Float32Array([-1, -1, 0, 1, 1, -1, 1, 1, 1, 1, 1, 0, -1, 1, 0, 0]);
+let worldScale = [1, 1], worldOff = [0, 0];
+function screenQuad(T, verts) { gl.uniform2f(loc.scale, 1, 1); gl.uniform2f(loc.off, 0, 0); const a = curAlpha, hu = curHue; curAlpha = 1; curHue = 0; drawTris(T, verts, QI); curAlpha = a; curHue = hu; gl.uniform2fv(loc.scale, worldScale); gl.uniform2fv(loc.off, worldOff); }
+function jellyBegin() {
+  jellyTargets(); jel.copied = false; gl.bindFramebuffer(gl.FRAMEBUFFER, jel.fbo); gl.viewport(0, 0, jel.w, jel.h);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); screenQuad(TEX.stagebg, BG_QUAD);
+}
+function jellyEnd() { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); screenQuad({ t: jel.tex, w: 1, h: 1 }, LCD_QUAD); }
+function drawJelly(T, verts, idx) {
+  const M = MATERIALS[material], hm = heightMap(T);
+  if (!jel.copied) { gl.bindTexture(gl.TEXTURE_2D, jel.bg); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, jel.w, jel.h); jel.copied = true; }
+  gl.useProgram(progJ);
+  gl.uniform2fv(locJ.uScale, worldScale); gl.uniform2fv(locJ.uOff, worldOff); gl.uniform2f(locJ.uRes, jel.w, jel.h); gl.uniform1f(locJ.uTime, st.t); gl.uniform1f(locJ.uHue, curHue);
+  gl.uniform1f(locJ.uDens, M.dens); gl.uniform1f(locJ.uMilk, M.milk); gl.uniform1f(locJ.uRefr, M.refr * dpr); gl.uniform1f(locJ.uSpec, M.spec); gl.uniform1f(locJ.uGlit, M.glit); gl.uniform1f(locJ.uBits, M.bits); gl.uniform1f(locJ.uSugar, M.sugar); gl.uniform1f(locJ.uGal, M.gal); gl.uniform1f(locJ.uCore, M.core);
+  gl.uniform1i(locJ.uTex, 0); gl.uniform1i(locJ.uH, 1); gl.uniform1i(locJ.uBg, 2);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, jel.bg); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, hm); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.t);
+  gl.bufferData(gl.ARRAY_BUFFER, verts, gl.DYNAMIC_DRAW); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.DYNAMIC_DRAW);
+  gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
+  gl.useProgram(prog);
+}
+const bodyTris = (T, verts, idx) => (jel.on ? drawJelly(T, verts, idx) : drawTris(T, verts, idx));
 
 let W = 0, H = 0, dpr = 1, U = 90, ox = 0, oy = 0, wall = 2, ceil = 4;
 function resize() {
@@ -330,7 +419,7 @@ function patchStretch(P) {
   for (let i = 0; i < P.n; i++) { const rx = P.x[i] - P.cx, ry = P.y[i] - P.cy, lx = c * rx - s * ry, ly = s * rx + c * ry; sxx += lx * lx; syy += ly * ly; qxx += P.rx[i] ** 2; qyy += P.ry[i] ** 2; }
   return { sx: Math.sqrt(sxx / qxx), sy: Math.sqrt(syy / qyy) };
 }
-function drawPatch(P) { for (let k = 0; k < P.n; k++) { P.verts[k * 4] = P.x[k]; P.verts[k * 4 + 1] = P.y[k]; } drawTris(P.T, P.verts, P.idx); }
+function drawPatch(P) { for (let k = 0; k < P.n; k++) { P.verts[k * 4] = P.x[k]; P.verts[k * 4 + 1] = P.y[k]; } bodyTris(P.T, P.verts, P.idx); }
 function toLocalP(P, wx, wy) { const dx = wx - P.cx, dy = wy - P.cy, c = Math.cos(-P.th), s = Math.sin(-P.th); return { x: c * dx - s * dy, y: s * dx + c * dy }; }
 function toWorldP(P, lx, ly) { const c = Math.cos(P.th), s = Math.sin(P.th); return { x: P.cx + c * lx - s * ly, y: P.cy + s * lx + c * ly }; }
 
@@ -383,7 +472,7 @@ function drawFrieze(F) {
     F.verts[o] = pts[k][0] - nx * hw; F.verts[o + 1] = pts[k][1] - ny * hw; F.verts[o + 2] = 1; F.verts[o + 3] = v;
     F.verts[o + 4] = pts[k][0] + nx * hw; F.verts[o + 5] = pts[k][1] + ny * hw; F.verts[o + 6] = 0; F.verts[o + 7] = v;
   }
-  drawTris(F.T, F.verts, F.idx);
+  bodyTris(F.T, F.verts, F.idx);
 }
 
 /* ---------------- Floating limb: a sprite that follows its anchor with a lag ---------------- */
@@ -510,6 +599,7 @@ const STYLES = {
 const PEAR_FACE = { eyes: [[0.37, 0.585], [0.63, 0.585]], eyeW: 0.4, mouthAt: [0.5, 0.775], mouthW: 0.36 };
 for (const k in STYLES) if (STYLES[k].own) { STYLES[k].face = PEAR_FACE; STYLES[k].bw = 1.62; }
 let curStyle = 'da-vinyle';
+let curKey = 'hasard';
 
 /* ---------------- Random critters from the "tama" kit ---------------- */
 const TAMA_BODIES = {
@@ -576,7 +666,7 @@ const JELLY_FX = {
   galaxie: { alpha: 0.96, n: 34, s: [0.035, 0.11], sp: [2, 5.5], shine: 0.3, k: [0.035, 0.06] }
 };
 const FILTERS = [['tout', 'Tout'], ['gelee', 'Gelées'], ['classique', 'Classiques'], ['sucree', 'Sucrées'], ['cristal', 'Cristal'], ['bicolore', 'Bicolores'], ['galaxie', 'Galaxie']];
-let critterFilter = 'gelee';
+let critterFilter = 'tout';
 const KITS = {
   vinyle: {
     bodies: {
@@ -1122,14 +1212,16 @@ function frame(now) {
     while (accum >= DT && n < 6) { time += DT; stepPatch(C.P, DT, bodyGrabs()); C.step(DT); accum -= DT; n++; }
     if (n === 6) accum = 0;
     updateState(dt); C.idle(dt); stepFx(dt);
+    worldScale = [(U * dpr * 2) / canvas.width, -(U * dpr * 2) / canvas.height]; worldOff = [(ox * dpr * 2) / canvas.width - 1, 1 - (oy * dpr * 2) / canvas.height];
+    jel.on = material !== 'vinyle' && !lcd.on;
     if (lcd.on) lcdBegin();
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform2f(loc.scale, (U * dpr * 2) / canvas.width, -(U * dpr * 2) / canvas.height);
-    gl.uniform2f(loc.off, (ox * dpr * 2) / canvas.width - 1, 1 - (oy * dpr * 2) / canvas.height);
+    gl.uniform2fv(loc.scale, worldScale); gl.uniform2fv(loc.off, worldOff);
+    if (jel.on) jellyBegin(); else { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
     const P = C.P; let minX = 1e9, maxX = -1e9, low = -1e9; for (let i = 0; i < P.n; i++) { minX = Math.min(minX, P.x[i]); maxX = Math.max(maxX, P.x[i]); low = Math.max(low, P.y[i]); }
     const hgt = clamp01(-(low - floorAt(P.cx)) / 2), sw = (maxX - minX) * (1 - hgt * 0.35) * 1.1;
     if (!C.plate) quadW('shadow', P.cx, 0.01, sw, 0, false, 1 - hgt * 0.7, 0.9);
     C.draw(); drawFx();
+    if (jel.on) jellyEnd();
     if (lcd.on) lcdEnd();
   }
   requestAnimationFrame(frame);
@@ -1140,9 +1232,13 @@ let last = performance.now(), accum = 0;
 const chipsEl = document.getElementById('chips');
 const stylesEl = document.getElementById('styles');
 const filtersEl = document.getElementById('filters');
-for (const [key, label] of FILTERS) {
-  const b = document.createElement('button'); b.type = 'button'; b.dataset.f = key; b.textContent = label; b.setAttribute('aria-pressed', String(key === critterFilter));
-  b.addEventListener('click', () => { audio(); critterFilter = key; for (const c of filtersEl.children) c.setAttribute('aria-pressed', String(c.dataset.f === key)); tamaSpec = null; choose('hasard'); sfx.hi(); });
+for (const key of Object.keys(MATERIALS)) {
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.m = key; b.textContent = MATERIALS[key].label; b.setAttribute('aria-pressed', String(key === material));
+  b.addEventListener('click', async () => {
+    audio(); material = key; for (const c of filtersEl.children) c.setAttribute('aria-pressed', String(c.dataset.m === key));
+    if (curKey === 'hasard' && C.spec) tamaSpec = C.spec;
+    await choose(curKey); setStatus(MATERIALS[key].say || 'Retour au vinyle.', 2200); sfx.hi();
+  });
   filtersEl.appendChild(b);
 }
 for (const key of Object.keys(STYLES).sort((a, b) => (b === 'da-vinyle') - (a === 'da-vinyle'))) {
@@ -1165,9 +1261,10 @@ async function choose(key) {
   setStatus('Chargement…');
   pointers.clear(); fx.length = 0;
   try { await def.build(); } catch (e) { setStatus('Il manque des images pour ' + def.label + '.'); console.error(e); return; }
+  if (material !== 'vinyle' && def.P) { def.P.kShape *= 0.6; def.P.damp = Math.max(def.P.damp, 0.996); }
   C = def; VOICE = def.voice; FM = def.fm;
   stylesEl.hidden = key !== 'bonhomme';
-  filtersEl.hidden = key !== 'hasard';
+  filtersEl.hidden = false; curKey = key;
   for (const b of stylesEl.children) b.setAttribute('aria-pressed', String(b.dataset.s === curStyle));
   for (const k of ['happyT', 'laughT', 'pokeT', 'dizzyT', 'loveT', 'airT', 'hideT', 'waveT', 'clapT', 'inkT', 'tentWaveT', 'funT', 'walkT', 'grumpyT', 'cryT']) st[k] = 0;
   for (const b of chipsEl.children) b.setAttribute('aria-pressed', String(b.dataset.k === key));
@@ -1199,6 +1296,7 @@ document.getElementById('bFun').addEventListener('click', () => { audio(); if (!
 (async () => {
   new ResizeObserver(resize).observe(stage); resize();
   canvasTex('shadow', 128, 64, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(120,40,80,0.35)'); gr.addColorStop(1, 'rgba(120,40,80,0)'); g.fillStyle = gr; g.save(); g.scale(1, h / w); g.beginPath(); g.arc(w / 2, w / 2, w / 2, 0, Math.PI * 2); g.restore(); g.fill(); });
+  canvasTex('stagebg', 4, 1024, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#FFEFF5'); gr.addColorStop(0.82, '#FFDCE9'); gr.addColorStop(0.8201, '#FFCFE0'); gr.addColorStop(1, '#FFC0D6'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
   canvasTex('shine', 64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
   canvasTex('zz', 64, 64, (g) => { g.font = '700 54px Fredoka, Nunito, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 8; g.strokeStyle = '#FFFFFF'; g.strokeText('z', 32, 34); g.fillStyle = '#2E3160'; g.fillText('z', 32, 34); });
   canvasTex('ink', 64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(45,25,60,0.9)'); gr.addColorStop(0.7, 'rgba(60,35,80,0.5)'); gr.addColorStop(1, 'rgba(60,35,80,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
