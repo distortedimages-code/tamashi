@@ -404,7 +404,7 @@ const FACE_FILES = {
   mouth_scream: 'bouches-2', mouth_grin: 'bouches-2', mouth_blep: 'bouches-2',
   fx_heart: 'effets', fx_sparkle: 'effets', fx_puff: 'effets', fx_tear: 'effets'
 };
-const st = { t: 0, blinkT: 2, blinkP: 0, happyT: 0, laughT: 0, pokeT: 0, pokeEye: 0, dizzyT: 0, loveT: 0, airT: 0, mo: 0, stretch: 0, squash: 0, look: { x: 0, y: -1, t: 0 }, hideT: 0, waveT: 0, clapT: 0, inkT: 0, tentWaveT: 0, funT: 0, walkT: 0, walkDir: 1, walkNext: 4, phase: 0, hopT: 0, landCool: 0, grumpyT: 0 };
+const st = { t: 0, blinkT: 2, blinkP: 0, happyT: 0, laughT: 0, pokeT: 0, pokeEye: 0, dizzyT: 0, loveT: 0, airT: 0, mo: 0, stretch: 0, squash: 0, look: { x: 0, y: -1, t: 0 }, hideT: 0, waveT: 0, clapT: 0, inkT: 0, tentWaveT: 0, funT: 0, walkT: 0, walkDir: 1, walkNext: 4, phase: 0, hopT: 0, landCool: 0, grumpyT: 0, cryT: 0 };
 function eyeState(k) {
   if (st.dizzyT > 0) return 'eye_spiral';
   if (st.pokeT > 0) return k === st.pokeEye ? 'eye_squeeze' : 'eye_shock';
@@ -492,6 +492,7 @@ function drawFx() {
     else if (f.kind === 'zz') quadW('zz', f.x, f.y, f.s * (1.6 - f.life / f.max * 0.6), -0.2, false, a);
     else if (f.kind === 'ink') quadW('ink', f.x, f.y, f.s, 0, false, a * 0.85);
     else if (f.kind === 'drop') quadW('caramel', f.x, f.y, f.s, 0, false, a);
+    else if (f.kind === 'tear') quadW('fx_tear', f.x, f.y, f.s, 0, false, a);
     else if (f.kind === 'puff') quadW('fx_puff', f.x, f.y, f.s * (2 - f.life / f.max), 0, false, a);
   }
 }
@@ -569,67 +570,134 @@ const KITS = {
     bodies: {
       tooth: VB('vinyle-corps-a', { top: true }), sock: VB('vinyle-corps-a'), eggplant: VB('vinyle-corps-a'), pickle: VB('vinyle-corps-a', { top: true }),
       toast: VB('vinyle-corps-a', { top: true, toy: true }), friedegg: VB('vinyle-corps-a', { top: true, faceV: 0.47 }), onigiri: VB('vinyle-corps-a', { top: true }), cactus: VB('vinyle-corps-a'),
-      slug: VB('vinyle-corps-b', { top: true }), brain: VB('vinyle-corps-b'), jelly: VB('vinyle-corps-b', { top: true, floaty: true }),
+      slug: VB('vinyle-corps-b', { top: true }), jelly: VB('vinyle-corps-b', { top: true, floaty: true }),
       lumpy: VB('vinyle-corps-b', { top: true }), cube: VB('vinyle-corps-b', { top: true, toy: true }), star: VB('vinyle-corps-b'),
       bulb: VB('vinyle-corps-c', { top: true, faceV: 0.42 }), bin: VB('vinyle-corps-c', { toy: true, faceV: 0.62 }), pot: VB('vinyle-corps-c', { faceV: 0.68 }), cone: VB('vinyle-corps-c', { toy: true }),
       teapot: VB('vinyle-corps-c', { mid: 0.53, rw: 0.56, faceV: 0.6 }), carton: VB('vinyle-corps-c', { toy: true }), storm: VB('vinyle-corps-c', { top: true, floaty: true, faceV: 0.42 }), pebble: VB('vinyle-corps-c', { top: true }),
-      fish: VB('vinyle-corps-d', { top: true, rw: 0.62, faceV: 0.45 }), axolotl: VB('vinyle-corps-d'), batball: VB('vinyle-corps-d'), owl: VB('vinyle-corps-d', { bird: true }),
-      puffer: VB('vinyle-corps-d'), frog: VB('vinyle-corps-d'), bear: VB('vinyle-corps-d'), penguin: VB('vinyle-corps-d', { bird: true })
+      fish: VB('vinyle-corps-d', { top: true, rw: 0.62, faceV: 0.45 }), axolotl: VB('vinyle-corps-d'), owl: VB('vinyle-corps-d', { bird: true }),
+      puffer: VB('vinyle-corps-d'), frog: VB('vinyle-corps-d'), bear: VB('vinyle-corps-d'), penguin: VB('vinyle-corps-d', { bird: true }),
+      j_drop: VB('vinyle-gelee-a', { jelly: true, top: true }), j_cube: VB('vinyle-gelee-a', { jelly: true, top: true }), j_bear: VB('vinyle-gelee-a', { jelly: true }), j_heart: VB('vinyle-gelee-a', { jelly: true }),
+      j_star: VB('vinyle-gelee-a', { jelly: true }), j_mochi: VB('vinyle-gelee-a', { jelly: true, top: true }), j_bean: VB('vinyle-gelee-a', { jelly: true, top: true }), j_egg: VB('vinyle-gelee-a', { jelly: true, top: true }),
+      j_blob: VB('vinyle-gelee-b', { jelly: true, top: true }), j_pear: VB('vinyle-gelee-b', { jelly: true }), j_cloud: VB('vinyle-gelee-b', { jelly: true, top: true, floaty: true }), j_pudding: VB('vinyle-gelee-b', { jelly: true, top: true }),
+      j_bell: VB('vinyle-gelee-b', { jelly: true, top: true }), j_peanut: VB('vinyle-gelee-b', { jelly: true, top: true }), j_wobble: VB('vinyle-gelee-b', { jelly: true, top: true }), j_gem: VB('vinyle-gelee-b', { jelly: true, top: true })
     },
     faces: ['vinyle-yeux', 'vinyle-yeux-2'], mouths: ['vinyle-bouches', 'vinyle-bouches-2'],
-    limbSet: { hand: 'vinyle-membres', foot: 'vinyle-membres', bird_foot: 'vinyle-membres', wing: 'vinyle-membres', antenna: 'vinyle-membres', sprout: 'vinyle-membres', bow: 'vinyle-membres', halo: 'vinyle-membres',
+    limbSet: { h_glove: 'vinyle-mains', h_mitten: 'vinyle-mains', h_nub: 'vinyle-mains', h_three: 'vinyle-mains', h_jelly: 'vinyle-mains', h_baby: 'vinyle-mains', h_balloon: 'vinyle-mains', h_star: 'vinyle-mains',
+      g_fist: 'vinyle-mains-gestes', g_point: 'vinyle-mains-gestes', g_peace: 'vinyle-mains-gestes', g_thumbs: 'vinyle-mains-gestes', g_ok: 'vinyle-mains-gestes', g_spread: 'vinyle-mains-gestes', g_side: 'vinyle-mains-gestes', g_cup: 'vinyle-mains-gestes',
+      hand: 'vinyle-membres', foot: 'vinyle-membres', bird_foot: 'vinyle-membres', wing: 'vinyle-membres', antenna: 'vinyle-membres', sprout: 'vinyle-membres', bow: 'vinyle-membres', halo: 'vinyle-membres',
       claw: 'vinyle-membres-2', paw: 'vinyle-membres-2', sneaker: 'vinyle-membres-2', horns: 'vinyle-membres-2', crown: 'vinyle-membres-2', propeller: 'vinyle-membres-2', eye_stalk: 'vinyle-membres-2', flower: 'vinyle-membres-2' },
-    hands: ['hand', 'hand', 'claw', 'paw'], feet: ['foot', 'foot', 'sneaker'], accs: ['antenna', 'sprout', 'bow', 'halo', 'horns', 'horns', 'crown', 'propeller', 'eye_stalk', 'flower'], eyeN: true
+    hands: ['h_glove', 'h_glove', 'h_glove', 'h_mitten', 'h_nub', 'h_three', 'h_jelly', 'h_baby', 'h_balloon', 'h_star', 'paw'], feet: ['foot', 'foot', 'sneaker'],
+    accs: ['sprout', 'bow', 'crown', 'propeller', 'flower', 'antenna'], accK: 0.2, noWings: true, eyeN: true,
+    pool: {
+      eye_white: ['vinyle-yeux/eye_white', 'vinyle-yeux-2/eye_white'], pupil: ['vinyle-yeux/pupil'], eye_dot: ['vinyle-yeux/eye_dot', 'vinyle-yeux-2/eye_dot', 'vinyle-expr-yeux/eye_sparkle'],
+      eye_happy: ['vinyle-yeux/eye_happy', 'vinyle-yeux-2/eye_happy'], eye_sleepy: ['vinyle-yeux/eye_sleepy', 'vinyle-expr-yeux/eye_closed'], eye_angry: ['vinyle-yeux/eye_angry', 'vinyle-yeux-2/eye_angry'],
+      eye_spiral: ['vinyle-yeux/eye_spiral'], blush: ['vinyle-yeux/blush', 'vinyle-yeux-2/blush'],
+      eye_heart: ['vinyle-expr-yeux/eye_heart'], eye_star: ['vinyle-expr-yeux/eye_star'], eye_squeeze: ['vinyle-expr-yeux/eye_squeeze'], eye_cry: ['vinyle-expr-yeux/eye_cry'],
+      eye_teary: ['vinyle-expr-yeux/eye_teary'], eye_bored: ['vinyle-expr-yeux/eye_bored', 'vinyle-yeux-2/eye_sleepy'], eye_sparkle: ['vinyle-expr-yeux/eye_sparkle'], eye_closed: ['vinyle-expr-yeux/eye_closed'],
+      mouth_smile: ['vinyle-bouches/mouth_smile'], mouth_open: ['vinyle-bouches/mouth_open'], mouth_cat: ['vinyle-bouches/mouth_cat', 'vinyle-bouches-2/mouth_cat'], mouth_o: ['vinyle-bouches/mouth_o', 'vinyle-bouches-2/mouth_o'],
+      mouth_teeth: ['vinyle-bouches/mouth_teeth'], mouth_pout: ['vinyle-bouches/mouth_pout', 'vinyle-bouches-2/mouth_pout'], mouth_tongue: ['vinyle-bouches/mouth_tongue', 'vinyle-bouches-2/mouth_tongue'], beak: ['vinyle-bouches/beak', 'vinyle-bouches-2/beak'],
+      grin_big: ['vinyle-expr-bouches/grin_big'], kiss: ['vinyle-expr-bouches/kiss'], blep: ['vinyle-expr-bouches/blep'], frown: ['vinyle-expr-bouches/frown'],
+      wail: ['vinyle-expr-bouches/wail'], yum: ['vinyle-expr-bouches/yum'], whistle: ['vinyle-expr-bouches/whistle'], smirk: ['vinyle-expr-bouches/smirk']
+    }
   },
   tama: {
     bodies: TAMA_BODIES, faces: ['tama-yeux'], mouths: ['tama-bouches'],
     limbSet: Object.fromEntries(TAMA_LIMBS.map((n) => [n, 'tama-membres'])), hands: ['hand'], feet: ['foot'], accs: ['antenna', 'sprout', 'bow', 'halo']
   }
 };
+const EMOTES = { rigolo: ['blep', 'wink', 'smirk', 'yum', 'sparkle'], fou: ['blep', 'sparkle', 'wink', 'whistle', 'grin'], timide: ['content', 'sparkle', 'whistle', 'content'], dodo: ['bored', 'content', 'whistle'], ronchon: ['bored', 'smirk', 'bored'], gourmand: ['yum', 'yum', 'blep', 'sparkle'] };
 const ACC = { antenna: { w: 0.26, piv: 0.48 }, sprout: { w: 0.26, piv: 0.48 }, bow: { w: 0.42, piv: 0.1 }, horns: { w: 0.6, piv: 0.36 }, crown: { w: 0.36, piv: 0.4 }, propeller: { w: 0.32, piv: 0.45 }, eye_stalk: { w: 0.24, piv: 0.48 }, flower: { w: 0.3, piv: 0.48 } };
 let curKit = 'vinyle';
 function rollCritter(kitName) {
   const K = KITS[kitName || curKit], S = rollTama(K.bodies);
   S.kit = kitName || curKit; S.face = pick(K.faces); S.mouthKit = pick(K.mouths);
   S.hand = pick(K.hands); S.foot = pick(K.feet);
-  if (S.acc) { S.acc = pick(K.accs); if (S.acc === 'halo' && chance(0.5)) S.acc = pick(K.accs); }
+  if (K.accK !== undefined) S.acc = chance(K.accK) ? pick(K.accs) : null;
+  else if (S.acc) S.acc = pick(K.accs);
+  if (K.noWings && S.limbs === 'oiseau') S.limbs = chance(0.6) ? 'mains-pieds' : 'pieds';
+  if (K.pool) { S.parts = {}; for (const k in K.pool) S.parts[k] = pick(K.pool[k]); }
+  const B = K.bodies[S.body];
+  if (B.jelly) { S.kShape = rr(0.035, 0.065); S.jelly = true; if (S.moves === 'toy') S.moves = 'jelly'; }
+  S.rest = pick(['mouth_smile', 'mouth_smile', 'mouth_cat', 'smirk', 'blep', 'mouth_smile']);
+  if (S.mouth === 'beak') S.rest = 'beak';
+  if (S.mouth === 'mouth_tongue') S.rest = 'mouth_tongue';
   S.eyeN = K.eyeN ? (chance(0.14) ? 1 : chance(0.12) ? 3 : 2) : 2;
   if (S.eyeN === 1) S.eyes = 'big';
   return S;
 }
+// What each eye shows right now, for critters built from a kit.
+function critterEye(k, Sp) {
+  const em = C.emote, timid = Sp.trait === 'timide' || Sp.trait === 'dodo', has = (n) => !!TX(n);
+  if (st.dizzyT > 0) return 'eye_spiral';
+  if (st.cryT > 0 && has('eye_cry')) return 'eye_cry';
+  if (st.pokeT > 0) return k === st.pokeEye ? 'eye_squeeze' : 'shock';
+  if (st.stretch > 0.35) return timid && has('eye_teary') ? 'eye_teary' : 'shock';
+  if (st.squash > 0.45) return 'eye_squeeze';
+  if (st.loveT > 0 && has('eye_heart')) return 'eye_heart';
+  if ((st.funT > 0 || (st.airT > 0.12 && !timid)) && has('eye_star')) return 'eye_star';
+  if (st.airT > 0.12) return timid && has('eye_teary') ? 'eye_teary' : 'shock';
+  if (st.laughT > 0) return 'eye_squeeze';
+  if (st.happyT > 0) return 'eye_happy';
+  if (st.grumpyT > 0) return 'eye_angry';
+  if (C.sleepy > 0.5) return has('eye_closed') ? 'eye_closed' : 'eye_sleepy';
+  if (em === 'wink') return k === 1 || C.face.eyes.length === 1 ? 'eye_happy' : null;
+  if (em === 'bored' && has('eye_bored')) return 'eye_bored';
+  if (em === 'sparkle' && has('eye_sparkle')) return 'eye_sparkle';
+  if (em === 'content' && has('eye_closed')) return 'eye_closed';
+  if (em === 'yum' || em === 'grin') return 'eye_happy';
+  return null;
+}
+function critterMouth(Sp, mo) {
+  const em = C.emote, timid = Sp.trait === 'timide' || Sp.trait === 'dodo', has = (n) => !!TX(n), beak = Sp.rest === 'beak';
+  if (st.dizzyT > 0) return ['mouth_pout', 0.8, 1];
+  if (st.cryT > 0 && has('wail')) return ['wail', 1, 0.8 + Math.abs(Math.sin(st.t * 9)) * 0.3];
+  if (st.stretch > 0.3) return timid && has('wail') ? ['wail', 1, 0.6 + st.stretch] : ['mouth_o', 0.75, Math.max(1, (0.55 + st.stretch * 0.9) * 1.4)];
+  if (st.pokeT > 0) return ['mouth_o', 0.55, 1];
+  if (st.loveT > 0 && has('kiss')) return ['kiss', 0.8, 1];
+  if (st.funT > 0 || st.airT > 0.12) return beak ? ['beak', 1.1, 1.3] : [has('grin_big') ? 'grin_big' : 'mouth_open', 1.1, 0.8 + mo * 0.4];
+  if (st.laughT > 0) return beak ? ['beak', 1.1, 1.3] : ['mouth_open', 1.05, 0.85 + mo * 0.3];
+  if (st.squash > 0.45) return ['mouth_pout', 0.8, 1];
+  if (st.happyT > 0) return beak ? ['beak', 1.05, 1.2] : [has('grin_big') ? 'grin_big' : 'mouth_open', 0.95, 0.75];
+  if (st.grumpyT > 0) return [has('frown') ? 'frown' : 'mouth_pout', 0.7, 1];
+  if (C.sleepy > 0.5) return beak ? ['beak', 0.9, 1] : ['mouth_o', 0.35, 1];
+  if (!beak && em) {
+    const m = { blep: 'blep', whistle: 'whistle', smirk: 'smirk', yum: 'yum', grin: 'grin_big', bored: 'mouth_pout', wink: 'smirk', sparkle: 'mouth_open', content: 'mouth_smile' }[em];
+    if (m && has(m)) return [m, m === 'mouth_open' ? 0.8 : m === 'grin_big' ? 1 : 0.85, m === 'mouth_open' ? 0.7 : 1];
+  }
+  const r = Sp.rest && has(Sp.rest) ? Sp.rest : Sp.mouth;
+  return [r, r === 'beak' ? 1 : 0.95, 1];
+}
 function drawTamaFace(P) {
   const F = C.face, Sp = C.spec, blinkK = st.blinkP > 0 ? Math.abs(Math.cos((st.blinkP / 0.16) * Math.PI)) : 1;
-  const sc = patchStretch(P), sAvg = Math.sqrt(sc.sx * sc.sy) * (lcd.on ? 1.22 : 1), lp = activePointer() || st.look, grumpy = st.grumpyT > 0, sleepy = C.sleepy > 0.5;
-  if (Sp.blush) for (let k = 0; k < 2; k++) { const [u, v] = F.cheeks[k], p = patchPoint(P, u, v); quadW('blush', p.x, p.y, F.eyeW0 * 1.35 * sAvg, P.th, k === 1, 0.9); }
+  const sc = patchStretch(P), sAvg = Math.sqrt(sc.sx * sc.sy) * (lcd.on ? 1.22 : 1), lp = activePointer() || st.look;
+  if (Sp.blush || st.loveT > 0 || st.cryT > 0) for (let k = 0; k < 2; k++) { const [u, v] = F.cheeks[k], p = patchPoint(P, u, v); quadW('blush', p.x, p.y, F.eyeW0 * 1.35 * sAvg * (st.loveT > 0 ? 1.25 : 1), P.th, k === 1, 0.9); }
+  const dot = Sp.eyes === 'dot', iconK = dot ? 1.9 : 1.0;
   F.eyes.forEach(([u, v], k) => {
     const p = patchPoint(P, u, v), w = F.eyeW * sAvg * (F.eyeScale ? F.eyeScale[k] : 1), flip = k === 1 && F.eyes.length !== 1;
-    let es = eyeState(k);
-    if (!es && grumpy) es = 'eye_angry';
-    if (!es && (sleepy || blinkK < 0.35)) es = 'eye_sleepy';
-    if (es === 'eye_spiral') { quadW('eye_spiral', p.x, p.y, w * (Sp.eyes === 'dot' ? 1.9 : 1.05), P.th + st.t * 6 * (flip ? -1 : 1), flip); return; }
-    if (es === 'eye_angry') { quadW('eye_angry', p.x, p.y, w * (Sp.eyes === 'dot' ? 2.0 : 1.1), P.th, !flip); return; }
-    if (es === 'eye_sleepy') { quadW('eye_sleepy', p.x, p.y + w * 0.1, w * (Sp.eyes === 'dot' ? 1.9 : 1.0), P.th, flip); return; }
-    if (es === 'eye_happy' || es === 'eye_squeeze' || es === 'eye_heart' || es === 'eye_sparkle') { quadW('eye_happy', p.x, p.y, w * (Sp.eyes === 'dot' ? 1.9 : 1.0), P.th + (es === 'eye_squeeze' ? (flip ? -0.35 : 0.35) : 0), flip); return; }
-    const shock = es === 'eye_shock';
-    if (Sp.eyes === 'dot' && !shock) {
+    let es = critterEye(k, Sp);
+    if (!es && blinkK < 0.35) es = 'eye_sleepy';
+    if (es === 'eye_spiral') { quadW('eye_spiral', p.x, p.y, w * (dot ? 1.9 : 1.05), P.th + st.t * 6 * (flip ? -1 : 1), flip); return; }
+    if (es === 'eye_heart' || es === 'eye_star') { const pu = 1 + 0.12 * Math.sin(st.t * 14); quadW(es, p.x, p.y, w * iconK * 1.05 * pu, P.th + (es === 'eye_star' ? Math.sin(st.t * 6) * 0.2 : 0), flip); return; }
+    if (es === 'eye_teary') { quadW(es, p.x + Math.sin(st.t * 30) * w * 0.02, p.y, w * (dot ? 2.0 : 1.05), P.th, flip); return; }
+    if (es === 'eye_sparkle' || es === 'eye_bored') { quadW(es, p.x, p.y, w * (dot ? 1.9 : 1.0), P.th, flip); return; }
+    if (es === 'eye_angry') { quadW('eye_angry', p.x, p.y, w * (dot ? 2.0 : 1.1), P.th, !flip); return; }
+    if (es === 'eye_cry' || es === 'eye_closed' || es === 'eye_sleepy') { quadW(es, p.x, p.y + w * 0.08, w * iconK, P.th, flip); return; }
+    if (es === 'eye_happy') { quadW('eye_happy', p.x, p.y, w * iconK, P.th, flip); return; }
+    if (es === 'eye_squeeze') { if (TX('eye_squeeze')) quadW('eye_squeeze', p.x, p.y, w * iconK * 0.85, P.th, !flip); else quadW('eye_happy', p.x, p.y, w * iconK, P.th + (flip ? -0.35 : 0.35), flip); return; }
+    const shock = es === 'shock';
+    if (dot && !shock) {
       const T = TX('eye_dot'); if (!T) return; const dx = lp.x - p.x, dy = lp.y - p.y, dl = Math.hypot(dx, dy) || 1, m = w * 0.12;
       drawQuad(T, p.x + (dx / dl) * m, p.y + (dy / dl) * m, w, w * T.h / T.w * Math.max(0.08, blinkK), P.th, flip); return;
     }
     const T = TX('eye_white'); if (!T) return;
-    const ew = (Sp.eyes === 'dot' ? w * 2.2 : w) * (shock ? 1.2 : 1), h = ew * T.h / T.w;
+    const ew = (dot ? w * 2.2 : w) * (shock ? 1.2 : 1), h = ew * T.h / T.w;
     drawQuad(T, p.x, p.y, ew, h * Math.max(0.08, blinkK), P.th, flip);
     const irisW = ew * (shock ? 0.26 : 0.5), m = Math.max(0, ew * 0.42 - irisW / 2) * 0.85, dx = lp.x - p.x, dy = lp.y - p.y, dl = Math.hypot(dx, dy) || 1;
-    const PT = TX('pupil'); if (PT) drawQuad(PT, p.x + (dx / dl) * Math.min(1, dl * 1.2) * m, p.y + (dy / dl) * Math.min(1, dl * 1.2) * m * 0.8, irisW, irisW * PT.h / PT.w * Math.max(0.08, blinkK), P.th, false);
+    const PT = TX('pupil'); if (PT) drawQuad(PT, p.x + (dx / dl) * Math.min(1, dl * 1.2) * m, p.y + (dy / dl) * Math.min(1, dl * 1.2) * m * 0.8 + h * 0.04, irisW, irisW * PT.h / PT.w * Math.max(0.08, blinkK), P.th, false);
   });
-  const [mn, ms, open] = mouthState(), mp = patchPoint(P, F.mouthAt[0], F.mouthAt[1]);
-  let name = Sp.mouth, w = F.mouthW * sAvg, sy = 1;
-  if (mn === 'mouth_wavy' || mn === 'mouth_pout' || (grumpy && !open)) { name = 'mouth_pout'; w *= 0.8; }
-  else if (mn === 'mouth_o') { name = 'mouth_o'; w *= 0.55; }
-  else if (mn === 'mouth_scream') { name = 'mouth_o'; w *= 0.7; sy = Math.max(1, ms * 1.4); }
-  else if (open) { name = Sp.mouth === 'beak' ? 'beak' : Sp.laugh; w *= Sp.mouth === 'beak' ? 1.1 : 1.05; sy = Math.max(0.7, ms); }
-  else if (sleepy && Sp.mouth !== 'beak') { name = 'mouth_o'; w *= 0.35; }
-  const MT = TX(name); if (MT) drawQuad(MT, mp.x, mp.y + w * MT.h / MT.w * 0.15, w, w * MT.h / MT.w * sy, P.th + (st.dizzyT > 0 ? Math.sin(st.t * 12) * 0.25 : 0), false);
-  if (sleepy) { const t = toWorldP(P, P.w * 0.36, -P.h * 0.45); if (Math.random() < 0.012) spawn('zz', t.x, t.y, rr(0.05, 0.2), -0.35, 1.8, 0.2); }
+  const [name, wk, sy] = critterMouth(Sp, st.mo), mp = patchPoint(P, F.mouthAt[0], F.mouthAt[1]), MT = TX(name);
+  if (MT) { const w = F.mouthW * sAvg * wk; drawQuad(MT, mp.x, mp.y + w * MT.h / MT.w * 0.15, w, w * MT.h / MT.w * sy, P.th + (st.dizzyT > 0 ? Math.sin(st.t * 12) * 0.25 : 0), false); }
+  if (C.sleepy > 0.5) { const t = toWorldP(P, P.w * 0.36, -P.h * 0.45); if (Math.random() < 0.012) spawn('zz', t.x, t.y, rr(0.05, 0.2), -0.35, 1.8, 0.2); }
 }
 
 /* ---------------- Creatures ---------------- */
@@ -718,10 +786,12 @@ const CREATURES = {
       const K = KITS[S.kit || 'tama'], B = K.bodies[S.body];
       const T = await tex(S.set + '/' + S.body, '../assets/parts/' + S.set + '/' + S.body + '.png');
       const load = (set, n) => tex(set + '/' + n, '../assets/parts/' + set + '/' + n + '.png').then(() => { ALIAS[n] = set + '/' + n; }).catch(() => null);
-      await Promise.all([...TAMA_FACE.map((n) => load(S.face || 'tama-yeux', n)), ...TAMA_MOUTH.map((n) => load(S.mouthKit || 'tama-bouches', n)), ...Object.keys(K.limbSet).map((n) => load(K.limbSet[n], n))]);
+      const loadAs = (slot, file) => tex(file, '../assets/parts/' + file + '.png').then(() => { ALIAS[slot] = file; }).catch(() => null);
+      if (S.parts) await Promise.all([...Object.keys(S.parts).map((k) => loadAs(k, S.parts[k])), ...Object.keys(K.limbSet).map((n) => load(K.limbSet[n], n))]);
+      else await Promise.all([...TAMA_FACE.map((n) => load(S.face || 'tama-yeux', n)), ...TAMA_MOUTH.map((n) => load(S.mouthKit || 'tama-bouches', n)), ...Object.keys(K.limbSet).map((n) => load(K.limbSet[n], n))]);
       const shape = bodyShape(T), aspect = T.h / T.w;
       const bw = Math.min(S.bw, 2.35 / aspect), floaty = S.limbs === 'mains' || (S.limbs === 'rien' && B.floaty);
-      this.P = makePatch(T, bw, 11, { kShape: S.kShape, damp: floaty ? 0.986 : 0.994, lift: S.limbs === 'rien' || floaty ? 0 : S.limbs === 'oiseau' ? 0.24 : 0.28, grav: floaty ? 0.35 : 1 });
+      this.P = makePatch(T, bw, 11, { kShape: S.kShape, k: S.jelly ? 0.33 : 0.5, damp: floaty ? 0.986 : S.jelly ? 0.997 : 0.994, lift: S.limbs === 'rien' || floaty ? 0 : S.limbs === 'oiseau' ? 0.24 : 0.28, grav: floaty ? 0.35 : 1 });
       const P = this.P; P.rx0 = P.rx.slice(); P.ry0 = P.ry.slice(); P.L0 = P.links.map((l) => l[2]);
       placePatch(P, rr(-0.6, 0.6), -P.bottom - (floaty ? 1.0 : 0.6));
       this.float = floaty; this.moves = S.moves; this.voice = S.voice; this.fm = rr(0.8, 1.2);
@@ -734,6 +804,9 @@ const CREATURES = {
       else if (S.eyeN === 3) { this.face.eyes = [[mid - du * 1.1, fv + 0.02], [mid + du * 1.1, fv + 0.02], [mid, fv - eyeW * 0.85 / P.h]]; this.face.eyeScale = [0.85, 0.85, 0.95]; this.face.mouthAt[1] = Math.min(shape.bottom - 0.06, this.face.mouthAt[1] + 0.02); }
       this.face.cheeks = [[mid - du * 1.55, fv + mouthDv * 0.55], [mid + du * 1.55, fv + mouthDv * 0.55]];
       this.shape = shape;
+      this.glitter = [];
+      if (S.jelly) for (let g = 0; g < 14; g++) { const v = rr(shape.top + 0.12, shape.bottom - 0.1), r0 = shape.rowAt(v), pad = (r0[1] - r0[0]) * 0.16; if (r0[1] - r0[0] < 0.15) continue; this.glitter.push({ u: rr(r0[0] + pad, r0[1] - pad), v, ph: rr(0, 6.28), sp: rr(1.5, 3.5), s: rr(0.05, 0.1) }); }
+      this.emote = null; this.emoteT = 0; this.emoteNext = rr(2.5, 5);
       // limbs
       const L = [];
       const hn = S.hand || 'hand', fn = S.foot || 'foot', hw0 = bw * (hn === 'claw' ? 0.26 : 0.2), fw0 = bw * (fn === 'sneaker' ? 0.28 : 0.24);
@@ -768,6 +841,9 @@ const CREATURES = {
       const sleepy = S.trait === 'dodo' ? this.calm > 5 : this.calm > 14;
       this.sleepy += ((sleepy ? 1 : 0) - this.sleepy) * Math.min(1, dt * 2);
       if (st.grumpyT > 0) st.grumpyT -= dt;
+      if (st.cryT > 0) { st.cryT -= dt; if (Math.random() < dt * 9) { const e = this.face.eyes[Math.floor(Math.random() * Math.min(2, this.face.eyes.length))], q = patchPoint(P, e[0], e[1] + 0.03); spawn('tear', q.x, q.y, rr(-0.6, 0.6), rr(-1.2, -0.4), 0.9, rr(0.08, 0.13)); } }
+      if (this.emoteT > 0) { this.emoteT -= dt; if (this.emoteT <= 0) this.emote = null; }
+      else if (!pointers.size && this.sleepy < 0.5) { this.emoteNext -= dt; if (this.emoteNext <= 0) { this.emoteNext = rr(3, 6.5); this.emote = pick(EMOTES[S.trait] || EMOTES.rigolo); this.emoteT = rr(1.1, 1.8); if (this.emote === 'whistle') sfx.hi(); } }
       if (this.sleepy > 0.5) return;
       if (S.limbs === 'rien' && !this.float) {
         this.hopNext -= dt;
@@ -785,7 +861,8 @@ const CREATURES = {
       for (const L of feet) quadW(L.name, L.x, L.y, L.w, L.rot, L.side > 0);
       const A = this.acc;
       if (A && A.name === 'halo') { const t = toWorldP(P, (A.u - 0.5) * P.w, -P.h * 0.5 + (A.v - 0.5) * 0 - 0.22 + Math.sin(st.t * 2.4) * 0.04); quadW('halo', t.x, t.y, P.w * 0.5, P.th * 0.5 + A.ang * 0.3, false); }
-      curHue = this.spec.hue; drawPatch(P); curHue = 0;
+      curHue = this.spec.hue; if (this.spec.jelly) curAlpha = 0.93; drawPatch(P); curAlpha = 1; curHue = 0;
+      for (const g of this.glitter) { const tw = Math.pow(Math.max(0, Math.sin(st.t * g.sp + g.ph)), 6); if (tw < 0.05) continue; const q = patchPoint(P, g.u, g.v); quadW('fx_sparkle', q.x, q.y, g.s * (0.5 + tw) * P.w / 1.6, st.t * 0.5 + g.ph, false, tw); }
       if (A && A.name !== 'halo') {
         const base = patchPoint(P, A.u, Math.min(0.98, A.v + 0.03)), Ta = TX(A.name), cfg = ACC[A.name] || ACC.antenna;
         if (Ta) { const w = P.w * cfg.w, h = w * Ta.h / Ta.w, a = P.th + A.ang, piv = cfg.piv;
@@ -793,7 +870,20 @@ const CREATURES = {
           drawQuad(Ta, base.x + Math.sin(a) * h * piv, base.y - Math.cos(a) * h * piv, w * spin, h, a, false); }
       }
       drawTamaFace(P);
-      for (const L of hands) quadW(L.name, L.x, L.y, L.w, L.rot, L.side > 0);
+      for (const L of hands) quadW(this.gesture(L), L.x, L.y, L.w, L.rot, L.side > 0);
+    },
+    gesture(L) {
+      if (L.name !== 'h_glove' || st.hideT > 0) return L.name;
+      const em = this.emote, right = L.side > 0;
+      if (st.grumpyT > 0) return 'g_fist';
+      if (st.clapT > 0) return 'g_side';
+      if (st.waveT > 0 || st.funT > 0 || st.airT > 0.12) return 'g_spread';
+      if (st.loveT > 0) return 'g_cup';
+      if (right && em === 'wink') return 'g_thumbs';
+      if (right && (em === 'sparkle' || st.happyT > 0)) return 'g_peace';
+      if (right && em === 'smirk') return 'g_point';
+      if (right && em === 'yum') return 'g_ok';
+      return L.name;
     },
     tap(zone) {
       const now = performance.now(), S = this.spec; this.calm = 0; this.sleepy = 0;
@@ -805,7 +895,7 @@ const CREATURES = {
       if (zone === 'head') { st.happyT = 1.2; sfx.boing(1.1); this.P.vsy -= 3; return 'Boing ! Une caresse sur la tête.'; }
       if (hasHands) st.waveT = 1.4; st.happyT = 1; sfx.hi(); return 'Coucou, c’est ' + S.name + ' !';
     },
-    hug() { st.happyT = 1.2; if (this.limbs.some((l) => l.kind === 'hand')) { st.clapT = 1; sfx.clap(); } }
+    hug() { st.cryT = 0; st.grumpyT = 0; st.happyT = 1.2; this.emote = null; if (this.limbs.some((l) => l.kind === 'hand')) { st.clapT = 1; sfx.clap(); } }
   },
   poulpe: {
     label: 'Poulpe', voice: 600, fm: 0.85, sheet: 'proto-poulpe',
@@ -972,7 +1062,7 @@ function updateState(dt) {
     st.landCool = 0.3; const k = clamp01((P.fallV * 120 - 5) / 8);
     P.vsy -= 3 + k * 6; P.vsx += 2 + k * 4; sfx.squelch();
     const b = patchPoint(P, 0.5, 0.98); spawn('puff', b.x, b.y - 0.05, 0, 0, 0.5, 0.35 + k * 0.3);
-    if (k > 0.45) { st.dizzyT = 1.8; sfx.dizzy(); setStatus('Boiiing… la tête lui tourne !', 1800); }
+    if (k > 0.45) { if (C.spec && (C.spec.trait === 'timide' || C.spec.trait === 'dodo') && Math.random() < 0.7) { st.cryT = 2.2; sfx.hmpf(); setStatus('Ouiiin ! ' + C.spec.name + ' pleure, fais-lui un câlin.', 2000); } else { st.dizzyT = 1.8; sfx.dizzy(); setStatus('Boiiing… la tête lui tourne !', 1800); } }
   }
   const tgt = st.stretch > 0.3 ? 0.5 + st.stretch * 0.8 : st.pokeT > 0 ? 0.55 : st.airT > 0.12 || st.laughT > 0 || st.funT > 0 ? 0.9 : 0;
   st.mo += (tgt - st.mo) * Math.min(1, dt * 16);
@@ -1035,7 +1125,7 @@ async function choose(key) {
   C = def; VOICE = def.voice; FM = def.fm;
   stylesEl.hidden = key !== 'bonhomme';
   for (const b of stylesEl.children) b.setAttribute('aria-pressed', String(b.dataset.s === curStyle));
-  for (const k of ['happyT', 'laughT', 'pokeT', 'dizzyT', 'loveT', 'airT', 'hideT', 'waveT', 'clapT', 'inkT', 'tentWaveT', 'funT', 'walkT', 'grumpyT']) st[k] = 0;
+  for (const k of ['happyT', 'laughT', 'pokeT', 'dizzyT', 'loveT', 'airT', 'hideT', 'waveT', 'clapT', 'inkT', 'tentWaveT', 'funT', 'walkT', 'grumpyT', 'cryT']) st[k] = 0;
   for (const b of chipsEl.children) b.setAttribute('aria-pressed', String(b.dataset.k === key));
   if (key === 'hasard') { const S = def.spec; idleText = S.name + ', ' + TRAITS[S.trait].label + '. Touche encore « Au hasard » pour un autre.'; setStatus(idleText); return; }
   idleText = { bonhomme: 'Touche-le : il salue, se cache les yeux, applaudit.', poulpe: 'Attrape un tentacule, ou touche ses yeux…', flan: 'Tapote le flan, écrase-le, lance-le !' }[key];
@@ -1073,6 +1163,8 @@ document.getElementById('bFun').addEventListener('click', () => { audio(); if (!
   requestAnimationFrame(frame);
 })();
 window.__st = st;
+window.__C = () => C;
+window.__KITS = KITS;
 window.__roll = (o) => { tamaSpec = Object.assign(rollCritter(o && o.kit), o || {}); return choose('hasard').then(() => C.spec); };
 window.__lcd = (v) => setLook(v === true ? 1 : v || 0);
 window.__p = () => ({ C: C && C.label, n: C && C.P && C.P.n, tris: C && C.P && C.P.idx.length / 3, cx: C && C.P && C.P.cx, cy: C && C.P && C.P.cy, U, ox, oy, st: { dizzy: st.dizzyT, air: st.airT, stretch: st.stretch, squash: st.squash } });
