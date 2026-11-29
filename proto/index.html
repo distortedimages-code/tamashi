@@ -44,6 +44,7 @@ button:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
 <div class="chips" id="chips" role="group" aria-label="Choisis ta créature"></div>
 <div class="chips styles" id="styles" role="group" aria-label="Style graphique du bonhomme"></div>
 <div class="chips styles" id="filters" role="group" aria-label="Matière des bestioles"></div>
+<div class="chips styles" id="ages" role="group" aria-label="Âge et forme adulte du tamashi"></div>
 <section class="stage" id="stage">
 <canvas id="scene" role="img" aria-label="Une créature dessinée qui se déforme quand on la touche, la tire ou la lance."></canvas>
 <p class="bubble" id="status" aria-live="polite">Chargement…</p>
@@ -190,7 +191,7 @@ const MATERIALS = {
   sucre: { label: 'Sucre', dens: 2.2, milk: 0.45, refr: 4, spec: 0.25, glit: 0.15, bits: 0, sugar: 1, gal: 0, core: 0.3, say: 'Sucre : bonbon acidulé enrobé de sucre.' },
   paillettes: { label: 'Paillettes', dens: 2.0, milk: 0.2, refr: 14, spec: 1.1, glit: 0.7, bits: 0, sugar: 0, gal: 0, core: 0.4, say: 'Paillettes : ça brille de partout.' }
 };
-let material = 'gelee';
+let material = 'vinyle';
 const jel = { fbo: null, tex: null, bg: null, w: 0, h: 0, copied: false, on: false };
 function jellyTargets() {
   const w = canvas.width, h = canvas.height; if (jel.fbo && jel.w === w && jel.h === h) return; jel.w = w; jel.h = h;
@@ -599,7 +600,7 @@ const STYLES = {
 const PEAR_FACE = { eyes: [[0.37, 0.585], [0.63, 0.585]], eyeW: 0.4, mouthAt: [0.5, 0.775], mouthW: 0.36 };
 for (const k in STYLES) if (STYLES[k].own) { STYLES[k].face = PEAR_FACE; STYLES[k].bw = 1.62; }
 let curStyle = 'da-vinyle';
-let curKey = 'hasard';
+let curKey = 'evo';
 
 /* ---------------- Random critters from the "tama" kit ---------------- */
 const TAMA_BODIES = {
@@ -714,6 +715,57 @@ const KITS = {
 const EMOTES = { rigolo: ['blep', 'wink', 'smirk', 'yum', 'sparkle'], fou: ['blep', 'sparkle', 'wink', 'whistle', 'grin'], timide: ['content', 'sparkle', 'whistle', 'content'], dodo: ['bored', 'content', 'whistle'], ronchon: ['bored', 'smirk', 'bored'], gourmand: ['yum', 'yum', 'blep', 'sparkle'] };
 const ACC = { antenna: { w: 0.26, piv: 0.48 }, sprout: { w: 0.26, piv: 0.48 }, bow: { w: 0.42, piv: 0.1 }, horns: { w: 0.6, piv: 0.36 }, crown: { w: 0.36, piv: 0.4 }, propeller: { w: 0.32, piv: 0.45 }, eye_stalk: { w: 0.24, piv: 0.48 }, flower: { w: 0.3, piv: 0.48 } };
 let curKit = 'vinyle';
+/* ---------------- Growing tamashi: a genome, an age, a grown-up form ---------------- */
+const EVO_BODIES = Object.fromEntries([
+  ...['e_round', 'e_egg', 'e_pear', 'e_bean', 'e_drop', 'e_square', 'e_loaf', 'e_capsule'].map((k) => [k, { set: 'evo-corps-a', top: true }]),
+  ...['e_cloud', 'e_peanut', 'e_bell', 'e_mochi', 'e_onion', 'e_heart', 'e_tri', 'e_gumdrop'].map((k) => [k, { set: 'evo-corps-b', top: true }])
+]);
+KITS.evo = Object.assign({}, KITS.vinyle, { bodies: EVO_BODIES, accK: 0 });
+const EVO_TRAITS = { ears_cat: { w: 0.62, piv: 0.4 }, ears_bunny: { w: 0.6, piv: 0.45 }, ears_bear: { w: 0.85, piv: 0.3 }, gills: { w: 1.05, piv: 0.25 }, tuft_curl: { w: 0.22, piv: 0.45 }, tuft_sprout: { w: 0.26, piv: 0.45 }, antennae: { w: 0.5, piv: 0.45 }, crest: { w: 0.42, piv: 0.4 } };
+const EVO_TAILS = ['tail_curly', 'tail_pompom', 'tail_long', 'tail_fin'];
+const EVO_FILES = { 'evo-traits': Object.keys(EVO_TRAITS), 'evo-queues-motifs': [...EVO_TAILS, 'belly', 'spot', 'stripes', 'heart_mark'], 'evo-ages': ['eggshell', 'pacifier', 'cap', 'bandage', 'glasses', 'moustache', 'brows', 'cane'] };
+// Age keyframes: 0 baby, 1 teen, 2 adult, 3 old. Everything in between is blended.
+const AGE_KEYS = [
+  { size: 0.6, sx: 1.12, sy: 0.84, eye: 1.55, eyeDv: 0.06, trait: 0.35, limb: 0, kS: 1.3, voice: 1.4, grey: 0, walk: 0.8 },
+  { size: 0.82, sx: 0.9, sy: 1.12, eye: 1.12, eyeDv: 0.02, trait: 0.75, limb: 0.85, kS: 1.1, voice: 1.15, grey: 0, walk: 1.4 },
+  { size: 1, sx: 1, sy: 1, eye: 1, eyeDv: 0, trait: 1, limb: 1, kS: 1, voice: 1, grey: 0, walk: 1 },
+  { size: 0.96, sx: 1.08, sy: 0.9, eye: 0.92, eyeDv: 0.015, trait: 1, limb: 1, kS: 0.5, voice: 0.72, grey: 0.35, walk: 0.45 }
+];
+const AGE_NAMES = ['bébé', 'ado', 'adulte', 'vieux'];
+const FORMS = { star: { label: 'Star', sx: 0.95, sy: 1.08, kS: 1 }, dodu: { label: 'Dodu', sx: 1.3, sy: 0.9, kS: 1 }, flagada: { label: 'Flagada', sx: 1.08, sy: 0.86, kS: 0.55 } };
+function ageParams(a, form) {
+  const i = Math.min(2, Math.floor(Math.max(0, a))), t0 = Math.max(0, Math.min(1, a - i)), t = t0 * t0 * (3 - 2 * t0), A = AGE_KEYS[i], B = AGE_KEYS[i + 1], o = {};
+  for (const k in A) o[k] = A[k] + (B[k] - A[k]) * t;
+  const F = FORMS[form] || FORMS.star, w = Math.max(0, Math.min(1, (a - 1.3) / 0.7));
+  o.sx *= 1 + (F.sx - 1) * w; o.sy *= 1 + (F.sy - 1) * w; o.kS *= 1 + (F.kS - 1) * w;
+  return o;
+}
+const fade = (a, a0, a1) => Math.max(0, Math.min(1, (a - a0) / (a1 - a0)));
+function hueRotJS(c, ang) {
+  const y = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2], i = 0.596 * c[0] - 0.274 * c[1] - 0.322 * c[2], q = 0.211 * c[0] - 0.523 * c[1] + 0.312 * c[2];
+  const cs = Math.cos(ang), sn = Math.sin(ang), i2 = cs * i - sn * q, q2 = sn * i + cs * q, cl = (v) => Math.max(0, Math.min(1, v));
+  return [cl(y + 0.956 * i2 + 0.621 * q2), cl(y - 0.272 * i2 - 0.647 * q2), cl(y - 1.106 * i2 + 1.703 * q2)];
+}
+function bodyColour(T) {
+  const c = document.createElement('canvas'); c.width = 48; c.height = 48; const g = c.getContext('2d'); g.drawImage(T.img, 0, 0, 48, 48);
+  const D = g.getImageData(0, 0, 48, 48).data; let r = 0, gg = 0, b = 0, n = 0;
+  for (let i = 0; i < D.length; i += 4) { if (D[i + 3] < 220) continue; const l = (0.3 * D[i] + 0.59 * D[i + 1] + 0.11 * D[i + 2]) / 255; if (l < 0.3) continue; r += D[i]; gg += D[i + 1]; b += D[i + 2]; n++; }
+  return n ? [r / n / 255, gg / n / 255, b / n / 255] : [1, 1, 1];
+}
+function rollGenome() {
+  const S = rollCritter('evo');
+  S.limbs = chance(0.75) ? 'mains-pieds' : 'pieds'; S.acc = null; S.bw = rr(1.55, 1.8);
+  if (S.rest === 'beak') S.rest = 'mouth_smile';
+  if (S.mouth === 'beak') S.mouth = 'mouth_smile';
+  S.hue = chance(0.3) ? 0 : rr(-Math.PI, Math.PI);
+  S.ear = chance(0.85) ? pick(Object.keys(EVO_TRAITS)) : null;
+  S.tail = chance(0.55) ? pick(EVO_TAILS) : null;
+  S.pattern = chance(0.75) ? pick(['belly', 'belly', 'spot', 'stripes', 'heart_mark']) : null;
+  S.babyProp = pick(['eggshell', 'pacifier']); S.teenProp = chance(0.65) ? pick(['cap', 'bandage']) : null;
+  S.old = { glasses: chance(0.7), moustache: chance(0.45), brows: chance(0.6) };
+  return S;
+}
+let evoSpec = null;
 function rollCritter(kitName) {
   const K = KITS[kitName || curKit], f = critterFilter;
   let pool = K.bodies;
@@ -1024,6 +1076,111 @@ const CREATURES = {
     },
     hug() { st.cryT = 0; st.grumpyT = 0; st.happyT = 1.2; this.emote = null; if (this.limbs.some((l) => l.kind === 'hand')) { st.clapT = 1; sfx.clap(); } }
   },
+  evo: {
+    label: 'Tamashi', voice: 760, fm: 1,
+    face: { eyes: [[0.4, 0.55], [0.6, 0.55]], eyeW: 0.3, mouthAt: [0.5, 0.7], mouthW: 0.3, mouth: 'mouth_smile' },
+    async build() {
+      const keep = evoSpec; evoSpec = null;
+      tamaSpec = keep ? keep.S : rollGenome();
+      await CREATURES.hasard.build.call(this);
+      const S = this.spec, P = this.P, sh = this.shape;
+      await Promise.all(Object.entries(EVO_FILES).flatMap(([set, names]) => names.map((n) => tex(n, '../assets/parts/' + set + '/' + n + '.png').catch(() => null))));
+      this.base = { w: P.w, h: P.h, eyeW: this.face.eyeW, eyeW0: this.face.eyeW0, mouthW: this.face.mouthW, eyes: this.face.eyes.map((e) => e.slice()), mouthAt: this.face.mouthAt.slice(), cheeks: this.face.cheeks.map((e) => e.slice()), kShape: P.kShape, lift: P.lift, voice: this.voice };
+      P.lx0 = P.links.map((l) => P.rx0[l[0]] - P.rx0[l[1]]); P.ly0 = P.links.map((l) => P.ry0[l[0]] - P.ry0[l[1]]);
+      for (const L of this.limbs) { L.w0 = L.w; L.h0 = L.h; }
+      const col = bodyColour(TEX[S.set + '/' + S.body]); this.traitTint = hueRotJS(col.map((v) => Math.min(1, v * 1.08)), S.hue);
+      const topRow = sh.rowAt(sh.topV + 0.1); this.topW = topRow[1] - topRow[0];
+      const tv = 0.7, tr = sh.rowAt(tv); this.tailAt = [tr[1] - 0.03, tv];
+      const fv = this.base.eyes[0][1], row = sh.rowAt(fv + 0.18);
+      this.spots = []; for (let k = 0; k < 4; k++) { const v = rr(sh.top + 0.15, sh.bottom - 0.12), r0 = sh.rowAt(v), pad = (r0[1] - r0[0]) * 0.2; if (r0[1] - r0[0] < 0.25 || Math.abs(v - fv) < 0.1) continue; this.spots.push([rr(r0[0] + pad, r0[1] - pad), v, rr(0.08, 0.14)]); }
+      this.bellyAt = [(row[0] + row[1]) / 2, Math.min(sh.bottom - 0.14, fv + 0.24)]; this.bellyW = (row[1] - row[0]) * 0.55;
+      this.trait = S.ear ? { name: S.ear, ang: 0, va: 0 } : null; this.tailJ = { ang: 0, va: 0 };
+      this.age = keep ? keep.age : 0; this.target = keep ? keep.target : this.age; this.form = keep ? keep.form : 'star'; this.growing = keep ? keep.growing : false; this.stage = Math.round(this.age);
+      this.applyAge(0);
+    },
+    applyAge(dt) {
+      const P = this.P, b = this.base, A = this.AP = ageParams(this.age, this.form), SX = A.size * A.sx, SY = A.size * A.sy, sz = A.size;
+      for (let i = 0; i < P.n; i++) { P.rx[i] = P.rx0[i] * SX; P.ry[i] = P.ry0[i] * SY; }
+      for (let q = 0; q < P.links.length; q++) P.links[q][2] = Math.hypot(P.lx0[q] * SX, P.ly0[q] * SY);
+      P.w = b.w * SX; P.h = b.h * SY; P.kShape = b.kShape * A.kS; P.lift = b.lift * sz * A.limb;
+      const F = this.face, sA = Math.sqrt(SX * SY);
+      F.eyeW = b.eyeW * sA * A.eye; F.eyeW0 = b.eyeW0 * sA; F.mouthW = b.mouthW * sA * (0.8 + 0.2 * Math.min(1, this.age));
+      F.eyes = b.eyes.map(([u, v]) => [0.5 + (u - 0.5) * (1 + (A.eye - 1) * 0.35), v + A.eyeDv]);
+      F.mouthAt = [b.mouthAt[0], b.mouthAt[1] + A.eyeDv * 0.75 + (A.eye - 1) * 0.04];
+      F.cheeks = b.cheeks.map(([u, v]) => [u, v + A.eyeDv]);
+      for (const L of this.limbs) { L.w = L.w0 * sz * Math.max(0.05, A.limb); L.h = L.h0 * sz * Math.max(0.05, A.limb); }
+      this.voice = b.voice * A.voice;
+    },
+    step(dt) {
+      if (this.growing) { this.target = Math.min(3, this.target + dt / 7); if (this.target >= 3) this.growing = false; }
+      this.age += (this.target - this.age) * Math.min(1, dt * 1.6);
+      const stg = this.age < 0.5 ? 0 : this.age < 1.5 ? 1 : this.age < 2.5 ? 2 : 3;
+      if (stg !== this.stage) { this.stage = stg; this.evolve(stg); }
+      this.applyAge(dt);
+      CREATURES.hasard.step.call(this, dt);
+      const v = patchVel(this.P), wag = st.happyT > 0 || st.laughT > 0 ? Math.sin(st.t * 18) * 0.5 : 0;
+      for (const J of [this.trait, this.tailJ]) { if (!J) continue; J.va += (-(J.ang - (J === this.tailJ ? wag : 0)) * 90 - J.va * 6 - v.x * 2.2) * dt; J.ang += J.va * dt; J.ang = Math.max(-0.9, Math.min(0.9, J.ang)); }
+    },
+    evolve(stg) {
+      const P = this.P, S = this.spec;
+      for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2; spawn('puff', P.cx + Math.cos(a) * P.w * 0.6, P.cy + Math.sin(a) * P.h * 0.6, Math.cos(a) * 1.5, Math.sin(a) * 1.5, 0.7, 0.25); }
+      st.happyT = 1.2; P.vsy -= 3; sfx.boing(stg === 0 ? 1.6 : stg === 3 ? 0.8 : 1.2);
+      const msg = ['est redevenu un bébé', 'est devenu ado', 'est adulte (' + FORMS[this.form].label.toLowerCase() + ')', 'a pris de l’âge'][stg];
+      setStatus(S.name + ' ' + msg + ' !', 2200);
+    },
+    idle(dt) {
+      const S = this.spec, A = this.AP || AGE_KEYS[2], keepLimbs = S.limbs, keepWalk = S.walk;
+      if (A.limb < 0.45) S.limbs = 'rien';
+      S.walk = keepWalk * A.walk;
+      CREATURES.hasard.idle.call(this, dt);
+      S.limbs = keepLimbs; S.walk = keepWalk;
+    },
+    limbTarget(L) { return CREATURES.hasard.limbTarget.call(this, L); },
+    gesture(L) { return CREATURES.hasard.gesture.call(this, L); },
+    tap(zone) { return CREATURES.hasard.tap.call(this, zone); },
+    hug() { return CREATURES.hasard.hug.call(this); },
+    draw() {
+      const P = this.P, S = this.spec, A = this.AP || AGE_KEYS[2], a = this.age, sh = this.shape;
+      const feet = this.limbs.filter((l) => l.kind === 'foot'), hands = this.limbs.filter((l) => l.kind === 'hand'), showLimb = A.limb > 0.15;
+      const tinted = (fn) => { curTint = this.traitTint; curTintK = 0.9; fn(); curTint = [1, 1, 1]; curTintK = 0; };
+      // tail, behind the body
+      if (S.tail) { const T = TX(S.tail), base = patchPoint(P, this.tailAt[0], this.tailAt[1]); if (T) { const w = P.w * 0.36 * A.trait, h = w * T.h / T.w, r = P.th + this.tailJ.ang * 0.8; tinted(() => drawQuad(T, base.x + Math.cos(r) * w * 0.38, base.y + Math.sin(r) * w * 0.38, w, h, r, false)); } }
+      if (showLimb) for (const L of feet) quadW(L.name, L.x, L.y, L.w, L.rot, L.side > 0);
+      curHue = S.hue; curGrey = A.grey; drawPatch(P); curGrey = 0; curHue = 0;
+      // markings that grow with age
+      const pk = fade(a, 0.4, 1.4);
+      if (S.pattern && pk > 0) {
+        if (S.pattern === 'belly') { const q = patchPoint(P, this.bellyAt[0], this.bellyAt[1]); quadW('belly', q.x, q.y, this.bellyW * P.w, P.th, false, 0.95 * pk); }
+        else if (S.pattern === 'spot') for (const [u, v, k] of this.spots) { const q = patchPoint(P, u, v); quadW('spot', q.x, q.y, k * P.w, P.th, false, 0.9 * pk); }
+        else if (S.pattern === 'stripes') { const q = patchPoint(P, sh.topU, sh.topV + 0.08); quadW('stripes', q.x, q.y, P.w * 0.24, P.th, false, pk); }
+        else if (S.pattern === 'heart_mark') { const q = patchPoint(P, this.bellyAt[0], this.bellyAt[1]); quadW('heart_mark', q.x, q.y, P.w * 0.2, P.th, false, pk); }
+      }
+      // ears, tufts, antennae on top
+      const top = patchPoint(P, sh.topU, Math.min(0.98, sh.topV + 0.06));
+      if (this.trait) { const cfg = EVO_TRAITS[this.trait.name], T = TX(this.trait.name); if (T) {
+        const pair = ['ears_cat', 'ears_bunny', 'ears_bear', 'gills', 'antennae'].includes(this.trait.name), droop = a > 2.4 ? (a - 2.4) * 0.5 : 0;
+        const w = (pair ? Math.max(0.5, this.topW) * cfg.w * 1.3 : cfg.w) * P.w * A.trait, h = w * T.h / T.w * (1 - droop * 0.25), r = P.th + this.trait.ang * (pair ? 0.35 : 1);
+        const dq = () => drawQuad(T, top.x + Math.sin(r) * h * cfg.piv, top.y - Math.cos(r) * h * cfg.piv, w, h, r, false); if (this.trait.name === 'crest' || this.trait.name === 'tuft_sprout') dq(); else tinted(dq); } }
+      // age props on the head
+      const baby = 1 - fade(a, 0.55, 0.9), teen = fade(a, 0.7, 1.0) * (1 - fade(a, 1.6, 1.9)), old = fade(a, 2.55, 2.9);
+      const hat = (name, wk, k, piv) => { const T = TX(name); if (!T || k <= 0.02) return; const w = P.w * wk, h = w * T.h / T.w; drawQuad(T, top.x + Math.sin(P.th) * h * piv, top.y - Math.cos(P.th) * h * piv, w, h, P.th, false, k); };
+      if (S.babyProp === 'eggshell') hat('eggshell', 0.62, baby, 0.25);
+      if (S.teenProp === 'cap') hat('cap', 0.55, teen, 0.3);
+      drawTamaFace(P);
+      const F = this.face, e0 = patchPoint(P, F.eyes[0][0], F.eyes[0][1]), e1 = patchPoint(P, F.eyes[Math.min(1, F.eyes.length - 1)][0], F.eyes[Math.min(1, F.eyes.length - 1)][1]), ec = { x: (e0.x + e1.x) / 2, y: (e0.y + e1.y) / 2 }, ed = Math.min(P.w * 0.36, Math.max(F.eyeW * 1.2, Math.hypot(e1.x - e0.x, e1.y - e0.y)));
+      const mp = patchPoint(P, F.mouthAt[0], F.mouthAt[1]), calmMouth = !st.laughT && !st.funT && !st.cryT && !st.pokeT && st.stretch < 0.3;
+      if (S.babyProp === 'pacifier' && baby > 0.02 && calmMouth) quadW('pacifier', mp.x, mp.y, F.mouthW * 1.5, P.th, false, baby);
+      if (S.teenProp === 'bandage' && teen > 0.02) { const q = patchPoint(P, Math.min(0.9, F.cheeks[1][0] + 0.04), Math.min(0.92, F.cheeks[1][1] + 0.1)); quadW('bandage', q.x, q.y, F.eyeW0 * 1.4, P.th + 0.2, false, teen); }
+      if (old > 0.02) {
+        if (S.old.brows) quadW('brows', ec.x, ec.y - F.eyeW * 0.75, ed * 1.6, P.th, false, old);
+        if (S.old.glasses) quadW('glasses', ec.x, ec.y, ed * 2.05, P.th, false, old);
+        if (S.old.moustache) quadW('moustache', mp.x, mp.y - F.mouthW * 0.35, F.mouthW * 1.5, P.th, false, old);
+      }
+      if (showLimb) for (const L of hands) quadW(this.gesture(L), L.x, L.y, L.w, L.rot, L.side > 0);
+      const rh = hands.find((l) => l.side > 0);
+      if (rh && old > 0.02 && showLimb) { const T = TX('cane'); if (T) { const hgt = Math.max(0.3, -rh.y), w = hgt * T.w / T.h; drawQuad(T, rh.x + rh.w * 0.15, rh.y + hgt / 2, w, hgt, 0, false, old); } }
+    }
+  },
   poulpe: {
     label: 'Poulpe', voice: 600, fm: 0.85, sheet: 'proto-poulpe',
     face: { eyes: [[0.38, 0.52], [0.62, 0.52]], eyeW: 0.4, eye: 'eye_lashes', iris: 'iris_ocean', irisK: 0.6, mouthAt: [0.5, 0.7], mouthW: 0.3, mouth: 'mouth_pout' },
@@ -1232,11 +1389,28 @@ let last = performance.now(), accum = 0;
 const chipsEl = document.getElementById('chips');
 const stylesEl = document.getElementById('styles');
 const filtersEl = document.getElementById('filters');
+const agesEl = document.getElementById('ages');
+{
+  const mk = (txt, data, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; Object.assign(b.dataset, data); b.addEventListener('click', () => { audio(); fn(b); syncAges(); }); agesEl.appendChild(b); };
+  mk('Grandir', { g: '1' }, () => { if (!C.base) return; if (C.age > 2.95) { C.age = C.target = 0; } C.growing = !C.growing; });
+  AGE_NAMES.forEach((n, i) => mk(n[0].toUpperCase() + n.slice(1), { a: String(i) }, () => { if (!C.base) return; C.growing = false; C.target = i; }));
+  Object.entries(FORMS).forEach(([k, F]) => mk(F.label, { f: k }, () => { if (!C.base) return; C.form = k; if (C.age > 1.5) setStatus('Forme adulte : ' + F.label.toLowerCase() + '.', 1600); }));
+}
+function syncAges() {
+  if (!C || !C.base) return;
+  for (const b of agesEl.children) {
+    if (b.dataset.g) b.setAttribute('aria-pressed', String(!!C.growing));
+    else if (b.dataset.a) b.setAttribute('aria-pressed', String(!C.growing && Math.round(C.target) === Number(b.dataset.a)));
+    else b.setAttribute('aria-pressed', String(C.form === b.dataset.f));
+  }
+}
+setInterval(syncAges, 400);
 for (const key of Object.keys(MATERIALS)) {
   const b = document.createElement('button'); b.type = 'button'; b.dataset.m = key; b.textContent = MATERIALS[key].label; b.setAttribute('aria-pressed', String(key === material));
   b.addEventListener('click', async () => {
     audio(); material = key; for (const c of filtersEl.children) c.setAttribute('aria-pressed', String(c.dataset.m === key));
     if (curKey === 'hasard' && C.spec) tamaSpec = C.spec;
+    if (curKey === 'evo' && C.base) evoSpec = { S: C.spec, age: C.age, target: C.target, form: C.form, growing: C.growing };
     await choose(curKey); setStatus(MATERIALS[key].say || 'Retour au vinyle.', 2200); sfx.hi();
   });
   filtersEl.appendChild(b);
@@ -1264,16 +1438,17 @@ async function choose(key) {
   if (material !== 'vinyle' && def.P) { def.P.kShape *= 0.6; def.P.damp = Math.max(def.P.damp, 0.996); }
   C = def; VOICE = def.voice; FM = def.fm;
   stylesEl.hidden = key !== 'bonhomme';
-  filtersEl.hidden = false; curKey = key;
+  filtersEl.hidden = false; agesEl.hidden = key !== 'evo'; curKey = key;
   for (const b of stylesEl.children) b.setAttribute('aria-pressed', String(b.dataset.s === curStyle));
   for (const k of ['happyT', 'laughT', 'pokeT', 'dizzyT', 'loveT', 'airT', 'hideT', 'waveT', 'clapT', 'inkT', 'tentWaveT', 'funT', 'walkT', 'grumpyT', 'cryT']) st[k] = 0;
   for (const b of chipsEl.children) b.setAttribute('aria-pressed', String(b.dataset.k === key));
+  if (key === 'evo') { const S = def.spec; idleText = 'Un bébé tamashi : ' + S.name + ', ' + TRAITS[S.trait].label + '. Touche « Grandir » pour le voir évoluer.'; if (def.age < 0.5) setStatus(idleText); syncAges(); return; }
   if (key === 'hasard') { const S = def.spec; const famL = { classique: 'gelée classique', sucree: 'gelée sucrée', cristal: 'gelée cristal', bicolore: 'gelée bicolore', galaxie: 'gelée galaxie' }[S.fam];
     idleText = S.name + (famL ? ' (' + famL + ')' : '') + ', ' + TRAITS[S.trait].label + '. Touche encore « Au hasard » pour un autre.'; setStatus(idleText); return; }
   idleText = { bonhomme: 'Touche-le : il salue, se cache les yeux, applaudit.', poulpe: 'Attrape un tentacule, ou touche ses yeux…', flan: 'Tapote le flan, écrase-le, lance-le !' }[key];
   setStatus(idleText);
 }
-for (const key of Object.keys(CREATURES)) {
+for (const key of Object.keys(CREATURES).sort((a, b) => (b === 'evo') - (a === 'evo'))) {
   const b = document.createElement('button'); b.type = 'button'; b.dataset.k = key; b.textContent = CREATURES[key].label; b.setAttribute('aria-pressed', 'false');
   b.addEventListener('click', () => { audio(); if (key === 'hasard') tamaSpec = null; choose(key); });
   chipsEl.appendChild(b);
@@ -1303,12 +1478,13 @@ document.getElementById('bFun').addEventListener('click', () => { audio(); if (!
   canvasTex('caramel', 64, 64, (g) => { g.fillStyle = '#B5651D'; g.beginPath(); g.moveTo(32, 4); g.bezierCurveTo(52, 30, 54, 60, 32, 60); g.bezierCurveTo(10, 60, 12, 30, 32, 4); g.fill(); g.fillStyle = 'rgba(255,255,255,0.6)'; g.beginPath(); g.arc(25, 40, 6, 0, Math.PI * 2); g.fill(); });
   await Promise.all(Object.entries(FACE_FILES).map(([n, set]) => tex(n, '../assets/parts/' + set + '/' + n + '.png').catch(() => null)));
   tex('v_heart', '../assets/parts/vinyle-classiques/heart.png').then(() => { ALIAS.fx_heart = 'v_heart'; }).catch(() => null);
-  await choose('hasard');
+  await choose('evo');
   requestAnimationFrame(frame);
 })();
 window.__st = st;
 window.__C = () => C;
 window.__KITS = KITS;
+window.__evo = (o) => { evoSpec = { S: Object.assign(rollGenome(), o || {}), age: (o && o.age) || 0, target: (o && o.age) || 0, form: (o && o.form) || 'star', growing: false }; return choose('evo').then(() => C.spec); };
 window.__roll = (o) => { tamaSpec = Object.assign(rollCritter(o && o.kit), o || {}); return choose('hasard').then(() => C.spec); };
 window.__lcd = (v) => setLook(v === true ? 1 : v || 0);
 window.__p = () => ({ C: C && C.label, n: C && C.P && C.P.n, tris: C && C.P && C.P.idx.length / 3, cx: C && C.P && C.P.cx, cy: C && C.P && C.P.cy, U, ox, oy, st: { dizzy: st.dizzyT, air: st.airT, stretch: st.stretch, squash: st.squash } });
