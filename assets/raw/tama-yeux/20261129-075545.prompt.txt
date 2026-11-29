@@ -1,0 +1,20 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of separate face stickers for tiny virtual-pet creatures. Each sticker is ONE single eye (never a pair), or one cheek. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Eye white: one big empty oval eyeball, white with the dark outline, NO pupil.
+2. Pupil: one black oval pupil with a small white highlight.
+3. Dot eye: one small, solid, black bean-shaped eye with a white highlight, a complete eye on its own.
+4. Happy eye: one closed happy eye, an upward arch (^ shape), drawn as a single thick dark line.
+
+Bottom row, left to right:
+5. Sleepy eye: one closed eye drawn as a gently curved downward line with two little lashes.
+6. Angry eye: one fierce eye, a black half-moon with a thick slanted brow line on top.
+7. Dizzy eye: one spiral drawn as a single thick dark line.
+8. Cheek blush: one soft pink oval with three short diagonal hatch lines.
+
+Art style for the "tama" family: late-1990s Japanese virtual-pet sticker art, as if drawn with a fine felt-tip marker. A confident dark navy outline of even weight, slightly wobbly and hand-made. Flat, bright, cheerful fill colours with no gradients and no texture, at most one tiny white highlight. Cute, round, simple shapes a child could draw from memory, with lots of charm and a bit of silliness. Every design is an original character, not an existing one.
+
+Layout rules: every part is completely separate, with a lot of empty space around it; parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in its cell, in strict front view unless the part says otherwise. Transparent background: no scenery, no ground, no cast shadow, no text, no numbers, no labels, no watermark, no frame. All eight parts share the same line weight and style.

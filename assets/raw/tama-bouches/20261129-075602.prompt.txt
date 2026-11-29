@@ -1,0 +1,20 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of separate mouths for tiny virtual-pet creatures, each one alone. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Smile: a small closed smile, one curved dark line with tiny ends.
+2. Laughing mouth: a wide open D-shaped laughing mouth, dark inside with a pink-red tongue.
+3. Cat mouth: a small 'w'-shaped cat mouth, one dark line.
+4. Surprised mouth: a small round open 'o' mouth, dark inside.
+
+Bottom row, left to right:
+5. Grin: a wide grin showing a row of square white teeth, outlined.
+6. Pout: a small wavy, wobbly pouting line.
+7. Tongue out: a little smile with a pink tongue sticking out on one side.
+8. Beak: a small rounded orange-yellow bird beak seen from the front, slightly open, with a dark line between top and bottom.
+
+Art style for the "tama" family: late-1990s Japanese virtual-pet sticker art, as if drawn with a fine felt-tip marker. A confident dark navy outline of even weight, slightly wobbly and hand-made. Flat, bright, cheerful fill colours with no gradients and no texture, at most one tiny white highlight. Cute, round, simple shapes a child could draw from memory, with lots of charm and a bit of silliness. Every design is an original character, not an existing one.
+
+Layout rules: every part is completely separate, with a lot of empty space around it; parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in its cell, in strict front view unless the part says otherwise. Transparent background: no scenery, no ground, no cast shadow, no text, no numbers, no labels, no watermark, no frame. All eight parts share the same line weight and style.

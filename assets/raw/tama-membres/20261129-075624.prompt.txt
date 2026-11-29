@@ -1,0 +1,20 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of separate limbs and accessories for tiny virtual-pet creatures, each one alone. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Hand: one tiny round mitten-like hand with a little thumb, white, palm facing the viewer, thumb on the right.
+2. Foot: one small chubby round foot seen from the side, white, toe pointing to the left, flat sole.
+3. Bird foot: one orange three-toed bird foot seen from the front, toes pointing down.
+4. Wing: one small fluffy white angel wing with three rounded feather scallops, attached side on the right, tip pointing up and left.
+
+Bottom row, left to right:
+5. Antenna: one thin bendy antenna stalk with a round yellow ball on top, base at the bottom.
+6. Sprout: one tiny green sprout with two round leaves on a short stem, base at the bottom.
+7. Bow: one big red ribbon bow with two loops and a knot.
+8. Halo: one golden-yellow halo ring seen slightly from above, a flat open oval.
+
+Art style for the "tama" family: late-1990s Japanese virtual-pet sticker art, as if drawn with a fine felt-tip marker. A confident dark navy outline of even weight, slightly wobbly and hand-made. Flat, bright, cheerful fill colours with no gradients and no texture, at most one tiny white highlight. Cute, round, simple shapes a child could draw from memory, with lots of charm and a bit of silliness. Every design is an original character, not an existing one.
+
+Layout rules: every part is completely separate, with a lot of empty space around it; parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in its cell, in strict front view unless the part says otherwise. Transparent background: no scenery, no ground, no cast shadow, no text, no numbers, no labels, no watermark, no frame. All eight parts share the same line weight and style.
