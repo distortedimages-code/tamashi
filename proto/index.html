@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tamashi — prototype moteur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joueur, cartoon, un peu fou ; on teste un moteur.
+   IDEA: des images dessinées qui se tordent comme des pâtes de fruits, façon dessin animé.
+   PICTURE: une créature découpée en pièces, déformée en direct.
+   COLOUR and TYPE: rose fraise, prune, framboise ; Fredoka et Nunito comme le jeu.
+   LAYOUT: titre, choix des créatures, scène, deux grosses touches. */
+:root{color-scheme:light dark;--bg:light-dark(#FFF4F7,#24121C);--ink:light-dark(#3B2340,#FBE7EF);--soft:light-dark(#6B4A6E,#E2C3D3);--card:light-dark(#FFFFFF,#3A2030);--line:light-dark(#FFD3E2,#5A3448);--accent:#B03A6B;--accent-ink:light-dark(#B03A6B,#FF9EC4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Nunito',system-ui,sans-serif;overflow-x:clip}
+.app{min-height:100dvh;display:grid;grid-template-rows:auto auto minmax(360px,1fr) auto auto;max-width:900px;margin:0 auto;padding:14px max(3vw,12px);gap:10px}
+h1{margin:0;font:700 clamp(24px,5vw,36px)/1.05 'Fredoka',sans-serif;text-wrap:balance}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font:800 15px 'Nunito',sans-serif;cursor:pointer;box-shadow:inset 0 0 0 2px var(--line)}
+.chips button[aria-pressed=true]{background:var(--accent);color:#fff;box-shadow:none}
+.stage{position:relative;border-radius:28px;overflow:hidden;background:linear-gradient(#FFEFF5 0,#FFDCE9 82%,#FFCFE0 82%,#FFC0D6 100%)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.bubble{position:absolute;left:50%;top:14px;transform:translateX(-50%);margin:0;width:max-content;max-width:calc(100% - 28px);padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.88);color:#3B2340;font-weight:800;font-size:15px;line-height:1.35;text-align:center;pointer-events:none;box-shadow:0 4px 14px rgba(176,58,107,.16)}
+.bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bar button{min-height:64px;border:0;border-radius:22px;background:var(--card);color:var(--ink);font:600 16px/1.2 'Fredoka',sans-serif;cursor:pointer;box-shadow:0 3px 0 light-dark(rgba(59,35,64,.08),rgba(0,0,0,.35))}
+button:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
+.note{margin:0;font-size:14px;font-weight:700;color:var(--soft);text-align:center}
+</style>
+</head>
+<body>
+<main class="app">
+<h1>Tamashi : prototype du moteur</h1>
+<div class="chips" id="chips" role="group" aria-label="Choisis ta créature"></div>
+<section class="stage" id="stage">
+<canvas id="scene" role="img" aria-label="Une créature dessinée qui se déforme quand on la touche, la tire ou la lance."></canvas>
+<p class="bubble" id="status" aria-live="polite">Chargement…</p>
+</section>
+<nav class="bar" aria-label="Actions">
+<button type="button" id="bHop">Saute</button>
+<button type="button" id="bHug">Câlin</button>
+<button type="button" id="bFun">Fais le fou</button>
+</nav>
+<p class="note">Tire-le, écrase-le à deux doigts, lance-le, touche ses yeux. Le son démarre au premier toucher.</p>
+</main>
+<script>
+{
+const canvas = document.getElementById('scene');
+const stage = document.getElementById('stage');
+const statusEl = document.getElementById('status');
+const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const G = 14, DT = 1 / 120;
+const rr = (a, b) => a + Math.random() * (b - a);
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+
+/* ---------------- WebGL: textured triangles, premultiplied alpha ---------------- */
+const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: true });
+if (!gl) { statusEl.textContent = 'Ton navigateur ne gère pas WebGL.'; throw new Error('no webgl'); }
+const VS = 'attribute vec2 aPos;attribute vec2 aUV;uniform vec2 uScale;uniform vec2 uOff;varying vec2 vUV;void main(){vUV=aUV;gl_Position=vec4(aPos*uScale+uOff,0.0,1.0);}';
+const FS = 'precision mediump float;varying vec2 vUV;uniform sampler2D uTex;uniform float uAlpha;uniform float uGrey;uniform vec3 uTint;uniform float uTintK;void main(){vec4 c=texture2D(uTex,vUV);float g=dot(c.rgb,vec3(0.3,0.59,0.11));c.rgb=mix(c.rgb,vec3(g),uGrey);c.rgb=mix(c.rgb,c.rgb*uTint,uTintK);gl_FragColor=c*uAlpha;}';
+function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+gl.useProgram(prog);
+const loc = { pos: gl.getAttribLocation(prog, 'aPos'), uv: gl.getAttribLocation(prog, 'aUV'), scale: gl.getUniformLocation(prog, 'uScale'), off: gl.getUniformLocation(prog, 'uOff'), alpha: gl.getUniformLocation(prog, 'uAlpha'), grey: gl.getUniformLocation(prog, 'uGrey'), tint: gl.getUniformLocation(prog, 'uTint'), tintK: gl.getUniformLocation(prog, 'uTintK') };
+const vbo = gl.createBuffer(), ibo = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+gl.enableVertexAttribArray(loc.pos); gl.enableVertexAttribArray(loc.uv);
+gl.vertexAttribPointer(loc.pos, 2, gl.FLOAT, false, 16, 0); gl.vertexAttribPointer(loc.uv, 2, gl.FLOAT, false, 16, 8);
+gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+
+let W = 0, H = 0, dpr = 1, U = 90, ox = 0, oy = 0, wall = 2, ceil = 4;
+function resize() {
+  W = stage.clientWidth; H = stage.clientHeight; if (!W || !H) return;
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  U = Math.min(W / 4.2, H / 3.8); ox = W / 2; oy = H * 0.82;
+  wall = W / 2 / U - 0.05; ceil = oy / U - 0.1;
+}
+const pot = (n) => { let p = 1; while (p < n) p *= 2; return Math.min(1024, p); };
+function makeTexture(src) {
+  const c = document.createElement('canvas'); c.width = pot(src.width); c.height = pot(src.height);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
+}
+const TEX = {};
+function loadImage(url) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error(url)); im.src = url; }); }
+async function tex(name, url) {
+  if (TEX[name]) return TEX[name];
+  const img = await loadImage(url);
+  TEX[name] = { t: makeTexture(img), w: img.naturalWidth, h: img.naturalHeight, img };
+  return TEX[name];
+}
+function canvasTex(name, w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); TEX[name] = { t: makeTexture(c), w, h }; }
+
+let curAlpha = 1, curGrey = 0, curTint = [1, 1, 1], curTintK = 0;
+function drawTris(T, verts, idx) {
+  if (!T || !verts.length) return;
+  gl.bindTexture(gl.TEXTURE_2D, T.t);
+  gl.uniform1f(loc.alpha, curAlpha); gl.uniform1f(loc.grey, curGrey); gl.uniform3fv(loc.tint, curTint); gl.uniform1f(loc.tintK, curTintK);
+  gl.bufferData(gl.ARRAY_BUFFER, verts, gl.DYNAMIC_DRAW); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.DYNAMIC_DRAW);
+  gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
+}
+const QI = new Uint16Array([0, 1, 2, 0, 2, 3]);
+function drawQuad(T, cx, cy, w, h, rot, flip, alpha) {
+  if (!T) return;
+  const c = Math.cos(rot || 0), s = Math.sin(rot || 0), hw = w / 2, hh = h / 2, u0 = flip ? 1 : 0, u1 = flip ? 0 : 1;
+  const v = new Float32Array(16), pts = [[-hw, -hh, u0, 0], [hw, -hh, u1, 0], [hw, hh, u1, 1], [-hw, hh, u0, 1]];
+  pts.forEach(([px, py, u, vv], i) => { v[i * 4] = cx + c * px - s * py; v[i * 4 + 1] = cy + s * px + c * py; v[i * 4 + 2] = u; v[i * 4 + 3] = vv; });
+  const a = curAlpha; if (alpha !== undefined) curAlpha = a * alpha;
+  drawTris(T, v, QI); curAlpha = a;
+}
+function quadW(name, cx, cy, w, rot, flip, alpha, sy) { const T = TEX[name]; if (!T) return; drawQuad(T, cx, cy, w, w * T.h / T.w * (sy || 1), rot, flip, alpha); }
+
+/* ---------------- Sound ---------------- */
+let actx = null, VOICE = 700, FM = 1;
+function audio() { try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; if (!actx) actx = new AC(); if (actx.state === 'suspended') actx.resume(); return actx; } catch (e) { return null; } }
+function outGain(a, v) { const g = a.createGain(); g.gain.value = v; g.connect(a.destination); return g; }
+function env(a, t, at, d, pk) { const e = a.createGain(); e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(pk, t + at); e.gain.exponentialRampToValueAtTime(0.0001, t + d); return e; }
+function noise(a, d) { const len = Math.floor(a.sampleRate * d), buf = a.createBuffer(1, len, a.sampleRate), ch = buf.getChannelData(0); for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1; const s = a.createBufferSource(); s.buffer = buf; return s; }
+function syllable(a, out, t, d, f, kind) {
+  const saw = a.createOscillator(); saw.type = 'sawtooth'; const sine = a.createOscillator(); sine.type = 'sine';
+  const lfo = a.createOscillator(); lfo.frequency.value = 7; const dep = a.createGain(); dep.gain.setValueAtTime(0, t); dep.gain.linearRampToValueAtTime(f * 0.015, t + Math.min(0.15, d * 0.5));
+  lfo.connect(dep); dep.connect(saw.frequency); dep.connect(sine.frequency);
+  [saw, sine].forEach((o) => { o.frequency.setValueAtTime(f * 0.93, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05); });
+  const form = a.createBiquadFilter(); form.type = 'bandpass'; form.Q.value = 5;
+  form.frequency.setValueAtTime((kind === 'pi' ? 3000 : 1500) * FM, t); form.frequency.exponentialRampToValueAtTime((kind === 'pi' ? 2400 : 650) * FM, t + d * 0.6);
+  const fg = a.createGain(); fg.gain.value = 2.2; const sg = a.createGain(); sg.gain.value = 0.45; const e = a.createGain();
+  e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(1, t + 0.012); e.gain.exponentialRampToValueAtTime(0.55, t + d * 0.5); e.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  saw.connect(form); form.connect(fg); fg.connect(e); sine.connect(sg); sg.connect(e); e.connect(out);
+  [saw, sine, lfo].forEach((n) => { n.start(t); n.stop(t + d + 0.05); });
+}
+function glide(a, out, t, d, f0, f1, kind) {
+  const saw = a.createOscillator(); saw.type = 'sawtooth'; const sine = a.createOscillator(); sine.type = 'sine';
+  [saw, sine].forEach((o) => { o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d * 0.85); });
+  const form = a.createBiquadFilter(); form.type = 'bandpass'; form.Q.value = 5; form.frequency.value = (kind === 'pi' ? 2800 : 1200) * FM;
+  const fg = a.createGain(); fg.gain.value = 2; const sg = a.createGain(); sg.gain.value = 0.45; const e = a.createGain();
+  e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(1, t + 0.02); e.gain.exponentialRampToValueAtTime(0.6, t + d * 0.7); e.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  saw.connect(form); form.connect(fg); fg.connect(e); sine.connect(sg); sg.connect(e); e.connect(out);
+  [saw, sine].forEach((n) => { n.start(t); n.stop(t + d + 0.05); });
+}
+const sfx = {
+  hi() { const a = audio(); if (!a) return; const o = outGain(a, 0.24), t = a.currentTime + 0.02; syllable(a, o, t, 0.13, VOICE * 1.2, 'pi'); syllable(a, o, t + 0.16, 0.28, VOICE * 1.55, 'pou'); },
+  giggle() { const a = audio(); if (!a) return; const o = outGain(a, 0.24), t = a.currentTime + 0.02; for (let i = 0; i < 5; i++) syllable(a, o, t + i * 0.1, 0.08, VOICE * (1.25 + (i % 2) * 0.14), 'pi'); },
+  hmpf() { const a = audio(); if (!a) return; syllable(a, outGain(a, 0.24), a.currentTime + 0.02, 0.22, VOICE * 0.6, 'pou'); },
+  whee() { const a = audio(); if (!a) return; glide(a, outGain(a, 0.24), a.currentTime + 0.01, 0.6, VOICE, VOICE * 2.3, 'pi'); },
+  stretch(k) { const a = audio(); if (!a) return; glide(a, outGain(a, 0.24), a.currentTime + 0.01, 0.45, VOICE * 1.1, VOICE * (1.8 + k * 0.9), 'pi'); },
+  squelch() { const a = audio(); if (!a) return; const o = outGain(a, 0.3), t = a.currentTime, s = noise(a, 0.18), bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 3; bp.frequency.setValueAtTime(1700, t); bp.frequency.exponentialRampToValueAtTime(320, t + 0.18); const e = env(a, t, 0.02, 0.18, 0.8); s.connect(bp); bp.connect(e); e.connect(o); s.start(t); },
+  squeak() { const a = audio(); if (!a) return; const o = outGain(a, 0.22), t = a.currentTime + 0.01; for (let k = 0; k < 2; k++) { const t0 = t + k * 0.15, os = a.createOscillator(); os.type = 'triangle'; os.frequency.setValueAtTime(1050, t0); os.frequency.exponentialRampToValueAtTime(1750, t0 + 0.05); os.frequency.exponentialRampToValueAtTime(1150, t0 + 0.12); const e = env(a, t0, 0.008, 0.13, 0.9); os.connect(e); e.connect(o); os.start(t0); os.stop(t0 + 0.15); } },
+  boing(m) { const a = audio(); if (!a) return; const o = outGain(a, 0.24), t = a.currentTime, b = VOICE * 0.8 * (m || 1), os = a.createOscillator(); os.type = 'triangle'; const lfo = a.createOscillator(); lfo.frequency.value = 16; const dep = a.createGain(); dep.gain.setValueAtTime(b * 0.25, t); dep.gain.exponentialRampToValueAtTime(1, t + 0.5); lfo.connect(dep); dep.connect(os.frequency); os.frequency.setValueAtTime(b * 0.5, t); os.frequency.exponentialRampToValueAtTime(b, t + 0.08); const e = env(a, t, 0.01, 0.5, 0.7); os.connect(e); e.connect(o); os.start(t); lfo.start(t); os.stop(t + 0.55); lfo.stop(t + 0.55); },
+  poke() { const a = audio(); if (!a) return; sfx.squeak(); syllable(a, outGain(a, 0.24), a.currentTime + 0.3, 0.12, VOICE * 1.9, 'pi'); },
+  dizzy() { const a = audio(); if (!a) return; const o = outGain(a, 0.24), t = a.currentTime + 0.01, os = a.createOscillator(); os.type = 'sine'; os.frequency.setValueAtTime(1700, t); os.frequency.exponentialRampToValueAtTime(380, t + 0.5); const e = env(a, t, 0.01, 0.5, 0.7); os.connect(e); e.connect(o); os.start(t); os.stop(t + 0.52); },
+  splat() { const a = audio(); if (!a) return; const o = outGain(a, 0.32), t = a.currentTime, s = noise(a, 0.35), lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(2400, t); lp.frequency.exponentialRampToValueAtTime(200, t + 0.35); const e = env(a, t, 0.005, 0.35, 0.9); s.connect(lp); lp.connect(e); e.connect(o); s.start(t); },
+  wobble() { const a = audio(); if (!a) return; const o = outGain(a, 0.22), t = a.currentTime, os = a.createOscillator(); os.type = 'sine'; const lfo = a.createOscillator(); lfo.frequency.value = 9; const dep = a.createGain(); dep.gain.value = 60; lfo.connect(dep); dep.connect(os.frequency); os.frequency.setValueAtTime(260, t); os.frequency.exponentialRampToValueAtTime(140, t + 0.8); const e = env(a, t, 0.01, 0.8, 0.8); os.connect(e); e.connect(o); os.start(t); lfo.start(t); os.stop(t + 0.85); lfo.stop(t + 0.85); },
+  clap() { const a = audio(); if (!a) return; const o = outGain(a, 0.3), t = a.currentTime; for (let k = 0; k < 3; k++) { const s = noise(a, 0.05), bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1600; bp.Q.value = 1.2; const e = env(a, t + k * 0.18, 0.002, 0.06, 0.9); s.connect(bp); bp.connect(e); e.connect(o); s.start(t + k * 0.18); } }
+};
+
+/* ---------------- Status ---------------- */
+let statusTimer = null, idleText = 'Tire-le, lance-le, écrase-le !';
+function setStatus(text, ms) { statusEl.textContent = text; if (statusTimer) clearTimeout(statusTimer); if (ms) statusTimer = setTimeout(() => { statusEl.textContent = idleText; }, ms); }
+
+/* ---------------- Patch: an image on a physical grid (inspired by UbiArt patches) ---------------- */
+function makePatch(T, worldW, cols, opt) {
+  const aspect = T.h / T.w, rows = Math.max(3, Math.round(cols * aspect)), Wd = worldW, Hd = worldW * aspect;
+  const c = document.createElement('canvas'); c.width = 128; c.height = Math.max(8, Math.round(128 * aspect));
+  const g = c.getContext('2d'); g.drawImage(T.img, 0, 0, c.width, c.height);
+  const A = g.getImageData(0, 0, c.width, c.height).data;
+  const occ = new Uint8Array(cols * rows);
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    let hit = 0;
+    for (let sy = 0; sy < 5; sy++) for (let sx = 0; sx < 5; sx++) {
+      const px = Math.min(c.width - 1, Math.floor(((i + (sx + 0.5) / 5) / cols) * c.width)), py = Math.min(c.height - 1, Math.floor(((j + (sy + 0.5) / 5) / rows) * c.height));
+      if (A[(py * c.width + px) * 4 + 3] > 40) hit++;
+    }
+    occ[j * cols + i] = hit >= 2 ? 1 : 0;
+  }
+  const idxOf = new Int32Array((cols + 1) * (rows + 1)).fill(-1);
+  const P = { x: [], y: [], px: [], py: [], rx: [], ry: [], u: [], v: [], cols, rows, occ, idxOf, links: [], tris: [], w: Wd, h: Hd, T };
+  const used = (i, j) => [[i - 1, j - 1], [i, j - 1], [i - 1, j], [i, j]].some(([a, b]) => a >= 0 && b >= 0 && a < cols && b < rows && occ[b * cols + a]);
+  for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) if (used(i, j)) {
+    idxOf[j * (cols + 1) + i] = P.x.length;
+    const x0 = (i / cols - 0.5) * Wd, y0 = (j / rows - 0.5) * Hd;
+    P.x.push(x0); P.y.push(y0); P.px.push(x0); P.py.push(y0); P.rx.push(x0); P.ry.push(y0); P.u.push(i / cols); P.v.push(j / rows);
+  }
+  const id = (i, j) => idxOf[j * (cols + 1) + i];
+  const link = (a, b) => { if (a >= 0 && b >= 0) P.links.push([a, b, Math.hypot(P.rx[a] - P.rx[b], P.ry[a] - P.ry[b])]); };
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) if (occ[j * cols + i]) {
+    const a = id(i, j), b = id(i + 1, j), cc = id(i + 1, j + 1), d = id(i, j + 1);
+    P.tris.push(a, b, cc, a, cc, d);
+    link(a, b); link(b, cc); link(cc, d); link(d, a); link(a, cc); link(b, d);
+  }
+  const seen = new Set(); P.links = P.links.filter(([a, b]) => { const k = a < b ? a + ',' + b : b + ',' + a; if (seen.has(k)) return false; seen.add(k); return true; });
+  let mx = 0, my = 0; const n = P.x.length;
+  for (let k = 0; k < n; k++) { mx += P.rx[k]; my += P.ry[k]; } mx /= n; my /= n;
+  let maxY = -1e9;
+  for (let k = 0; k < n; k++) { P.rx[k] -= mx; P.ry[k] -= my; maxY = Math.max(maxY, P.ry[k]); }
+  P.bottom = maxY; P.n = n; P.idx = new Uint16Array(P.tris); P.verts = new Float32Array(n * 4);
+  for (let k = 0; k < n; k++) { P.verts[k * 4 + 2] = P.u[k]; P.verts[k * 4 + 3] = P.v[k]; }
+  Object.assign(P, { k: 0.5, kShape: 0.08, damp: 0.995, upright: 0.01, rest: 0.15, fric: 0.18, psx: 1, psy: 1, vsx: 0, vsy: 0, tsx: 1, tsy: 1, cx: 0, cy: 0, th: 0 }, opt || {});
+  return P;
+}
+function placePatch(P, x0, y0) { for (let k = 0; k < P.n; k++) { P.x[k] = P.px[k] = x0 + P.rx[k]; P.y[k] = P.py[k] = y0 + P.ry[k]; } P.cx = x0; P.cy = y0; }
+function shapeMatch(P, k, upright) {
+  const n = P.n; let mx = 0, my = 0;
+  for (let i = 0; i < n; i++) { mx += P.x[i]; my += P.y[i]; } mx /= n; my /= n;
+  let A = 0, B = 0;
+  for (let i = 0; i < n; i++) { const ax = P.rx[i] * P.psx, ay = P.ry[i] * P.psy, dx = P.x[i] - mx, dy = P.y[i] - my; A += ax * dx + ay * dy; B += ax * dy - ay * dx; }
+  const t = Math.atan2(B, A); P.cx = mx; P.cy = my; P.th = t;
+  const tg = t * (1 - upright), c = Math.cos(tg), s = Math.sin(tg);
+  for (let i = 0; i < n; i++) { const ax = P.rx[i] * P.psx, ay = P.ry[i] * P.psy; P.x[i] += (mx + c * ax - s * ay - P.x[i]) * k; P.y[i] += (my + s * ax + c * ay - P.y[i]) * k; }
+}
+function floorAt(x) { return C && C.floorAt ? C.floorAt(x) : 0; }
+function stepPatch(P, dt, grabs) {
+  const g2 = G * (P.grav === undefined ? 1 : P.grav) * dt * dt, n = P.n;
+  for (let i = 0; i < n; i++) { const vx = (P.x[i] - P.px[i]) * P.damp, vy = (P.y[i] - P.py[i]) * P.damp; P.px[i] = P.x[i]; P.py[i] = P.y[i]; P.x[i] += vx; P.y[i] += vy + g2; }
+  P.vsx += ((P.tsx - P.psx) * 260 - P.vsx * 9) * dt; P.vsy += ((P.tsy - P.psy) * 260 - P.vsy * 9) * dt;
+  P.psx = Math.max(0.5, Math.min(1.8, P.psx + P.vsx * dt)); P.psy = Math.max(0.5, Math.min(1.8, P.psy + P.vsy * dt));
+  for (let it = 0; it < 4; it++) {
+    for (const [a, b, L] of P.links) {
+      const dx = P.x[b] - P.x[a], dy = P.y[b] - P.y[a], d = Math.hypot(dx, dy) || 1e-6, f = ((d - L) / d) * 0.5 * P.k;
+      P.x[a] += dx * f; P.y[a] += dy * f; P.x[b] -= dx * f; P.y[b] -= dy * f;
+    }
+    shapeMatch(P, P.kShape, grabs.length ? 0 : P.upright);
+    for (const g of grabs) for (let q = 0; q < g.idx.length; q++) {
+      const i = g.idx[q], w = g.w[q], ix = P.cx - P.x[i], iy = P.cy - P.y[i], il = Math.hypot(ix, iy) || 1;
+      const tx = g.x + g.ox[q] + (ix / il) * g.press * w, ty = g.y + g.oy[q] + (iy / il) * g.press * w;
+      P.x[i] += (tx - P.x[i]) * 0.45 * w; P.y[i] += (ty - P.y[i]) * 0.45 * w;
+    }
+    for (let i = 0; i < n; i++) {
+      const fl = floorAt(P.x[i]) - (P.lift || 0);
+      if (P.y[i] > fl) P.y[i] = fl; if (P.y[i] < -ceil) P.y[i] = -ceil;
+      if (P.x[i] < -wall) P.x[i] = -wall; if (P.x[i] > wall) P.x[i] = wall;
+    }
+  }
+  let touching = 0, fallV = 0;
+  for (let i = 0; i < n; i++) {
+    const fl = floorAt(P.x[i]) - (P.lift || 0);
+    if (P.y[i] >= fl - 1e-4) { touching++; const vy = P.y[i] - P.py[i]; fallV = Math.max(fallV, vy); if (vy > 0) P.py[i] = P.y[i] + vy * P.rest; P.px[i] = P.x[i] - (P.x[i] - P.px[i]) * (1 - P.fric); }
+    if (P.x[i] <= -wall + 1e-4 || P.x[i] >= wall - 1e-4) { const vx = P.x[i] - P.px[i]; P.px[i] = P.x[i] + vx * 0.3; }
+  }
+  P.touching = touching; P.fallV = fallV;
+}
+function patchVel(P) { let vx = 0, vy = 0; for (let i = 0; i < P.n; i++) { vx += P.x[i] - P.px[i]; vy += P.y[i] - P.py[i]; } return { x: vx / P.n / DT, y: vy / P.n / DT }; }
+function patchPoint(P, u, v) {
+  const fx = u * P.cols, fy = v * P.rows;
+  let i = Math.max(0, Math.min(P.cols - 1, Math.floor(fx))), j = Math.max(0, Math.min(P.rows - 1, Math.floor(fy)));
+  const ids = (a, b) => P.idxOf[b * (P.cols + 1) + a];
+  let a = ids(i, j), b = ids(i + 1, j), c = ids(i + 1, j + 1), d = ids(i, j + 1);
+  if (a < 0 || b < 0 || c < 0 || d < 0) {
+    let best = 0, bd = 1e9; for (let k = 0; k < P.n; k++) { const dd = (P.u[k] - u) ** 2 + (P.v[k] - v) ** 2; if (dd < bd) { bd = dd; best = k; } }
+    return { x: P.x[best], y: P.y[best] };
+  }
+  const tx = fx - i, ty = fy - j;
+  return { x: (P.x[a] * (1 - tx) + P.x[b] * tx) * (1 - ty) + (P.x[d] * (1 - tx) + P.x[c] * tx) * ty, y: (P.y[a] * (1 - tx) + P.y[b] * tx) * (1 - ty) + (P.y[d] * (1 - tx) + P.y[c] * tx) * ty };
+}
+function patchStretch(P) {
+  const c = Math.cos(-P.th), s = Math.sin(-P.th); let sxx = 0, syy = 0, qxx = 0, qyy = 0;
+  for (let i = 0; i < P.n; i++) { const rx = P.x[i] - P.cx, ry = P.y[i] - P.cy, lx = c * rx - s * ry, ly = s * rx + c * ry; sxx += lx * lx; syy += ly * ly; qxx += P.rx[i] ** 2; qyy += P.ry[i] ** 2; }
+  return { sx: Math.sqrt(sxx / qxx), sy: Math.sqrt(syy / qyy) };
+}
+function drawPatch(P) { for (let k = 0; k < P.n; k++) { P.verts[k * 4] = P.x[k]; P.verts[k * 4 + 1] = P.y[k]; } drawTris(P.T, P.verts, P.idx); }
+function toLocalP(P, wx, wy) { const dx = wx - P.cx, dy = wy - P.cy, c = Math.cos(-P.th), s = Math.sin(-P.th); return { x: c * dx - s * dy, y: s * dx + c * dy }; }
+function toWorldP(P, lx, ly) { const c = Math.cos(P.th), s = Math.sin(P.th); return { x: P.cx + c * lx - s * ly, y: P.cy + s * lx + c * ly }; }
+
+/* ---------------- Frieze: an image stretched along a bending chain ---------------- */
+function makeFrieze(T, len, n, opt) {
+  const F = Object.assign({ T, n, seg: len / (n - 1), x: new Float64Array(n), y: new Float64Array(n), px: new Float64Array(n), py: new Float64Array(n), width: len * T.w / T.h, ang: 0, stiff: 0.12, amp: 0.25, phase: Math.random() * 6, curl: 0, grav: 0.5, root: 0, sub: 3, speed: 2.4 }, opt || {});
+  const m = (n - 1) * F.sub + 1; F.verts = new Float32Array(m * 2 * 4); const idx = [];
+  for (let k = 0; k < m - 1; k++) { const a = k * 2; idx.push(a, a + 1, a + 3, a, a + 3, a + 2); }
+  F.idx = new Uint16Array(idx); return F;
+}
+function placeFrieze(F, x0, y0, a) { for (let s = 0; s < F.n; s++) { F.x[s] = F.px[s] = x0 + Math.sin(a) * F.seg * s; F.y[s] = F.py[s] = y0 - Math.cos(a) * F.seg * s; } }
+function stepFrieze(F, dt, rootX, rootY, th, time, held) {
+  const g2 = G * F.grav * dt * dt, n = F.n;
+  for (let s = 1; s < n; s++) { const vx = (F.x[s] - F.px[s]) * 0.985, vy = (F.y[s] - F.py[s]) * 0.985; F.px[s] = F.x[s]; F.py[s] = F.y[s]; F.x[s] += vx; F.y[s] += vy + g2; }
+  F.x[0] = F.px[0] = rootX; F.y[0] = F.py[0] = rootY;
+  for (let it = 0; it < 4; it++) {
+    for (let s = 1; s < n; s++) {
+      const k = s / n, a = th + F.ang + F.curl * k + (reduceMotion ? 0 : Math.sin(time * F.speed + F.phase + s * 0.55) * F.amp * k);
+      const ks = F.stiff * (1 - k * 0.6);
+      F.x[s] += (F.x[s - 1] + Math.sin(a) * F.seg - F.x[s]) * ks; F.y[s] += (F.y[s - 1] - Math.cos(a) * F.seg - F.y[s]) * ks;
+      const dx = F.x[s] - F.x[s - 1], dy = F.y[s] - F.y[s - 1], d = Math.hypot(dx, dy) || 1e-6, f = (d - F.seg) / d;
+      if (s === 1) { F.x[s] -= dx * f; F.y[s] -= dy * f; } else { F.x[s] -= dx * f * 0.5; F.y[s] -= dy * f * 0.5; F.x[s - 1] += dx * f * 0.5; F.y[s - 1] += dy * f * 0.5; }
+      if (s >= 2) {
+        const a1 = Math.atan2(F.x[s - 1] - F.x[s - 2], -(F.y[s - 1] - F.y[s - 2])), a2 = Math.atan2(F.x[s] - F.x[s - 1], -(F.y[s] - F.y[s - 1]));
+        let dd = a2 - a1; dd = Math.atan2(Math.sin(dd), Math.cos(dd));
+        if (Math.abs(dd) > 0.5) { const na = a1 + Math.sign(dd) * 0.5; F.x[s] = F.x[s - 1] + Math.sin(na) * F.seg; F.y[s] = F.y[s - 1] - Math.cos(na) * F.seg; }
+      }
+      const fl = floorAt(F.x[s]) - F.width * 0.25 * (1 - k);
+      if (F.y[s] > fl) F.y[s] = fl;
+      F.x[s] = Math.max(-wall, Math.min(wall, F.x[s]));
+    }
+    if (held) { const s = held.seg; F.x[s] += (held.x - F.x[s]) * 0.5; F.y[s] += (held.y - F.y[s]) * 0.5; }
+  }
+}
+function drawFrieze(F) {
+  const n = F.n, S = F.sub, pts = [];
+  for (let s = 0; s < n - 1; s++) {
+    const p0 = Math.max(0, s - 1), p1 = s, p2 = s + 1, p3 = Math.min(n - 1, s + 2);
+    for (let k = 0; k < S; k++) {
+      const t = k / S, t2 = t * t, t3 = t2 * t, f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+      pts.push([f(F.x[p0], F.x[p1], F.x[p2], F.x[p3]), f(F.y[p0], F.y[p1], F.y[p2], F.y[p3])]);
+    }
+  }
+  pts.push([F.x[n - 1], F.y[n - 1]]);
+  const m = pts.length, hw = F.width / 2;
+  for (let k = 0; k < m; k++) {
+    const a = pts[Math.max(0, k - 1)], b = pts[Math.min(m - 1, k + 1)];
+    let tx = b[0] - a[0], ty = b[1] - a[1]; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+    const nx = -ty, ny = tx, v = k / (m - 1), o = k * 8;
+    F.verts[o] = pts[k][0] - nx * hw; F.verts[o + 1] = pts[k][1] - ny * hw; F.verts[o + 2] = 1; F.verts[o + 3] = v;
+    F.verts[o + 4] = pts[k][0] + nx * hw; F.verts[o + 5] = pts[k][1] + ny * hw; F.verts[o + 6] = 0; F.verts[o + 7] = v;
+  }
+  drawTris(F.T, F.verts, F.idx);
+}
+
+/* ---------------- Floating limb: a sprite that follows its anchor with a lag ---------------- */
+function makeLimb(name, side, kind, w) { return { name, side, kind, w, x: 0, y: 0, vx: 0, vy: 0, rot: 0, k: kind === 'hand' ? 160 : 220, c: kind === 'hand' ? 13 : 18 }; }
+function stepLimb(L, t, dt) {
+  L.vx += ((t.x - L.x) * L.k - L.vx * L.c) * dt; L.vy += ((t.y - L.y) * L.k - L.vy * L.c) * dt;
+  L.x += L.vx * dt; L.y += L.vy * dt;
+  if (L.kind === 'foot') { const fl = floorAt(L.x) - L.h * 0.45; if (L.y > fl) { L.y = fl; L.vy = Math.min(0, L.vy); } }
+  L.x = Math.max(-wall, Math.min(wall, L.x));
+  L.rot += ((t.rot || 0) - L.rot) * Math.min(1, dt * 14);
+}
+
+/* ---------------- Face from stickers ---------------- */
+const FACE_FILES = {
+  eye_round: 'yeux-blancs', eye_oval: 'yeux-blancs', eye_lashes: 'yeux-blancs', pupil_black: 'pupilles', iris_ocean: 'pupilles-2', iris_amber: 'pupilles-2',
+  eye_happy: 'yeux-expressions', eye_squeeze: 'yeux-expressions', eye_closed: 'yeux-expressions', eye_heart: 'yeux-expressions', eye_spiral: 'yeux-expressions', eye_cry: 'yeux-expressions',
+  eye_shock: 'yeux-expressions-2', eye_sparkle: 'yeux-expressions-2', eye_ko: 'yeux-expressions-2',
+  mouth_smile: 'bouches', mouth_cat: 'bouches', mouth_laugh: 'bouches', mouth_o: 'bouches', mouth_wavy: 'bouches', mouth_pout: 'bouches', mouth_frown: 'bouches',
+  mouth_scream: 'bouches-2', mouth_grin: 'bouches-2', mouth_blep: 'bouches-2',
+  fx_heart: 'effets', fx_sparkle: 'effets', fx_puff: 'effets', fx_tear: 'effets'
+};
+const st = { t: 0, blinkT: 2, blinkP: 0, happyT: 0, laughT: 0, pokeT: 0, pokeEye: 0, dizzyT: 0, loveT: 0, airT: 0, mo: 0, stretch: 0, squash: 0, look: { x: 0, y: -1, t: 0 }, hideT: 0, waveT: 0, clapT: 0, inkT: 0, tentWaveT: 0, funT: 0, walkT: 0, walkDir: 1, walkNext: 4, phase: 0, hopT: 0, landCool: 0 };
+function eyeState(k) {
+  if (st.dizzyT > 0) return 'eye_spiral';
+  if (st.pokeT > 0) return k === st.pokeEye ? 'eye_squeeze' : 'eye_shock';
+  if (st.stretch > 0.35) return 'eye_shock';
+  if (st.squash > 0.45) return 'eye_squeeze';
+  if (st.airT > 0.12) return 'eye_happy';
+  if (st.loveT > 0) return 'eye_heart';
+  if (st.happyT > 0 || st.laughT > 0) return 'eye_happy';
+  if (st.funT > 0) return 'eye_sparkle';
+  return null;
+}
+function mouthState() {
+  if (st.dizzyT > 0) return ['mouth_wavy', 1];
+  if (st.stretch > 0.3) return ['mouth_scream', 0.55 + st.stretch * 0.9, true];
+  if (st.pokeT > 0) return ['mouth_o', 0.7, true];
+  if (st.airT > 0.12 || st.laughT > 0 || st.funT > 0) return ['mouth_laugh', 0.8 + st.mo * 0.4, true];
+  if (st.squash > 0.45) return ['mouth_pout', 1];
+  if (st.happyT > 0) return ['mouth_laugh', 0.75, true];
+  return [C.face.mouth, 1];
+}
+function drawFace(P) {
+  const F = C.face, blink = st.blinkP > 0 ? Math.abs(Math.cos((st.blinkP / 0.16) * Math.PI)) : 1;
+  const sc = patchStretch(P), sAvg = Math.sqrt(sc.sx * sc.sy);
+  const lp = activePointer() || st.look;
+  F.eyes.forEach(([u, v], k) => {
+    const p = patchPoint(P, u, v), w = F.eyeW * sAvg, es = eyeState(k), flip = k === 1;
+    if (es) { const big = es === 'eye_shock' ? 1.25 : 1.12; quadW(es, p.x, p.y, w * big, P.th, flip); return; }
+    const T = TEX[F.eye]; if (!T) return;
+    const h = w * T.h / T.w;
+    drawQuad(T, p.x, p.y, w, h * Math.max(0.06, blink), P.th, flip);
+    const dx = lp.x - p.x, dy = lp.y - p.y, dl = Math.hypot(dx, dy) || 1, irisW = w * F.irisK, m = Math.max(0, w * 0.42 - irisW / 2) * 0.85;
+    const lx = (dx / dl) * Math.min(1, dl * 1.2) * m, ly = (dy / dl) * Math.min(1, dl * 1.2) * m * 0.8;
+    const IT = TEX[F.iris]; if (IT) drawQuad(IT, p.x + lx, p.y + ly + h * 0.03, irisW, irisW * Math.max(0.06, blink), P.th, false);
+  });
+  const [mn, ms, open] = mouthState(), mp = patchPoint(P, F.mouthAt[0], F.mouthAt[1]), MT = TEX[mn];
+  if (MT) { const w = (open ? F.mouthW * 0.8 : F.mouthW) * sAvg, h = w * MT.h / MT.w * (open ? ms : 1); drawQuad(MT, mp.x, mp.y + h * 0.2, w * (open ? 1 : ms), h, P.th, false); }
+  if (st.dizzyT > 0) { const top = toWorldP(P, 0, -P.h * 0.62); for (let k = 0; k < 3; k++) { const a = st.t * 5 + k * 2.09; quadW('fx_sparkle', top.x + Math.cos(a) * P.w * 0.32, top.y + Math.sin(a) * 0.12, 0.16, 0); } }
+}
+function activePointer() { for (const p of pointers.values()) return p; return null; }
+
+/* ---------------- Particles ---------------- */
+const fx = [];
+function spawn(kind, x, y, vx, vy, life, s) { fx.push({ kind, x, y, vx, vy, life, max: life, s }); }
+function stepFx(dt) {
+  for (let i = fx.length - 1; i >= 0; i--) {
+    const f = fx[i]; f.life -= dt;
+    if (f.life <= 0) { fx.splice(i, 1); continue; }
+    if (f.kind === 'heart') { f.x += f.vx * dt; f.y += f.vy * dt; }
+    else if (f.kind === 'ink') { f.vx *= 0.96; f.vy *= 0.96; f.x += f.vx * dt; f.y += f.vy * dt; f.s += dt * 0.4; }
+    else { f.vy += G * 0.8 * dt; f.x += f.vx * dt; f.y += f.vy * dt; const fl = floorAt(f.x) - 0.02; if (f.y > fl) { f.y = fl; f.vx *= 0.5; f.vy = 0; } }
+  }
+}
+function drawFx() {
+  for (const f of fx) {
+    const a = Math.min(1, f.life / f.max * 2);
+    if (f.kind === 'heart') quadW('fx_heart', f.x, f.y, f.s, 0, false, a);
+    else if (f.kind === 'ink') quadW('ink', f.x, f.y, f.s, 0, false, a * 0.85);
+    else if (f.kind === 'drop') quadW('caramel', f.x, f.y, f.s, 0, false, a);
+    else if (f.kind === 'puff') quadW('fx_puff', f.x, f.y, f.s * (2 - f.life / f.max), 0, false, a);
+  }
+}
+
+/* ---------------- Creatures ---------------- */
+let C = null, time = 0;
+const pointers = new Map();
+const CREATURES = {
+  bonhomme: {
+    label: 'Bonhomme', voice: 760, fm: 1, sheet: 'proto-bonhomme',
+    face: { eyes: [[0.38, 0.53], [0.62, 0.53]], eyeW: 0.4, eye: 'eye_oval', iris: 'pupil_black', irisK: 0.55, mouthAt: [0.5, 0.71], mouthW: 0.32, mouth: 'mouth_smile' },
+    async build() {
+      const body = await tex('b_body', '../assets/parts/proto-bonhomme/body.png'); await tex('b_hand', '../assets/parts/proto-bonhomme/hand.png'); await tex('b_foot', '../assets/parts/proto-bonhomme/foot.png');
+      this.P = makePatch(body, 1.75, 11, { kShape: 0.1, damp: 0.994, lift: 0.3 });
+      placePatch(this.P, 0, -this.P.bottom - 0.6);
+      this.limbs = [makeLimb('b_hand', -1, 'hand', 0.42), makeLimb('b_hand', 1, 'hand', 0.42), makeLimb('b_foot', -1, 'foot', 0.46), makeLimb('b_foot', 1, 'foot', 0.46)];
+      for (const L of this.limbs) { const T = TEX[L.name]; L.h = L.w * T.h / T.w; const t = this.limbTarget(L); L.x = t.x; L.y = t.y; }
+      this.floorAt = null;
+    },
+    limbTarget(L) {
+      const P = this.P, hw = P.w / 2, side = L.side, grabbed = pointers.size > 0 && [...pointers.values()].some((p) => p.kind === 'body');
+      const flying = st.airT > 0.12 || grabbed;
+      if (L.kind === 'hand') {
+        let lx = side * hw * 1.08, ly = P.h * 0.08 + (reduceMotion ? 0 : Math.sin(st.t * 2.2 + side) * 0.04), rot = side * 0.25;
+        if (st.hideT > 0) { const e = patchPoint(P, C.face.eyes[side < 0 ? 0 : 1][0], C.face.eyes[side < 0 ? 0 : 1][1]); return { x: e.x + side * 0.06, y: e.y + 0.02, rot: P.th - side * 0.2 }; }
+        if (st.clapT > 0) { const c = Math.abs(Math.sin(st.clapT * 9)); lx = side * (0.12 + c * 0.35); ly = P.h * 0.12; rot = side * 0.9; }
+        else if (st.waveT > 0 && side > 0) { lx = hw * 1.0 + Math.sin(st.t * 14) * 0.12; ly = -P.h * 0.5; rot = -0.2 + Math.sin(st.t * 14) * 0.45; }
+        else if (st.funT > 0) { lx = side * hw * (1.1 + 0.2 * Math.sin(st.t * 18 + side)); ly = -P.h * 0.35 + Math.sin(st.t * 16 + side * 2) * 0.25; rot = Math.sin(st.t * 16) * 0.8; }
+        else if (flying) { lx = side * hw * 1.25; ly = -P.h * 0.3 + Math.sin(st.t * 22 + side) * 0.18; rot = side * 0.8 + Math.sin(st.t * 22) * 0.4; }
+        else if (st.walkT > 0) { lx += Math.sin(st.phase + (side > 0 ? Math.PI : 0)) * 0.15; }
+        const p = toWorldP(P, lx, ly); return { x: p.x, y: p.y, rot: P.th + rot };
+      }
+      let lx = side * hw * 0.4, ly = P.bottom + L.h * 0.38, rot = 0;
+      if (flying) { ly += 0.18 + Math.sin(st.t * 20 + side * 1.7) * 0.12; rot = side * 0.5 + Math.sin(st.t * 20 + side) * 0.4; }
+      else if (st.walkT > 0) { const ph = st.phase + (side > 0 ? Math.PI : 0); lx += Math.cos(ph) * 0.16; ly -= Math.max(0, Math.sin(ph)) * 0.22; rot = Math.cos(ph) * 0.2; }
+      else if (st.funT > 0) { const ph = st.t * 12 + (side > 0 ? Math.PI : 0); ly -= Math.max(0, Math.sin(ph)) * 0.25; }
+      const p = toWorldP(P, lx, ly); return { x: p.x, y: p.y, rot: P.th * 0.4 + rot };
+    },
+    step(dt) {
+      if (st.walkT > 0 && !pointers.size) { st.phase += dt * 11; for (let i = 0; i < this.P.n; i++) this.P.x[i] += st.walkDir * 1.1 * dt; this.P.tsy = 1 + 0.05 * Math.sin(st.phase * 2); }
+      for (const L of this.limbs) stepLimb(L, this.limbTarget(L), dt);
+    },
+    idle(dt) {
+      st.walkNext -= dt;
+      if (st.walkNext <= 0 && !pointers.size && st.airT <= 0) { st.walkNext = rr(3.5, 6.5); st.walkT = rr(1.2, 2.2); st.walkDir = this.P.cx > wall * 0.4 ? -1 : this.P.cx < -wall * 0.4 ? 1 : Math.random() < 0.5 ? -1 : 1; }
+      if (st.walkT > 0) { st.walkT -= dt; if (st.walkT <= 0) this.P.tsy = 1; }
+    },
+    draw() {
+      const feet = this.limbs.filter((l) => l.kind === 'foot'), hands = this.limbs.filter((l) => l.kind === 'hand');
+      for (const L of feet) quadW(L.name, L.x, L.y, L.w, L.rot, L.side > 0);
+      drawPatch(this.P); drawFace(this.P);
+      for (const L of hands) quadW(L.name, L.x, L.y, L.w, L.rot, L.side > 0);
+    },
+    tap(zone) {
+      if (zone === 'eye') { st.hideT = 1.6; return 'Il se cache les yeux ! Coucou ?'; }
+      if (zone === 'belly') { st.laughT = 1.3; st.clapT = 1.1; sfx.giggle(); sfx.clap(); return 'Hihihi ! Il applaudit.'; }
+      st.waveT = 1.4; st.happyT = 1; sfx.hi(); return 'Coucou ! Il te fait signe.';
+    },
+    hug() { st.clapT = 1.2; sfx.clap(); }
+  },
+  poulpe: {
+    label: 'Poulpe', voice: 600, fm: 0.85, sheet: 'proto-poulpe',
+    face: { eyes: [[0.38, 0.52], [0.62, 0.52]], eyeW: 0.4, eye: 'eye_lashes', iris: 'iris_ocean', irisK: 0.6, mouthAt: [0.5, 0.7], mouthW: 0.2, mouth: 'mouth_pout' },
+    async build() {
+      const body = await tex('o_body', '../assets/parts/proto-poulpe/body.png'); const t1 = await tex('o_tent', '../assets/parts/proto-poulpe/tentacle.png'); const t2 = await tex('o_tent2', '../assets/parts/proto-poulpe/tentacle_short.png');
+      this.P = makePatch(body, 1.6, 10, { kShape: 0.09, damp: 0.994, lift: 0.42 });
+      placePatch(this.P, 0, -this.P.bottom - 0.9);
+      const specs = [[-0.34, -0.8, t2, 0.85, true], [0.34, 0.8, t2, 0.85, true], [-0.2, -0.38, t1, 1.0, true], [0.2, 0.38, t1, 1.0, true], [-0.08, -0.12, t1, 0.95, false], [0.08, 0.12, t2, 0.85, false]];
+      this.tents = specs.map(([u, a, T, len, back], k) => {
+        const F = makeFrieze(T, len, 11, { ang: Math.PI - a * 1.25, stiff: 0.2, amp: 0.4, speed: 2.4, curl: (u < 0 ? -1 : 1) * 0.9, grav: 0.3 });
+        F.u = 0.5 + u; F.back = back; F.baseAng = F.ang;
+        const r = this.root(F); placeFrieze(F, r.x, r.y, F.ang); return F;
+      });
+      this.floorAt = null;
+    },
+    root(F) { return patchPoint(this.P, F.u, 0.86); },
+    step(dt) {
+      for (const F of this.tents) {
+        F.ang = F.baseAng + (st.tentWaveT > 0 ? (F.u < 0.5 ? -1 : 1) * 1.6 * Math.sin(st.tentWaveT * 8) * 0.5 - (F.u < 0.5 ? -1 : 1) * 1.2 : 0) + (st.funT > 0 ? Math.sin(st.t * 15 + F.phase) * 1.2 : 0);
+        F.amp = st.airT > 0.12 ? 0.9 : st.funT > 0 ? 1.2 : 0.45;
+        let held = null; for (const p of pointers.values()) if (p.kind === 'frieze' && p.F === F) held = p;
+        const r = this.root(F); stepFrieze(F, dt, r.x, r.y, this.P.th, st.t, held);
+      }
+    },
+    idle() {},
+    draw() {
+      for (const F of this.tents) if (F.back) drawFrieze(F);
+      drawPatch(this.P); drawFace(this.P);
+      for (const F of this.tents) if (!F.back) drawFrieze(F);
+    },
+    tap(zone) {
+      if (zone === 'eye') {
+        st.inkT = 0.6; sfx.splat();
+        const b = patchPoint(this.P, 0.5, 0.95);
+        for (let k = 0; k < 18; k++) spawn('ink', b.x + rr(-0.2, 0.2), b.y, rr(-2.2, 2.2), rr(-0.5, 1.2), rr(1.2, 2), rr(0.25, 0.45));
+        return 'Pfffft ! Il a craché son encre.';
+      }
+      st.tentWaveT = 1.4; st.happyT = 1; sfx.hi(); return 'Il agite tous ses bras de joie !';
+    },
+    hug() { st.tentWaveT = 1.2; },
+    grabFrieze(pt) {
+      let best = null, bd = 0.22;
+      for (const F of this.tents) for (let s = 2; s < F.n; s++) { const d = Math.hypot(F.x[s] - pt.x, F.y[s] - pt.y); if (d < bd) { bd = d; best = { F, seg: s }; } }
+      return best;
+    }
+  },
+  flan: {
+    label: 'Flan', voice: 880, fm: 1.1, sheet: 'proto-flan',
+    face: { eyes: [[0.37, 0.63], [0.63, 0.63]], eyeW: 0.36, eye: 'eye_round', iris: 'iris_amber', irisK: 0.58, mouthAt: [0.5, 0.81], mouthW: 0.24, mouth: 'mouth_cat' },
+    async build() {
+      const body = await tex('f_flan', '../assets/parts/proto-flan/flan.png'); await tex('f_plate', '../assets/parts/proto-flan/plate.png');
+      this.P = makePatch(body, 1.8, 11, { kShape: 0.035, damp: 0.9985, k: 0.35, rest: 0.25, fric: 0.25 });
+      const pl = TEX.f_plate; this.plate = { w: 2.6, h: 2.6 * pl.h / pl.w, x: 0 };
+      this.plateTop = -this.plate.h * 0.42;
+      placePatch(this.P, 0, this.plateTop - this.P.bottom);
+      this.floorAt = (x) => (Math.abs(x - this.plate.x) < this.plate.w * 0.42 ? this.plateTop : 0);
+    },
+    step(dt) {
+      const v = Math.abs(this.P.vsx) + Math.abs(this.P.vsy);
+      if (v > 4 && st.laughT <= 0 && Math.random() < dt * 2) { st.laughT = 0.8; sfx.giggle(); }
+    },
+    idle(dt) {
+      if (!pointers.size && Math.random() < dt * 0.25) { this.P.vsy += rr(-1.5, 1.5); this.P.vsx += rr(-1, 1); }
+      this.homeT = (this.homeT || 0) - dt;
+      const off = this.P.cx - this.plate.x;
+      if (Math.abs(off) > this.plate.w * 0.3 && !pointers.size && this.P.touching > 2 && st.dizzyT <= 0 && this.homeT <= 0) {
+        this.homeT = 1.1; hopToward(this.plate.x, 6.5); setStatus('Il retourne dans son assiette…', 1400);
+      }
+    },
+    draw() { quadW('f_plate', this.plate.x, -this.plate.h * 0.5, this.plate.w, 0); drawPatch(this.P); drawFace(this.P); },
+    tap(zone) {
+      this.P.vsy -= 6; this.P.vsx += 4; sfx.wobble();
+      if (zone === 'eye') return 'Gloups ! Il tremblote de partout.';
+      st.happyT = 1; return 'Boïnnng ! Le flan tremblote.';
+    },
+    hug() { this.P.vsy -= 4; sfx.wobble(); },
+    squished() { const b = patchPoint(this.P, rr(0.25, 0.75), 0.18); for (let k = 0; k < 4; k++) spawn('drop', b.x, b.y, rr(-1.5, 1.5), rr(-2.5, -0.5), 1.4, rr(0.07, 0.11)); }
+  }
+};
+
+/* ---------------- Interaction ---------------- */
+function toWorld(ev) { const r = canvas.getBoundingClientRect(); return { x: (ev.clientX - r.left - ox) / U, y: (ev.clientY - r.top - oy) / U }; }
+function insidePatch(P, pt) {
+  for (let q = 0; q < P.idx.length; q += 3) {
+    const a = P.idx[q], b = P.idx[q + 1], c = P.idx[q + 2];
+    const d1 = (pt.x - P.x[b]) * (P.y[a] - P.y[b]) - (P.x[a] - P.x[b]) * (pt.y - P.y[b]);
+    const d2 = (pt.x - P.x[c]) * (P.y[b] - P.y[c]) - (P.x[b] - P.x[c]) * (pt.y - P.y[c]);
+    const d3 = (pt.x - P.x[a]) * (P.y[c] - P.y[a]) - (P.x[c] - P.x[a]) * (pt.y - P.y[a]);
+    const neg = d1 < 0 || d2 < 0 || d3 < 0, pos = d1 > 0 || d2 > 0 || d3 > 0;
+    if (!(neg && pos)) return true;
+  }
+  return false;
+}
+function zoneOf(P, pt) {
+  let best = 0, bd = 1e9; for (let k = 0; k < P.n; k++) { const d = (P.x[k] - pt.x) ** 2 + (P.y[k] - pt.y) ** 2; if (d < bd) { bd = d; best = k; } }
+  const u = P.u[best], v = P.v[best], F = C.face;
+  for (let k = 0; k < 2; k++) { const p = patchPoint(P, F.eyes[k][0], F.eyes[k][1]); if (Math.hypot(p.x - pt.x, p.y - pt.y) < F.eyeW * 0.6) { st.pokeEye = k; return 'eye'; } }
+  if (v > F.mouthAt[1] + 0.02) return 'belly';
+  if (v < F.eyes[0][1] - 0.15) return 'head';
+  return 'body';
+}
+function grabRegion(P, p, pt) {
+  p.idx = []; p.w = []; p.ox = []; p.oy = []; const r = 0.6;
+  for (let i = 0; i < P.n; i++) { const d = Math.hypot(P.x[i] - pt.x, P.y[i] - pt.y); if (d < r) { p.idx.push(i); p.w.push((1 - d / r) ** 1.4); p.ox.push(P.x[i] - pt.x); p.oy.push(P.y[i] - pt.y); } }
+  if (!p.idx.length) { let bi = 0, bd = 1e9; for (let i = 0; i < P.n; i++) { const d = Math.hypot(P.x[i] - pt.x, P.y[i] - pt.y); if (d < bd) { bd = d; bi = i; } } p.idx.push(bi); p.w.push(0.6); p.ox.push(P.x[bi] - pt.x); p.oy.push(P.y[bi] - pt.y); }
+}
+const bodyGrabs = () => [...pointers.values()].filter((p) => p.kind === 'body');
+canvas.addEventListener('pointerdown', (ev) => {
+  if (!C || !C.P) return;
+  audio();
+  try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
+  const pt = toWorld(ev), p = { id: ev.pointerId, x: pt.x, y: pt.y, sx: ev.clientX, sy: ev.clientY, t0: performance.now(), moved: false, hold: 0, press: 0, kind: 'none' };
+  const fr = C.grabFrieze ? C.grabFrieze(pt) : null;
+  if (fr) { p.kind = 'frieze'; p.F = fr.F; p.seg = fr.seg; pointers.set(p.id, p); sfx.boing(1.2); return; }
+  if (insidePatch(C.P, pt)) {
+    p.kind = 'body'; p.zone = zoneOf(C.P, pt); grabRegion(C.P, p, pt); pointers.set(p.id, p);
+    if (bodyGrabs().length > 1) { sfx.squelch(); return; }
+    if (p.zone === 'eye') { st.pokeT = 0.8; sfx.poke(); }
+    else sfx.squelch();
+    return;
+  }
+  pointers.set(p.id, p);
+});
+canvas.addEventListener('pointermove', (ev) => {
+  const p = pointers.get(ev.pointerId); if (!p) return;
+  const pt = toWorld(ev); p.x = pt.x; p.y = pt.y;
+  if (!p.moved && Math.hypot(ev.clientX - p.sx, ev.clientY - p.sy) > 8) p.moved = true;
+});
+function release(ev) {
+  const p = pointers.get(ev.pointerId); if (!p) return;
+  pointers.delete(p.id);
+  if (p.kind === 'frieze') { sfx.boing(1.4); setStatus('Boiiing, ça ballotte !', 1400); return; }
+  if (p.kind !== 'body') return;
+  const quick = !p.moved && performance.now() - p.t0 < 300;
+  if (quick && bodyGrabs().length === 0) { const msg = C.tap(p.zone); if (msg) setStatus(msg, 2200); return; }
+  const v = patchVel(C.P);
+  if (Math.hypot(v.x, v.y) > 4) { sfx.whee(); setStatus('Wiiiiii !', 1400); }
+}
+canvas.addEventListener('pointerup', release);
+canvas.addEventListener('pointercancel', release);
+
+/* ---------------- Loop ---------------- */
+let pinchBase = 0, stretchOn = false, squashOn = false;
+function updateState(dt) {
+  const P = C.P;
+  st.t = time;
+  for (const k of ['happyT', 'laughT', 'pokeT', 'dizzyT', 'loveT', 'hideT', 'waveT', 'clapT', 'inkT', 'tentWaveT', 'funT', 'landCool']) st[k] = Math.max(0, st[k] - dt);
+  st.blinkT -= dt; if (st.blinkT <= 0) { st.blinkP = 0.16; st.blinkT = rr(2.5, 5); } st.blinkP = Math.max(0, st.blinkP - dt);
+  st.look.t -= dt; if (st.look.t <= 0) { st.look.t = rr(1.5, 4); st.look.x = P.cx + rr(-2, 2); st.look.y = P.cy + rr(-1.2, 0.8); }
+  const grabs = bodyGrabs();
+  for (const g of grabs) { if (!g.moved) g.hold += dt; g.press = Math.min(0.3, g.hold * 0.9) * (g.moved ? 0.4 : 1); }
+  let s1 = 0, s2 = 0;
+  if (grabs.length >= 2) { const d = Math.hypot(grabs[0].x - grabs[1].x, grabs[0].y - grabs[1].y); if (!pinchBase) pinchBase = d; const r = d / pinchBase; s1 = clamp01((r - 1.12) / 0.55); s2 = clamp01((0.88 - r) / 0.3); }
+  else { pinchBase = 0; if (grabs.length === 1) { const sc = patchStretch(P), asp = Math.max(sc.sx / sc.sy, sc.sy / sc.sx) - 1; if (grabs[0].moved) s1 = clamp01((asp - 0.2) / 0.45); s2 = clamp01((grabs[0].press - 0.12) / 0.15); } }
+  st.stretch += (s1 - st.stretch) * Math.min(1, dt * 10); st.squash += (s2 - st.squash) * Math.min(1, dt * 10);
+  if (st.stretch > 0.4 && !stretchOn) { stretchOn = true; sfx.stretch(st.stretch); setStatus('Il s’étiiiire !', 1300); } if (st.stretch < 0.25) stretchOn = false;
+  if (st.squash > 0.5 && !squashOn) { squashOn = true; sfx.squeak(); if (C.squished) C.squished(); setStatus('Pouic ! Tout écrabouillé.', 1300); } if (st.squash < 0.3) squashOn = false;
+  const v = patchVel(P), speed = Math.hypot(v.x, v.y);
+  if (!grabs.length && P.touching <= 1 && speed > 3) st.airT += dt; else if (P.touching > 2 || grabs.length) st.airT = Math.max(0, st.airT - dt * 4);
+  if (P.touching > 2 && P.fallV * 120 > 5 && st.landCool <= 0) {
+    st.landCool = 0.3; const k = clamp01((P.fallV * 120 - 5) / 8);
+    P.vsy -= 3 + k * 6; P.vsx += 2 + k * 4; sfx.squelch();
+    const b = patchPoint(P, 0.5, 0.98); spawn('puff', b.x, b.y - 0.05, 0, 0, 0.5, 0.35 + k * 0.3);
+    if (k > 0.45) { st.dizzyT = 1.8; sfx.dizzy(); setStatus('Boiiing… la tête lui tourne !', 1800); }
+  }
+  const tgt = st.stretch > 0.3 ? 0.5 + st.stretch * 0.8 : st.pokeT > 0 ? 0.55 : st.airT > 0.12 || st.laughT > 0 || st.funT > 0 ? 0.9 : 0;
+  st.mo += (tgt - st.mo) * Math.min(1, dt * 16);
+}
+function hop(v) {
+  const P = C.P; if (P.touching < 2 && !C.float) return;
+  P.vsy -= 5; P.vsx += 3;
+  setTimeout(() => { if (!C || C.P !== P) return; for (let i = 0; i < P.n; i++) P.py[i] = P.y[i] + v * DT; P.vsy += 7; }, reduceMotion ? 0 : 110);
+}
+function hopToward(tx, v) {
+  const P = C.P; if (P.touching < 2) return;
+  const dx = Math.max(-2.2, Math.min(2.2, tx - P.cx));
+  P.vsy -= 4; P.vsx += 2.5; sfx.boing(1.3);
+  setTimeout(() => { if (!C || C.P !== P) return; for (let i = 0; i < P.n; i++) { P.py[i] = P.y[i] + v * DT; P.px[i] = P.x[i] - dx * 1.6 * DT; } P.vsy += 6; }, reduceMotion ? 0 : 100);
+}
+function frame(now) {
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
+  if (C && C.P) {
+    accum += dt; let n = 0;
+    while (accum >= DT && n < 6) { time += DT; stepPatch(C.P, DT, bodyGrabs()); C.step(DT); accum -= DT; n++; }
+    if (n === 6) accum = 0;
+    updateState(dt); C.idle(dt); stepFx(dt);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(loc.scale, (U * dpr * 2) / canvas.width, -(U * dpr * 2) / canvas.height);
+    gl.uniform2f(loc.off, (ox * dpr * 2) / canvas.width - 1, 1 - (oy * dpr * 2) / canvas.height);
+    const P = C.P; let minX = 1e9, maxX = -1e9, low = -1e9; for (let i = 0; i < P.n; i++) { minX = Math.min(minX, P.x[i]); maxX = Math.max(maxX, P.x[i]); low = Math.max(low, P.y[i]); }
+    const hgt = clamp01(-(low - floorAt(P.cx)) / 2), sw = (maxX - minX) * (1 - hgt * 0.35) * 1.1;
+    if (!C.plate) quadW('shadow', P.cx, 0.01, sw, 0, false, 1 - hgt * 0.7, 0.9);
+    C.draw(); drawFx();
+  }
+  requestAnimationFrame(frame);
+}
+let last = performance.now(), accum = 0;
+
+/* ---------------- UI ---------------- */
+const chipsEl = document.getElementById('chips');
+async function choose(key) {
+  const def = CREATURES[key];
+  setStatus('Chargement…');
+  pointers.clear(); fx.length = 0;
+  try { await def.build(); } catch (e) { setStatus('Il manque des images pour ' + def.label + '.'); console.error(e); return; }
+  C = def; VOICE = def.voice; FM = def.fm;
+  for (const k of ['happyT', 'laughT', 'pokeT', 'dizzyT', 'loveT', 'airT', 'hideT', 'waveT', 'clapT', 'inkT', 'tentWaveT', 'funT', 'walkT']) st[k] = 0;
+  for (const b of chipsEl.children) b.setAttribute('aria-pressed', String(b.dataset.k === key));
+  idleText = { bonhomme: 'Touche-le : il salue, se cache les yeux, applaudit.', poulpe: 'Attrape un tentacule, ou touche ses yeux…', flan: 'Tapote le flan, écrase-le, lance-le !' }[key];
+  setStatus(idleText);
+}
+for (const key of Object.keys(CREATURES)) {
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.k = key; b.textContent = CREATURES[key].label; b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', () => { audio(); choose(key); });
+  chipsEl.appendChild(b);
+}
+document.getElementById('bHop').addEventListener('click', () => { audio(); if (C) { hop(6); sfx.hi(); setStatus('Hop !', 1000); } });
+document.getElementById('bHug').addEventListener('click', () => {
+  audio(); if (!C) return;
+  const P = C.P; for (let i = 0; i < P.n; i++) { const rx = P.x[i] - P.cx; P.x[i] -= Math.sign(rx) * Math.min(Math.abs(rx), 1) * 0.18; }
+  st.loveT = 1.4; C.hug();
+  for (let k = 0; k < 4; k++) { const t = toWorldP(P, rr(-0.4, 0.4), -P.h * 0.55); spawn('heart', t.x, t.y, rr(-0.3, 0.3), rr(-1.1, -0.7), 1.3, 0.22); }
+  sfx.hi(); setStatus('Gros câlin !', 1600);
+});
+document.getElementById('bFun').addEventListener('click', () => { audio(); if (!C) return; st.funT = 2.4; C.P.vsy -= 5; sfx.giggle(); setStatus('Il fait le fou !', 1800); });
+
+(async () => {
+  new ResizeObserver(resize).observe(stage); resize();
+  canvasTex('shadow', 128, 64, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(120,40,80,0.35)'); gr.addColorStop(1, 'rgba(120,40,80,0)'); g.fillStyle = gr; g.save(); g.scale(1, h / w); g.beginPath(); g.arc(w / 2, w / 2, w / 2, 0, Math.PI * 2); g.restore(); g.fill(); });
+  canvasTex('ink', 64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(45,25,60,0.9)'); gr.addColorStop(0.7, 'rgba(60,35,80,0.5)'); gr.addColorStop(1, 'rgba(60,35,80,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+  canvasTex('caramel', 64, 64, (g) => { g.fillStyle = '#B5651D'; g.beginPath(); g.moveTo(32, 4); g.bezierCurveTo(52, 30, 54, 60, 32, 60); g.bezierCurveTo(10, 60, 12, 30, 32, 4); g.fill(); g.fillStyle = 'rgba(255,255,255,0.6)'; g.beginPath(); g.arc(25, 40, 6, 0, Math.PI * 2); g.fill(); });
+  await Promise.all(Object.entries(FACE_FILES).map(([n, set]) => tex(n, '../assets/parts/' + set + '/' + n + '.png').catch(() => null)));
+  await choose('bonhomme');
+  requestAnimationFrame(frame);
+})();
+window.__p = () => ({ C: C && C.label, n: C && C.P && C.P.n, tris: C && C.P && C.P.idx.length / 3, cx: C && C.P && C.P.cx, cy: C && C.P && C.P.cy, U, ox, oy, st: { dizzy: st.dizzyT, air: st.airT, stretch: st.stretch, squash: st.squash } });
+}
+</script>
+</body>
+</html>
