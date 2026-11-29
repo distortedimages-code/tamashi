@@ -1,0 +1,19 @@
+{
+  "title": "Vinyle : membres et accessoires (2)",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-vinyle",
+  "parts": [
+    "claw",
+    "paw",
+    "sneaker",
+    "horns",
+    "crown",
+    "propeller",
+    "eye_stalk",
+    "flower"
+  ],
+  "prompt": "A sprite sheet of separate limbs and accessories for weird vinyl-toy creatures, each one alone. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Claw: one red crab pincer pointing up, the small moving finger on the right.\n2. Paw: one round furry paw seen from the front, palm facing the viewer with pink toe beans, pointing up.\n3. Sneaker: one chunky high-top sneaker seen from the side, toe pointing to the left, flat sole, white with a mint stripe.\n4. Horns: a pair of small curved cream horns side by side, slightly apart, bases at the bottom.\n\nBottom row, left to right:\n5. Crown: one small glossy gold crown with three round-tipped points, base at the bottom.\n6. Propeller: one tiny propeller on a short stick, red and blue blades, base at the bottom.\n7. Eye stalk: one thin bendy stalk with a single white eyeball and black pupil on top, base at the bottom.\n8. Flower: one daisy on a short stem with a yellow centre, base at the bottom."
+}

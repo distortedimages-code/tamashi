@@ -1,0 +1,19 @@
+{
+  "title": "Vinyle : yeux (kit 2) bizarres",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-vinyle",
+  "parts": [
+    "eye_white",
+    "pupil",
+    "eye_dot",
+    "eye_happy",
+    "eye_sleepy",
+    "eye_angry",
+    "eye_spiral",
+    "blush"
+  ],
+  "prompt": "A sprite sheet of separate weird face stickers for vinyl-toy creatures. Each sticker is ONE single eye (never a pair), or one cheek. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Eye white: one big empty almond-shaped eyeball with three long eyelashes on top, NO pupil.\n2. Pupil: one tall vertical cat-slit pupil, black with a tiny white highlight.\n3. Dot eye: one complete sparkly eye: a black oval with a big four-pointed white star highlight.\n4. Happy eye: one closed eye, a thick upward arch with two tiny lashes.\n\nBottom row, left to right:\n5. Sleepy eye: one half-closed eye with a heavy drooping lid over a black pupil.\n6. Angry eye: one glaring eye, a white eyeball with a tiny black pupil and a thick angry brow.\n7. Dizzy eye: one X-shaped knocked-out eye, two thick crossed strokes.\n8. Cheek: one round cheek spot made of three small freckle dots on a pale orange oval."
+}

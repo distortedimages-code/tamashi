@@ -1,0 +1,17 @@
+{
+  "title": "Vinyle : poulpe et flan",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 3,
+  "grid": true,
+  "style": "style-vinyle",
+  "parts": [
+    "poulpe_body",
+    "tentacle",
+    "tentacle_short",
+    "flan",
+    "plate",
+    "heart"
+  ],
+  "prompt": "A sprite sheet of separate parts for two vinyl-toy creatures, a round octopus and a wobbly pudding. Do not draw any face anywhere. Arrange exactly 6 parts in a neat grid of 2 rows and 3 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Octopus body: a round dome-shaped octopus head and mantle, glossy hot pink with a few lighter spots, front view, NO face, NO tentacles, slightly flattened bottom edge.\n2. Tentacle: one long straight tentacle hanging perfectly vertically, filling the whole height of its cell, thick at the top with a flat straight cut top edge, tapering to a thin rounded tip at the bottom, hot pink with one row of small pale suckers.\n3. Short tentacle: the same tentacle but only two thirds as long and a little chubbier, also perfectly vertical with a flat cut top edge.\n\nBottom row, left to right:\n4. Pudding: a big crème caramel pudding seen from the front, glossy golden custard body, a shiny dark amber caramel top dripping a little down the sides, NO face, flat bottom edge.\n5. Plate: a small round white plate with a mint rim, seen slightly from above so it looks like a flat ellipse, empty.\n6. Heart: one chubby glossy red heart."
+}

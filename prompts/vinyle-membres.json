@@ -1,0 +1,19 @@
+{
+  "title": "Vinyle : membres et accessoires (1)",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-vinyle",
+  "parts": [
+    "hand",
+    "foot",
+    "bird_foot",
+    "wing",
+    "antenna",
+    "sprout",
+    "bow",
+    "halo"
+  ],
+  "prompt": "A sprite sheet of separate limbs and accessories for weird vinyl-toy creatures, each one alone. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Hand: one chunky white four-finger glove hand, palm facing the viewer, fingers up, thumb on the right.\n2. Foot: one chubby hot-pink shoe-like foot seen from the side, toe pointing to the left, flat sole.\n3. Bird foot: one orange three-toed bird foot seen from the front, toes pointing down.\n4. Wing: one small bat wing, purple, attached side on the right, tip pointing up and left.\n\nBottom row, left to right:\n5. Antenna: one thin bendy antenna stalk with a glossy red ball on top, base at the bottom.\n6. Sprout: one tiny green sprout with two round leaves on a short stem, base at the bottom.\n7. Bow: one big glossy hot-pink ribbon bow with two loops and a knot.\n8. Halo: one golden halo ring seen slightly from above, a flat open oval."
+}
