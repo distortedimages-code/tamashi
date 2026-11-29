@@ -1,0 +1,19 @@
+{
+  "title": "Évolution : accessoires d'âge",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-vinyle",
+  "parts": [
+    "eggshell",
+    "pacifier",
+    "cap",
+    "bandage",
+    "glasses",
+    "moustache",
+    "brows",
+    "cane"
+  ],
+  "prompt": "A sprite sheet of 8 separate accessories that show the age of cute vinyl-toy creatures, each one alone, front view. Everything stays cute, funny and friendly, never spooky. Draw each part LARGE, filling most of its own grid cell; never draw small thumbnails or a sheet inside a cell. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Eggshell hat: the top half of a cracked white eggshell with a zigzag edge, worn like a little hat, open side down.\n2. Pacifier: a baby pacifier seen from the front, pink with a ring handle.\n3. Cap: a small sporty baseball cap seen from the front, worn slightly sideways, blue.\n4. Bandage: two small crossed sticking plasters forming an X, beige.\n\nBottom row, left to right:\n5. Glasses: a pair of round old-fashioned glasses with thin gold frames, as one piece.\n6. Moustache: a fluffy white curly moustache.\n7. Old eyebrows: a pair of bushy white eyebrows side by side, slightly apart, as one piece.\n8. Cane: a wooden walking cane with a curved handle at the top, standing straight up."
+}

@@ -1,0 +1,19 @@
+{
+  "title": "Évolution : oreilles et touffes",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-vinyle",
+  "parts": [
+    "ears_cat",
+    "ears_bunny",
+    "ears_bear",
+    "gills",
+    "tuft_curl",
+    "tuft_sprout",
+    "antennae",
+    "crest"
+  ],
+  "prompt": "A sprite sheet of 8 features that grow on top of the head of cute vinyl-toy creatures, each one alone, front view, base at the bottom, in a plain soft white-pink colour that will be tinted later. Everything stays cute, funny and friendly, never spooky. Draw each part LARGE, filling most of its own grid cell; never draw small thumbnails or a sheet inside a cell. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Cat ears: a pair of small pointy cat ears side by side, slightly apart, as one piece.\n2. Bunny ears: a pair of long upright bunny ears side by side, slightly apart, as one piece.\n3. Bear ears: a pair of small round bear ears side by side, wide apart, as one piece.\n4. Gills: a pair of frilly axolotl gills, three soft frills sticking out to each side, wide apart, as one piece.\n\nBottom row, left to right:\n5. Curl tuft: a single little curly hair tuft.\n6. Sprout tuft: a single tiny sprout with two round leaves, green.\n7. Antennae: a pair of thin bendy antennae with round balls on top, as one piece.\n8. Crest: a soft crest of three rounded spikes in a row, like a little dinosaur crest."
+}

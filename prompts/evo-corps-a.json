@@ -1,0 +1,19 @@
+{
+  "title": "Évolution : corps neutres (1)",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-vinyle",
+  "parts": [
+    "e_round",
+    "e_egg",
+    "e_pear",
+    "e_bean",
+    "e_drop",
+    "e_square",
+    "e_loaf",
+    "e_capsule"
+  ],
+  "prompt": "A sprite sheet of 8 plain base bodies for cute vinyl-toy creatures that will grow up and change shape. Each body is a simple, smooth silhouette in ONE plain colour with only soft shading and one glossy highlight: NO pattern, NO spots, NO texture, NO details, NO face, NO eyes, NO mouth, NO ears, NO arms, NO legs, NO accessories. Front view, thick dark plum outline. Everything stays cute, funny and friendly, never spooky. Draw each part LARGE, filling most of its own grid cell; never draw small thumbnails or a sheet inside a cell. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Round body: an almost perfect soft ball, mint green.\n2. Egg body: an upright egg, buttery yellow.\n3. Pear body: a pear-shaped body, wider at the bottom, coral pink.\n4. Bean body: a wide, squat jelly-bean blob, sky blue.\n\nBottom row, left to right:\n5. Drop body: a plump drop with a soft point on top, lilac.\n6. Square body: a soft rounded square, peach orange.\n7. Loaf body: a wide loaf with a flat bottom and a domed top, warm beige.\n8. Capsule body: a tall rounded capsule, bubblegum pink."
+}

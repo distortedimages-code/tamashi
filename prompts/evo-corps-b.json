@@ -1,0 +1,19 @@
+{
+  "title": "Évolution : corps neutres (2)",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-vinyle",
+  "parts": [
+    "e_cloud",
+    "e_peanut",
+    "e_bell",
+    "e_mochi",
+    "e_onion",
+    "e_heart",
+    "e_tri",
+    "e_gumdrop"
+  ],
+  "prompt": "A sprite sheet of 8 plain base bodies for cute vinyl-toy creatures that will grow up and change shape. Each body is a simple, smooth silhouette in ONE plain colour with only soft shading and one glossy highlight: NO pattern, NO spots, NO texture, NO details, NO face, NO eyes, NO mouth, NO ears, NO arms, NO legs, NO accessories. Front view, thick dark plum outline. Everything stays cute, funny and friendly, never spooky. Draw each part LARGE, filling most of its own grid cell; never draw small thumbnails or a sheet inside a cell. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Cloud body: a puffy body made of a few big round bumps, pale blue.\n2. Peanut body: a peanut shape with a soft waist, tan.\n3. Bell body: a bell-shaped dome with a flared bottom, teal.\n4. Mochi body: a very soft flattened dome, white with a hint of pink.\n\nBottom row, left to right:\n5. Onion body: a round body with a small soft point on top, violet.\n6. Heart body: a chubby rounded heart, red.\n7. Triangle body: a soft rounded triangle, lemon yellow.\n8. Gumdrop body: a gumdrop shape, a dome with straight sides and a flat bottom, lime green."
+}

@@ -1,0 +1,19 @@
+{
+  "title": "Évolution : queues et motifs",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-vinyle",
+  "parts": [
+    "tail_curly",
+    "tail_pompom",
+    "tail_long",
+    "tail_fin",
+    "belly",
+    "spot",
+    "stripes",
+    "heart_mark"
+  ],
+  "prompt": "A sprite sheet of 8 separate parts for cute vinyl-toy creatures, each one alone. Everything stays cute, funny and friendly, never spooky. Draw each part LARGE, filling most of its own grid cell; never draw small thumbnails or a sheet inside a cell. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Curly tail: a little curly pig-like tail, attached on its left end, curling to the right, pale pink.\n2. Pompom tail: a fluffy round pompom tail, white.\n3. Long tail: a long soft tail starting on the left and curving up to the right with a rounded tip, pale pink.\n4. Fin tail: a small rounded fish tail fin, attached on its left side, pointing right, pale pink.\n\nBottom row, left to right:\n5. Belly patch: a soft cream oval belly patch, flat, with a thin outline.\n6. Spot: one round soft spot, cream white, flat, with a thin outline.\n7. Stripes: three short curved stripes side by side like a forehead mark, dark plum.\n8. Heart mark: one small flat heart mark, white."
+}
