@@ -43,6 +43,7 @@ button:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
 <h1>Tamashi : prototype du moteur</h1>
 <div class="chips" id="chips" role="group" aria-label="Choisis ta créature"></div>
 <div class="chips styles" id="styles" role="group" aria-label="Style graphique du bonhomme"></div>
+<div class="chips styles" id="filters" role="group" aria-label="Quelles bestioles tirer au hasard"></div>
 <section class="stage" id="stage">
 <canvas id="scene" role="img" aria-label="Une créature dessinée qui se déforme quand on la touche, la tire ou la lance."></canvas>
 <p class="bubble" id="status" aria-live="polite">Chargement…</p>
@@ -565,6 +566,17 @@ function rollTama(bodies) {
 }
 let tamaSpec = null;
 const VB = (set, o) => Object.assign({ set }, o || {});
+const JF = (set, fam, list) => Object.fromEntries(Object.entries(list).map(([k, o]) => [k, Object.assign({ set, fam, jelly: true, top: true }, o)]));
+// How each jelly family is drawn: see-through amount, glitter, shine, wobble.
+const JELLY_FX = {
+  classique: { alpha: 0.93, n: 14, s: [0.05, 0.1], sp: [1.5, 3.5], shine: 0.4, k: [0.035, 0.065] },
+  sucree: { alpha: 1, n: 26, s: [0.025, 0.055], sp: [2.5, 5], shine: 0.15, k: [0.05, 0.08] },
+  cristal: { alpha: 0.84, n: 9, s: [0.06, 0.11], sp: [1.2, 2.5], shine: 0.75, k: [0.03, 0.05] },
+  bicolore: { alpha: 0.96, n: 8, s: [0.04, 0.08], sp: [1.5, 3], shine: 0.45, k: [0.04, 0.07] },
+  galaxie: { alpha: 0.96, n: 34, s: [0.035, 0.11], sp: [2, 5.5], shine: 0.3, k: [0.035, 0.06] }
+};
+const FILTERS = [['tout', 'Tout'], ['gelee', 'Gelées'], ['classique', 'Classiques'], ['sucree', 'Sucrées'], ['cristal', 'Cristal'], ['bicolore', 'Bicolores'], ['galaxie', 'Galaxie']];
+let critterFilter = 'gelee';
 const KITS = {
   vinyle: {
     bodies: {
@@ -576,10 +588,14 @@ const KITS = {
       teapot: VB('vinyle-corps-c', { mid: 0.53, rw: 0.56, faceV: 0.6 }), carton: VB('vinyle-corps-c', { toy: true }), storm: VB('vinyle-corps-c', { top: true, floaty: true, faceV: 0.42 }), pebble: VB('vinyle-corps-c', { top: true }),
       fish: VB('vinyle-corps-d', { top: true, rw: 0.62, faceV: 0.45 }), axolotl: VB('vinyle-corps-d'), owl: VB('vinyle-corps-d', { bird: true }),
       puffer: VB('vinyle-corps-d'), frog: VB('vinyle-corps-d'), bear: VB('vinyle-corps-d'), penguin: VB('vinyle-corps-d', { bird: true }),
-      j_drop: VB('vinyle-gelee-a', { jelly: true, top: true }), j_cube: VB('vinyle-gelee-a', { jelly: true, top: true }), j_bear: VB('vinyle-gelee-a', { jelly: true }), j_heart: VB('vinyle-gelee-a', { jelly: true }),
-      j_star: VB('vinyle-gelee-a', { jelly: true }), j_mochi: VB('vinyle-gelee-a', { jelly: true, top: true }), j_bean: VB('vinyle-gelee-a', { jelly: true, top: true }), j_egg: VB('vinyle-gelee-a', { jelly: true, top: true }),
-      j_blob: VB('vinyle-gelee-b', { jelly: true, top: true }), j_pear: VB('vinyle-gelee-b', { jelly: true }), j_cloud: VB('vinyle-gelee-b', { jelly: true, top: true, floaty: true }), j_pudding: VB('vinyle-gelee-b', { jelly: true, top: true }),
-      j_bell: VB('vinyle-gelee-b', { jelly: true, top: true }), j_peanut: VB('vinyle-gelee-b', { jelly: true, top: true }), j_wobble: VB('vinyle-gelee-b', { jelly: true, top: true }), j_gem: VB('vinyle-gelee-b', { jelly: true, top: true })
+      j_drop: VB('vinyle-gelee-a', { fam: 'classique', jelly: true, top: true }), j_cube: VB('vinyle-gelee-a', { fam: 'classique', jelly: true, top: true }), j_bear: VB('vinyle-gelee-a', { fam: 'classique', jelly: true }), j_heart: VB('vinyle-gelee-a', { fam: 'classique', jelly: true }),
+      j_star: VB('vinyle-gelee-a', { fam: 'classique', jelly: true }), j_mochi: VB('vinyle-gelee-a', { fam: 'classique', jelly: true, top: true }), j_bean: VB('vinyle-gelee-a', { fam: 'classique', jelly: true, top: true }), j_egg: VB('vinyle-gelee-a', { fam: 'classique', jelly: true, top: true }),
+      j_blob: VB('vinyle-gelee-b', { fam: 'classique', jelly: true, top: true }), j_pear: VB('vinyle-gelee-b', { fam: 'classique', jelly: true }), j_cloud: VB('vinyle-gelee-b', { fam: 'classique', jelly: true, top: true, floaty: true }), j_pudding: VB('vinyle-gelee-b', { fam: 'classique', jelly: true, top: true }),
+      j_bell: VB('vinyle-gelee-b', { fam: 'classique', jelly: true, top: true }), j_peanut: VB('vinyle-gelee-b', { fam: 'classique', jelly: true, top: true }), j_wobble: VB('vinyle-gelee-b', { fam: 'classique', jelly: true, top: true }), j_gem: VB('vinyle-gelee-b', { fam: 'classique', jelly: true, top: true }),
+      ...JF('gelee-sucree', 'sucree', { s_cola: {}, s_peach: {}, s_rasp: {}, s_straw: {}, s_mush: { faceV: 0.38 }, s_lemon: {}, s_egg: { faceV: 0.47 }, s_banana: { faceV: 0.55 } }),
+      ...JF('gelee-cristal', 'cristal', { c_bunny: {}, c_cat: {}, c_castle: {}, c_moon: {}, c_flower: {}, c_cupcake: {}, c_tri: {}, c_puff: {} }),
+      ...JF('gelee-bicolore', 'bicolore', { b_layer: {}, b_tower: {}, b_panna: {}, b_milkegg: { faceV: 0.55 }, b_swirl: {}, b_split: {}, b_core: {}, b_pop: {} }),
+      ...JF('gelee-galaxie', 'galaxie', { x_blob: {}, x_star: {}, x_planet: { rw: 0.52 }, x_comet: {}, x_moon: {}, x_gem: {}, x_cat: {}, x_drop: {} })
     },
     faces: ['vinyle-yeux', 'vinyle-yeux-2'], mouths: ['vinyle-bouches', 'vinyle-bouches-2'],
     limbSet: { h_glove: 'vinyle-mains', h_mitten: 'vinyle-mains', h_nub: 'vinyle-mains', h_three: 'vinyle-mains', h_jelly: 'vinyle-mains', h_baby: 'vinyle-mains', h_balloon: 'vinyle-mains', h_star: 'vinyle-mains',
@@ -609,7 +625,10 @@ const EMOTES = { rigolo: ['blep', 'wink', 'smirk', 'yum', 'sparkle'], fou: ['ble
 const ACC = { antenna: { w: 0.26, piv: 0.48 }, sprout: { w: 0.26, piv: 0.48 }, bow: { w: 0.42, piv: 0.1 }, horns: { w: 0.6, piv: 0.36 }, crown: { w: 0.36, piv: 0.4 }, propeller: { w: 0.32, piv: 0.45 }, eye_stalk: { w: 0.24, piv: 0.48 }, flower: { w: 0.3, piv: 0.48 } };
 let curKit = 'vinyle';
 function rollCritter(kitName) {
-  const K = KITS[kitName || curKit], S = rollTama(K.bodies);
+  const K = KITS[kitName || curKit], f = critterFilter;
+  let pool = K.bodies;
+  if (f !== 'tout') { const sub = Object.fromEntries(Object.entries(K.bodies).filter(([, b]) => b.jelly && (f === 'gelee' || b.fam === f))); if (Object.keys(sub).length) pool = sub; }
+  const S = rollTama(pool);
   S.kit = kitName || curKit; S.face = pick(K.faces); S.mouthKit = pick(K.mouths);
   S.hand = pick(K.hands); S.foot = pick(K.feet);
   if (K.accK !== undefined) S.acc = chance(K.accK) ? pick(K.accs) : null;
@@ -617,7 +636,17 @@ function rollCritter(kitName) {
   if (K.noWings && S.limbs === 'oiseau') S.limbs = chance(0.6) ? 'mains-pieds' : 'pieds';
   if (K.pool) { S.parts = {}; for (const k in K.pool) S.parts[k] = pick(K.pool[k]); }
   const B = K.bodies[S.body];
-  if (B.jelly) { S.kShape = rr(0.035, 0.065); S.jelly = true; if (S.moves === 'toy') S.moves = 'jelly'; }
+  if (!B.bird && S.mouth === 'beak' && (B.jelly || chance(0.7))) S.mouth = pick(['mouth_smile', 'mouth_cat']);
+  if (B.jelly && f !== 'tout' && S.acc && chance(0.5)) S.acc = null;
+  if (B.jelly) {
+    const J = JELLY_FX[B.fam] || JELLY_FX.classique; S.kShape = rr(J.k[0], J.k[1]); S.jelly = true; S.fam = B.fam || 'classique'; if (S.moves === 'toy') S.moves = 'jelly';
+    if (f !== 'tout') {
+      S.limbs = pick(['rien', 'rien', 'mains-pieds', 'mains-pieds', 'pieds', 'mains']);
+      if (chance(0.55)) S.hand = 'h_jelly';
+      if (S.fam === 'galaxie' || S.fam === 'cristal') S.hue = chance(0.6) ? 0 : rr(-Math.PI, Math.PI);
+      if (S.fam === 'sucree') S.hue = chance(0.4) ? 0 : rr(-Math.PI, Math.PI);
+    }
+  }
   S.rest = pick(['mouth_smile', 'mouth_smile', 'mouth_cat', 'smirk', 'blep', 'mouth_smile']);
   if (S.mouth === 'beak') S.rest = 'beak';
   if (S.mouth === 'mouth_tongue') S.rest = 'mouth_tongue';
@@ -805,7 +834,9 @@ const CREATURES = {
       this.face.cheeks = [[mid - du * 1.55, fv + mouthDv * 0.55], [mid + du * 1.55, fv + mouthDv * 0.55]];
       this.shape = shape;
       this.glitter = [];
-      if (S.jelly) for (let g = 0; g < 14; g++) { const v = rr(shape.top + 0.12, shape.bottom - 0.1), r0 = shape.rowAt(v), pad = (r0[1] - r0[0]) * 0.16; if (r0[1] - r0[0] < 0.15) continue; this.glitter.push({ u: rr(r0[0] + pad, r0[1] - pad), v, ph: rr(0, 6.28), sp: rr(1.5, 3.5), s: rr(0.05, 0.1) }); }
+      this.jfx = S.jelly ? JELLY_FX[S.fam] || JELLY_FX.classique : null; this.lag = { x: 0, y: 0 };
+      if (this.jfx) { const J = this.jfx; for (let g = 0; g < J.n; g++) { const v = rr(shape.top + 0.1, shape.bottom - 0.08), r0 = shape.rowAt(v), pad = (r0[1] - r0[0]) * 0.14; if (r0[1] - r0[0] < 0.15) continue; this.glitter.push({ u: rr(r0[0] + pad, r0[1] - pad), v, ph: rr(0, 6.28), sp: rr(J.sp[0], J.sp[1]), s: rr(J.s[0], J.s[1]), d: rr(0.4, 1) }); } }
+      { const r1 = shape.rowAt(shape.top + 0.16); this.shineAt = [r1[0] + (r1[1] - r1[0]) * 0.3, shape.top + 0.16]; }
       this.emote = null; this.emoteT = 0; this.emoteNext = rr(2.5, 5);
       // limbs
       const L = [];
@@ -861,8 +892,14 @@ const CREATURES = {
       for (const L of feet) quadW(L.name, L.x, L.y, L.w, L.rot, L.side > 0);
       const A = this.acc;
       if (A && A.name === 'halo') { const t = toWorldP(P, (A.u - 0.5) * P.w, -P.h * 0.5 + (A.v - 0.5) * 0 - 0.22 + Math.sin(st.t * 2.4) * 0.04); quadW('halo', t.x, t.y, P.w * 0.5, P.th * 0.5 + A.ang * 0.3, false); }
-      curHue = this.spec.hue; if (this.spec.jelly) curAlpha = 0.93; drawPatch(P); curAlpha = 1; curHue = 0;
-      for (const g of this.glitter) { const tw = Math.pow(Math.max(0, Math.sin(st.t * g.sp + g.ph)), 6); if (tw < 0.05) continue; const q = patchPoint(P, g.u, g.v); quadW('fx_sparkle', q.x, q.y, g.s * (0.5 + tw) * P.w / 1.6, st.t * 0.5 + g.ph, false, tw); }
+      const J = this.jfx;
+      curHue = this.spec.hue; if (J) curAlpha = J.alpha; drawPatch(P); curAlpha = 1; curHue = 0;
+      if (J) {
+        // the bits inside lag behind the body, so the jelly looks deep
+        const v = patchVel(P), L = this.lag; L.x += (-v.x * 0.05 - L.x) * 0.2; L.y += (-v.y * 0.05 - L.y) * 0.2; const lx = Math.max(-0.08, Math.min(0.08, L.x)), ly = Math.max(-0.08, Math.min(0.08, L.y));
+        for (const g of this.glitter) { const tw = Math.pow(Math.max(0, Math.sin(st.t * g.sp + g.ph)), this.spec.fam === 'sucree' ? 10 : 6); if (tw < 0.05) continue; const q = patchPoint(P, g.u, g.v); quadW('fx_sparkle', q.x + lx * g.d, q.y + ly * g.d, g.s * (0.5 + tw) * P.w / 1.6, st.t * 0.5 + g.ph, false, tw); }
+        const sh = patchPoint(P, this.shineAt[0], this.shineAt[1]); quadW('shine', sh.x, sh.y, P.w * 0.3, P.th - 0.6, false, J.shine, 0.55);
+      }
       if (A && A.name !== 'halo') {
         const base = patchPoint(P, A.u, Math.min(0.98, A.v + 0.03)), Ta = TX(A.name), cfg = ACC[A.name] || ACC.antenna;
         if (Ta) { const w = P.w * cfg.w, h = w * Ta.h / Ta.w, a = P.th + A.ang, piv = cfg.piv;
@@ -1102,6 +1139,12 @@ let last = performance.now(), accum = 0;
 /* ---------------- UI ---------------- */
 const chipsEl = document.getElementById('chips');
 const stylesEl = document.getElementById('styles');
+const filtersEl = document.getElementById('filters');
+for (const [key, label] of FILTERS) {
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.f = key; b.textContent = label; b.setAttribute('aria-pressed', String(key === critterFilter));
+  b.addEventListener('click', () => { audio(); critterFilter = key; for (const c of filtersEl.children) c.setAttribute('aria-pressed', String(c.dataset.f === key)); tamaSpec = null; choose('hasard'); sfx.hi(); });
+  filtersEl.appendChild(b);
+}
 for (const key of Object.keys(STYLES).sort((a, b) => (b === 'da-vinyle') - (a === 'da-vinyle'))) {
   const b = document.createElement('button'); b.type = 'button'; b.dataset.s = key; b.textContent = STYLES[key].label; b.setAttribute('aria-pressed', String(key === curStyle));
   b.addEventListener('click', async () => {
@@ -1124,10 +1167,12 @@ async function choose(key) {
   try { await def.build(); } catch (e) { setStatus('Il manque des images pour ' + def.label + '.'); console.error(e); return; }
   C = def; VOICE = def.voice; FM = def.fm;
   stylesEl.hidden = key !== 'bonhomme';
+  filtersEl.hidden = key !== 'hasard';
   for (const b of stylesEl.children) b.setAttribute('aria-pressed', String(b.dataset.s === curStyle));
   for (const k of ['happyT', 'laughT', 'pokeT', 'dizzyT', 'loveT', 'airT', 'hideT', 'waveT', 'clapT', 'inkT', 'tentWaveT', 'funT', 'walkT', 'grumpyT', 'cryT']) st[k] = 0;
   for (const b of chipsEl.children) b.setAttribute('aria-pressed', String(b.dataset.k === key));
-  if (key === 'hasard') { const S = def.spec; idleText = S.name + ', ' + TRAITS[S.trait].label + '. Touche encore « Au hasard » pour un autre.'; setStatus(idleText); return; }
+  if (key === 'hasard') { const S = def.spec; const famL = { classique: 'gelée classique', sucree: 'gelée sucrée', cristal: 'gelée cristal', bicolore: 'gelée bicolore', galaxie: 'gelée galaxie' }[S.fam];
+    idleText = S.name + (famL ? ' (' + famL + ')' : '') + ', ' + TRAITS[S.trait].label + '. Touche encore « Au hasard » pour un autre.'; setStatus(idleText); return; }
   idleText = { bonhomme: 'Touche-le : il salue, se cache les yeux, applaudit.', poulpe: 'Attrape un tentacule, ou touche ses yeux…', flan: 'Tapote le flan, écrase-le, lance-le !' }[key];
   setStatus(idleText);
 }
@@ -1154,6 +1199,7 @@ document.getElementById('bFun').addEventListener('click', () => { audio(); if (!
 (async () => {
   new ResizeObserver(resize).observe(stage); resize();
   canvasTex('shadow', 128, 64, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(120,40,80,0.35)'); gr.addColorStop(1, 'rgba(120,40,80,0)'); g.fillStyle = gr; g.save(); g.scale(1, h / w); g.beginPath(); g.arc(w / 2, w / 2, w / 2, 0, Math.PI * 2); g.restore(); g.fill(); });
+  canvasTex('shine', 64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
   canvasTex('zz', 64, 64, (g) => { g.font = '700 54px Fredoka, Nunito, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 8; g.strokeStyle = '#FFFFFF'; g.strokeText('z', 32, 34); g.fillStyle = '#2E3160'; g.fillText('z', 32, 34); });
   canvasTex('ink', 64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(45,25,60,0.9)'); gr.addColorStop(0.7, 'rgba(60,35,80,0.5)'); gr.addColorStop(1, 'rgba(60,35,80,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
   canvasTex('caramel', 64, 64, (g) => { g.fillStyle = '#B5651D'; g.beginPath(); g.moveTo(32, 4); g.bezierCurveTo(52, 30, 54, 60, 32, 60); g.bezierCurveTo(10, 60, 12, 30, 32, 4); g.fill(); g.fillStyle = 'rgba(255,255,255,0.6)'; g.beginPath(); g.arc(25, 40, 6, 0, Math.PI * 2); g.fill(); });
