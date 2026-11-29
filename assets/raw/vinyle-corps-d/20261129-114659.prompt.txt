@@ -1,0 +1,20 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of 8 different bodies for weird little vinyl-toy creatures. Each body is shown alone, front view, with NO face at all (no eyes, no mouth, no blush, no eyebrows), NO arms and NO legs, so a face and floating hands and feet can be added later. Keep a large plain, smooth area in the middle of each body for the face. Use a different bold pop colour for each body. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Fish body: a round fish standing upright, front view, with small fins sticking out on both sides and a forked tail peeking out at the bottom, coral.
+2. Axolotl body: a round soft body with three frilly pink gills sticking out on each side of the top, pastel pink.
+3. Bat-eared fuzzball body: a round fuzzy ball with two huge pointy bat ears, purple.
+4. Owl body: an egg-shaped body with two little ear tufts on top and a lighter round belly patch, brown and cream.
+
+Bottom row, left to right:
+5. Pufferfish body: a round pufferfish covered in short soft spikes, yellow with pale spots.
+6. Frog body: a wide frog-like head-body with two round bumps on top, bright green with a pale yellow lower half.
+7. Bear body: a round chubby body with two small round ears and a big oval belly patch, chocolate and tan.
+8. Penguin body: a pear-shaped penguin body, navy back with a big white face-and-belly area, a small tuft on top.
+
+Art style for the "vinyle" family: designer vinyl toy mixed with bold pop sticker art. Perfectly smooth, glossy vinyl surfaces, a very thick dark plum outline of even weight around every shape, flat bright pop colours with one crisp white highlight, a few tiny halftone dots in the shadows. Playful, weird and cute at the same time, like a collectible art toy. Every design is an original character, not an existing one.
+
+Layout rules: every part is completely separate, with a lot of empty space around it; parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in its cell, in strict front view unless the part says otherwise. Transparent background: no scenery, no ground, no cast shadow, no text, no numbers, no labels, no watermark, no frame. All parts share the same thick plum outline and the same glossy finish.

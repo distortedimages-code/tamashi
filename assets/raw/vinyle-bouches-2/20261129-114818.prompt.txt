@@ -1,0 +1,20 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of separate weird mouths for vinyl-toy creatures, each one alone. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Smile: a small closed smile with one little white fang poking down.
+2. Big mouth: a huge open mouth full of tiny pointy white teeth, with a pink tongue.
+3. Buck teeth: a small smile with two big square front teeth.
+4. Surprised mouth: a small round 'o' mouth with a drop of drool.
+
+Bottom row, left to right:
+5. Shark grin: a wide zigzag grin of sharp white teeth.
+6. Pout: a crooked, wobbly zigzag line.
+7. Long tongue: an open smile with a very long pink tongue hanging down.
+8. Duck bill: a flat rounded yellow duck bill seen from the front.
+
+Art style for the "vinyle" family: designer vinyl toy mixed with bold pop sticker art. Perfectly smooth, glossy vinyl surfaces, a very thick dark plum outline of even weight around every shape, flat bright pop colours with one crisp white highlight, a few tiny halftone dots in the shadows. Playful, weird and cute at the same time, like a collectible art toy. Every design is an original character, not an existing one.
+
+Layout rules: every part is completely separate, with a lot of empty space around it; parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in its cell, in strict front view unless the part says otherwise. Transparent background: no scenery, no ground, no cast shadow, no text, no numbers, no labels, no watermark, no frame. All parts share the same thick plum outline and the same glossy finish.

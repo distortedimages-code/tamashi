@@ -1,0 +1,20 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of 8 different bodies for weird little vinyl-toy creatures. Each body is shown alone, front view, with NO face at all (no eyes, no mouth, no blush, no eyebrows), NO arms and NO legs, so a face and floating hands and feet can be added later. Keep a large plain, smooth area in the middle of each body for the face. Use a different bold pop colour for each body. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Slug body: a tall, rounded, upright slug shape, glossy lime with a lighter belly.
+2. Brain body: a pink brain-shaped blob with soft folds on top and a smooth lower half.
+3. Jellyfish body: a round dome with a short frilly wavy skirt at the bottom, translucent-looking aqua.
+4. Triple blob body: three soft bubbles fused together in a triangle, one big at the bottom and two smaller on top, bubblegum pink.
+
+Bottom row, left to right:
+5. Noodle body: a tall, thin, wobbly worm standing upright with a slight S-curve, sunny yellow.
+6. Lumpy body: a lumpy potato monster with a few round warts, orange.
+7. Cube body: a soft rounded cube seen from the front, like a squishy dice without pips, cobalt blue.
+8. Star body: a chubby five-pointed star with very rounded tips, lemon yellow.
+
+Art style for the "vinyle" family: designer vinyl toy mixed with bold pop sticker art. Perfectly smooth, glossy vinyl surfaces, a very thick dark plum outline of even weight around every shape, flat bright pop colours with one crisp white highlight, a few tiny halftone dots in the shadows. Playful, weird and cute at the same time, like a collectible art toy. Every design is an original character, not an existing one.
+
+Layout rules: every part is completely separate, with a lot of empty space around it; parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in its cell, in strict front view unless the part says otherwise. Transparent background: no scenery, no ground, no cast shadow, no text, no numbers, no labels, no watermark, no frame. All parts share the same thick plum outline and the same glossy finish.

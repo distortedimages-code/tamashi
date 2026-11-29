@@ -1,0 +1,20 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of separate limbs and accessories for weird vinyl-toy creatures, each one alone. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Claw: one red crab pincer pointing up, the small moving finger on the right.
+2. Paw: one round furry paw seen from the front, palm facing the viewer with pink toe beans, pointing up.
+3. Sneaker: one chunky high-top sneaker seen from the side, toe pointing to the left, flat sole, white with a mint stripe.
+4. Horns: a pair of small curved cream horns side by side, slightly apart, bases at the bottom.
+
+Bottom row, left to right:
+5. Crown: one small glossy gold crown with three round-tipped points, base at the bottom.
+6. Propeller: one tiny propeller on a short stick, red and blue blades, base at the bottom.
+7. Eye stalk: one thin bendy stalk with a single white eyeball and black pupil on top, base at the bottom.
+8. Flower: one daisy on a short stem with a yellow centre, base at the bottom.
+
+Art style for the "vinyle" family: designer vinyl toy mixed with bold pop sticker art. Perfectly smooth, glossy vinyl surfaces, a very thick dark plum outline of even weight around every shape, flat bright pop colours with one crisp white highlight, a few tiny halftone dots in the shadows. Playful, weird and cute at the same time, like a collectible art toy. Every design is an original character, not an existing one.
+
+Layout rules: every part is completely separate, with a lot of empty space around it; parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in its cell, in strict front view unless the part says otherwise. Transparent background: no scenery, no ground, no cast shadow, no text, no numbers, no labels, no watermark, no frame. All parts share the same thick plum outline and the same glossy finish.
