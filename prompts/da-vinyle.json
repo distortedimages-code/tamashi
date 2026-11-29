@@ -1,0 +1,19 @@
+{
+  "title": "Test de DA : Vinyle pop",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-neutre",
+  "parts": [
+    "body",
+    "hand",
+    "foot",
+    "eye_white",
+    "pupil",
+    "eye_happy",
+    "mouth_smile",
+    "mouth_open"
+  ],
+  "prompt": "A sprite sheet of separate parts for one cute little character with a lot of personality: a small, chubby, pear-shaped creature with a little curl on top of its head, who has floating hands and feet (no arms and no legs). Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Body: the whole pear-shaped body with the curl on top, front view, with NO face (no eyes, no mouth, no eyebrows), no arms, no legs.\n2. Hand: one chunky four-finger glove-like hand, palm facing the viewer, fingers pointing up, thumb on the right.\n3. Foot: one chubby rounded shoe-like foot seen from the side, toe pointing to the left, flat sole at the bottom.\n4. Eye white: one big empty eyeball with NO pupil and NO iris.\n\nBottom row, left to right:\n5. Pupil: one round pupil, a dark disc with a small highlight.\n6. Happy closed eye: an upward arch, like a little rainbow (^ shape).\n7. Closed smiling mouth.\n8. Wide open laughing mouth with a tongue.\n\nArt style: designer vinyl toy mixed with bold sticker art. Perfectly smooth glossy vinyl, a very thick dark plum outline around every shape, flat bright pop colours with one crisp white highlight, a few tiny halftone dots in the shadows. Body bright mint, hands white, feet hot pink."
+}
