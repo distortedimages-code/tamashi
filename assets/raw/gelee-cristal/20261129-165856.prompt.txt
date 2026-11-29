@@ -1,0 +1,20 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of 8 different jelly-candy bodies for cute, funny vinyl-toy creatures. Style: crystal-clear jelly, very see-through with a light candy tint, crisp white highlights, and small things suspended inside like fruit slices, tiny stars and mini hearts. Each body is shown alone, front view, with NO face at all (no eyes, no mouth, no blush), NO arms and NO legs. Keep a calm area in the middle for the face. Keep the thick dark plum outline. No air bubbles. Everything stays cute and friendly, never spooky. Draw each body LARGE, filling most of its own grid cell; never draw small thumbnails or a sheet inside a cell. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Bunny jelly: a round body with two long upright ears, clear strawberry tint with strawberry slices inside.
+2. Cat jelly: a round body with two pointy cat ears, clear lime tint with little lime wedges inside.
+3. Castle jelly: a tall jelly mould with soft ridges and a rounded top, clear blue tint with tiny stars inside.
+4. Moon jelly: a chubby crescent moon standing up, clear lemon tint with tiny sparkles inside.
+
+Bottom row, left to right:
+5. Flower jelly: a five-petal rounded flower shape, clear pink tint with mini hearts inside.
+6. Cupcake jelly: a jelly cupcake with a swirly top, clear lilac tint with sprinkles inside.
+7. Triangle jelly: a soft rounded triangle, clear orange tint with orange segments inside.
+8. Puff jelly: a puffy rounded square cushion, clear mint tint with tiny leaves inside.
+
+Art style for the "vinyle" family: designer vinyl toy mixed with bold pop sticker art. Perfectly smooth, glossy vinyl surfaces, a very thick dark plum outline of even weight around every shape, flat bright pop colours with one crisp white highlight, a few tiny halftone dots in the shadows. Playful, weird and cute at the same time, like a collectible art toy. Every design is an original character, not an existing one.
+
+Layout rules: every part is completely separate, with a lot of empty space around it; parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in its cell, in strict front view unless the part says otherwise. Transparent background: no scenery, no ground, no cast shadow, no text, no numbers, no labels, no watermark, no frame. All parts share the same thick plum outline and the same glossy finish.

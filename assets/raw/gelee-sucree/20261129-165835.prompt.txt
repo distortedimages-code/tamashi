@@ -1,0 +1,20 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of 8 different jelly-candy bodies for cute, funny vinyl-toy creatures. Style: sour gummy candies coated in sugar, a soft matte surface covered in fine sparkly sugar crystals, bright candy colours with a slightly translucent rim. Each body is shown alone, front view, with NO face at all (no eyes, no mouth, no blush), NO arms and NO legs. Keep a calm area in the middle for the face. Keep the thick dark plum outline. No air bubbles. Everything stays cute and friendly, never spooky. Draw each body LARGE, filling most of its own grid cell; never draw small thumbnails or a sheet inside a cell. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Cola-bottle gummy: a chubby cola-bottle shape, brown fading to clear at the top.
+2. Peach gummy: a round peach shape, orange and yellow, with a little leaf.
+3. Raspberry gummy: a bumpy raspberry dome, magenta.
+4. Strawberry gummy: a strawberry shape, red top half and creamy white bottom half.
+
+Bottom row, left to right:
+5. Mushroom gummy: a mushroom with a big pink cap and a short white stem; the face area is on the cap.
+6. Lemon gummy: a plump lemon shape, bright yellow.
+7. Fried-egg gummy: a soft white blob with a big round yellow yolk in the middle.
+8. Banana gummy: a short, curved, chubby banana standing up, yellow.
+
+Art style for the "vinyle" family: designer vinyl toy mixed with bold pop sticker art. Perfectly smooth, glossy vinyl surfaces, a very thick dark plum outline of even weight around every shape, flat bright pop colours with one crisp white highlight, a few tiny halftone dots in the shadows. Playful, weird and cute at the same time, like a collectible art toy. Every design is an original character, not an existing one.
+
+Layout rules: every part is completely separate, with a lot of empty space around it; parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in its cell, in strict front view unless the part says otherwise. Transparent background: no scenery, no ground, no cast shadow, no text, no numbers, no labels, no watermark, no frame. All parts share the same thick plum outline and the same glossy finish.
