@@ -1,0 +1,20 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of separate expressive eye stickers for cute vinyl-toy creatures. Each sticker is ONE single eye (never a pair). Everything must stay cute, funny and friendly, never spooky. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Heart eye: one glossy red heart used as an eye.
+2. Star eye: one glossy yellow five-pointed star used as an eye.
+3. Squeezed eye: one tightly closed eye drawn as a thick '>' chevron.
+4. Crying eye: one closed eye, a thick downward arch, with a stream of light-blue tears.
+
+Bottom row, left to right:
+5. Teary eye: one huge glossy eye brimming with tears, black with several white highlights and a wobbly blue tear line at the bottom.
+6. Bored eye: one eye with a flat heavy eyelid covering the top half, black pupil peeking below.
+7. Sparkly eye: one big kawaii eye, dark with a big white highlight, a small one and a tiny pink glint.
+8. Content eye: one closed eye drawn as a short thick flat line.
+
+Art style for the "vinyle" family: designer vinyl toy mixed with bold pop sticker art. Perfectly smooth, glossy vinyl surfaces, a very thick dark plum outline of even weight around every shape, flat bright pop colours with one crisp white highlight, a few tiny halftone dots in the shadows. Playful, weird and cute at the same time, like a collectible art toy. Every design is an original character, not an existing one.
+
+Layout rules: every part is completely separate, with a lot of empty space around it; parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in its cell, in strict front view unless the part says otherwise. Transparent background: no scenery, no ground, no cast shadow, no text, no numbers, no labels, no watermark, no frame. All parts share the same thick plum outline and the same glossy finish.

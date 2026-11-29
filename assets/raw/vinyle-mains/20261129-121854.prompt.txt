@@ -1,0 +1,20 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of 8 different kinds of single cartoon hands for cute vinyl-toy creatures. Every hand is open, palm facing the viewer, pointing up, with the thumb on the right side, drawn alone. Everything must stay cute, funny and friendly, never spooky. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Glove: a chunky white four-finger cartoon glove.
+2. Mitten: a round knitted-looking mitten with a thumb, sky blue.
+3. Nub: a simple round little hand like a soft ball with a tiny thumb bump, pale peach.
+4. Three fingers: a cartoon hand with three round fingers and a thumb, lemon yellow.
+
+Bottom row, left to right:
+5. Jelly hand: a translucent gummy hand with four round fingers, pink jelly with glitter.
+6. Baby hand: a chubby baby hand with dimpled knuckles and five tiny fingers, rosy.
+7. Balloon hand: an inflated, puffy, shiny hand like a balloon, mint green with a little knot at the wrist.
+8. Star hand: a soft rounded five-pointed star used as a hand, orange.
+
+Art style for the "vinyle" family: designer vinyl toy mixed with bold pop sticker art. Perfectly smooth, glossy vinyl surfaces, a very thick dark plum outline of even weight around every shape, flat bright pop colours with one crisp white highlight, a few tiny halftone dots in the shadows. Playful, weird and cute at the same time, like a collectible art toy. Every design is an original character, not an existing one.
+
+Layout rules: every part is completely separate, with a lot of empty space around it; parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in its cell, in strict front view unless the part says otherwise. Transparent background: no scenery, no ground, no cast shadow, no text, no numbers, no labels, no watermark, no frame. All parts share the same thick plum outline and the same glossy finish.

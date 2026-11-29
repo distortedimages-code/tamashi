@@ -1,0 +1,20 @@
+model: gpt-image-2.5-flare
+magenta: False
+
+A sprite sheet of 8 gestures of the same chunky white four-finger cartoon glove hand, a right hand seen from the front, pointing up, with the thumb on the right side, each gesture drawn alone. Same size and style for all eight. Everything must stay cute, funny and friendly, never spooky. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.
+
+Top row, left to right:
+1. Fist: a closed round fist.
+2. Pointing: the index finger pointing straight up, other fingers folded.
+3. Peace sign: index and middle fingers up in a V.
+4. Thumbs up: a fist with the thumb pointing up.
+
+Bottom row, left to right:
+5. OK sign: thumb and index finger touching in a circle, other fingers up.
+6. Jazz hand: all fingers spread wide open.
+7. Side hand: a flat open hand seen from the side, as for clapping.
+8. Cupped hand: an open hand slightly cupped as if holding something small.
+
+Art style for the "vinyle" family: designer vinyl toy mixed with bold pop sticker art. Perfectly smooth, glossy vinyl surfaces, a very thick dark plum outline of even weight around every shape, flat bright pop colours with one crisp white highlight, a few tiny halftone dots in the shadows. Playful, weird and cute at the same time, like a collectible art toy. Every design is an original character, not an existing one.
+
+Layout rules: every part is completely separate, with a lot of empty space around it; parts never touch, overlap or share a shape. Draw each part once, as large as its grid cell allows, centred in its cell, in strict front view unless the part says otherwise. Transparent background: no scenery, no ground, no cast shadow, no text, no numbers, no labels, no watermark, no frame. All parts share the same thick plum outline and the same glossy finish.
