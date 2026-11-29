@@ -179,7 +179,9 @@ function drawQuad(T, cx, cy, w, h, rot, flip, alpha) {
   const a = curAlpha; if (alpha !== undefined) curAlpha = a * alpha;
   drawTris(T, v, QI); curAlpha = a;
 }
-function quadW(name, cx, cy, w, rot, flip, alpha, sy) { const T = TEX[name]; if (!T) return; drawQuad(T, cx, cy, w, w * T.h / T.w * (sy || 1), rot, flip, alpha); }
+const ALIAS = {};
+const TX = (n) => TEX[ALIAS[n] || n];
+function quadW(name, cx, cy, w, rot, flip, alpha, sy) { const T = TX(name); if (!T) return; drawQuad(T, cx, cy, w, w * T.h / T.w * (sy || 1), rot, flip, alpha); }
 
 /* ---------------- Sound ---------------- */
 let actx = null, VOICE = 700, FM = 1;
@@ -505,7 +507,7 @@ const STYLES = {
 };
 const PEAR_FACE = { eyes: [[0.37, 0.585], [0.63, 0.585]], eyeW: 0.4, mouthAt: [0.5, 0.775], mouthW: 0.36 };
 for (const k in STYLES) if (STYLES[k].own) { STYLES[k].face = PEAR_FACE; STYLES[k].bw = 1.62; }
-let curStyle = 'gelee';
+let curStyle = 'da-vinyle';
 
 /* ---------------- Random critters from the "tama" kit ---------------- */
 const TAMA_BODIES = {
@@ -546,12 +548,13 @@ function bodyShape(T) {
   const rowAt = (v) => rows[Math.max(0, Math.min(chh - 1, Math.round(v * chh)))] || [0.3, 0.7];
   return { rows, rowAt, top: top / chh, bottom: (bot + 1) / chh, centroid: sumN ? sumV / sumN : 0.55, topV, topU };
 }
-function rollTama() {
-  const name = pick(Object.keys(TAMA_BODIES)), B = TAMA_BODIES[name], tk = pick(Object.keys(TRAITS)), tr = TRAITS[tk];
+function rollTama(bodies) {
+  bodies = bodies || TAMA_BODIES;
+  const name = pick(Object.keys(bodies)), B = bodies[name], tk = pick(Object.keys(TRAITS)), tr = TRAITS[tk];
   let limbs = B.floaty ? (chance(0.7) ? 'mains' : 'rien') : B.bird ? (chance(0.7) ? 'oiseau' : 'pieds') : pick(['mains-pieds', 'mains-pieds', 'mains-pieds', 'pieds', 'pieds', 'oiseau', 'rien', 'mains']);
   const eyes = chance(0.55) ? 'big' : 'dot';
   const mouth = (B.bird || limbs === 'oiseau') && chance(0.8) ? 'beak' : pick(['mouth_smile', 'mouth_smile', 'mouth_cat', 'mouth_tongue', 'mouth_cat']);
-  const acc = B.top && chance(0.55) ? pick(['antenna', 'sprout', 'bow', 'halo']) : (limbs !== 'oiseau' && chance(0.12) ? 'halo' : null);
+  const acc = B.top && chance(0.6) ? pick(['antenna', 'sprout', 'bow', 'halo']) : (limbs !== 'oiseau' && chance(0.12) ? 'halo' : null);
   return {
     body: name, set: B.set, trait: tk, name: tamaName(), limbs, eyes, mouth, acc,
     hue: chance(0.45) ? 0 : rr(-Math.PI, Math.PI), blush: chance(0.65), laugh: chance(0.35) ? 'mouth_teeth' : 'mouth_open',
@@ -560,12 +563,46 @@ function rollTama() {
   };
 }
 let tamaSpec = null;
+const VB = (set, o) => Object.assign({ set }, o || {});
+const KITS = {
+  vinyle: {
+    bodies: {
+      tooth: VB('vinyle-corps-a', { top: true }), sock: VB('vinyle-corps-a'), eggplant: VB('vinyle-corps-a'), pickle: VB('vinyle-corps-a', { top: true }),
+      toast: VB('vinyle-corps-a', { top: true, toy: true }), friedegg: VB('vinyle-corps-a', { top: true, faceV: 0.47 }), onigiri: VB('vinyle-corps-a', { top: true }), cactus: VB('vinyle-corps-a'),
+      slug: VB('vinyle-corps-b', { top: true }), brain: VB('vinyle-corps-b'), jelly: VB('vinyle-corps-b', { top: true, floaty: true }),
+      lumpy: VB('vinyle-corps-b', { top: true }), cube: VB('vinyle-corps-b', { top: true, toy: true }), star: VB('vinyle-corps-b'),
+      bulb: VB('vinyle-corps-c', { top: true, faceV: 0.42 }), bin: VB('vinyle-corps-c', { toy: true, faceV: 0.62 }), pot: VB('vinyle-corps-c', { faceV: 0.68 }), cone: VB('vinyle-corps-c', { toy: true }),
+      teapot: VB('vinyle-corps-c', { mid: 0.53, rw: 0.56, faceV: 0.6 }), carton: VB('vinyle-corps-c', { toy: true }), storm: VB('vinyle-corps-c', { top: true, floaty: true, faceV: 0.42 }), pebble: VB('vinyle-corps-c', { top: true }),
+      fish: VB('vinyle-corps-d', { top: true, rw: 0.62, faceV: 0.45 }), axolotl: VB('vinyle-corps-d'), batball: VB('vinyle-corps-d'), owl: VB('vinyle-corps-d', { bird: true }),
+      puffer: VB('vinyle-corps-d'), frog: VB('vinyle-corps-d'), bear: VB('vinyle-corps-d'), penguin: VB('vinyle-corps-d', { bird: true })
+    },
+    faces: ['vinyle-yeux', 'vinyle-yeux-2'], mouths: ['vinyle-bouches', 'vinyle-bouches-2'],
+    limbSet: { hand: 'vinyle-membres', foot: 'vinyle-membres', bird_foot: 'vinyle-membres', wing: 'vinyle-membres', antenna: 'vinyle-membres', sprout: 'vinyle-membres', bow: 'vinyle-membres', halo: 'vinyle-membres',
+      claw: 'vinyle-membres-2', paw: 'vinyle-membres-2', sneaker: 'vinyle-membres-2', horns: 'vinyle-membres-2', crown: 'vinyle-membres-2', propeller: 'vinyle-membres-2', eye_stalk: 'vinyle-membres-2', flower: 'vinyle-membres-2' },
+    hands: ['hand', 'hand', 'claw', 'paw'], feet: ['foot', 'foot', 'sneaker'], accs: ['antenna', 'sprout', 'bow', 'halo', 'horns', 'horns', 'crown', 'propeller', 'eye_stalk', 'flower'], eyeN: true
+  },
+  tama: {
+    bodies: TAMA_BODIES, faces: ['tama-yeux'], mouths: ['tama-bouches'],
+    limbSet: Object.fromEntries(TAMA_LIMBS.map((n) => [n, 'tama-membres'])), hands: ['hand'], feet: ['foot'], accs: ['antenna', 'sprout', 'bow', 'halo']
+  }
+};
+const ACC = { antenna: { w: 0.26, piv: 0.48 }, sprout: { w: 0.26, piv: 0.48 }, bow: { w: 0.42, piv: 0.1 }, horns: { w: 0.6, piv: 0.36 }, crown: { w: 0.36, piv: 0.4 }, propeller: { w: 0.32, piv: 0.45 }, eye_stalk: { w: 0.24, piv: 0.48 }, flower: { w: 0.3, piv: 0.48 } };
+let curKit = 'vinyle';
+function rollCritter(kitName) {
+  const K = KITS[kitName || curKit], S = rollTama(K.bodies);
+  S.kit = kitName || curKit; S.face = pick(K.faces); S.mouthKit = pick(K.mouths);
+  S.hand = pick(K.hands); S.foot = pick(K.feet);
+  if (S.acc) { S.acc = pick(K.accs); if (S.acc === 'halo' && chance(0.5)) S.acc = pick(K.accs); }
+  S.eyeN = K.eyeN ? (chance(0.14) ? 1 : chance(0.12) ? 3 : 2) : 2;
+  if (S.eyeN === 1) S.eyes = 'big';
+  return S;
+}
 function drawTamaFace(P) {
   const F = C.face, Sp = C.spec, blinkK = st.blinkP > 0 ? Math.abs(Math.cos((st.blinkP / 0.16) * Math.PI)) : 1;
   const sc = patchStretch(P), sAvg = Math.sqrt(sc.sx * sc.sy) * (lcd.on ? 1.22 : 1), lp = activePointer() || st.look, grumpy = st.grumpyT > 0, sleepy = C.sleepy > 0.5;
   if (Sp.blush) for (let k = 0; k < 2; k++) { const [u, v] = F.cheeks[k], p = patchPoint(P, u, v); quadW('blush', p.x, p.y, F.eyeW0 * 1.35 * sAvg, P.th, k === 1, 0.9); }
   F.eyes.forEach(([u, v], k) => {
-    const p = patchPoint(P, u, v), w = F.eyeW * sAvg, flip = k === 1;
+    const p = patchPoint(P, u, v), w = F.eyeW * sAvg * (F.eyeScale ? F.eyeScale[k] : 1), flip = k === 1 && F.eyes.length !== 1;
     let es = eyeState(k);
     if (!es && grumpy) es = 'eye_angry';
     if (!es && (sleepy || blinkK < 0.35)) es = 'eye_sleepy';
@@ -575,14 +612,14 @@ function drawTamaFace(P) {
     if (es === 'eye_happy' || es === 'eye_squeeze' || es === 'eye_heart' || es === 'eye_sparkle') { quadW('eye_happy', p.x, p.y, w * (Sp.eyes === 'dot' ? 1.9 : 1.0), P.th + (es === 'eye_squeeze' ? (flip ? -0.35 : 0.35) : 0), flip); return; }
     const shock = es === 'eye_shock';
     if (Sp.eyes === 'dot' && !shock) {
-      const T = TEX.eye_dot; if (!T) return; const dx = lp.x - p.x, dy = lp.y - p.y, dl = Math.hypot(dx, dy) || 1, m = w * 0.12;
+      const T = TX('eye_dot'); if (!T) return; const dx = lp.x - p.x, dy = lp.y - p.y, dl = Math.hypot(dx, dy) || 1, m = w * 0.12;
       drawQuad(T, p.x + (dx / dl) * m, p.y + (dy / dl) * m, w, w * T.h / T.w * Math.max(0.08, blinkK), P.th, flip); return;
     }
-    const T = TEX.eye_white; if (!T) return;
+    const T = TX('eye_white'); if (!T) return;
     const ew = (Sp.eyes === 'dot' ? w * 2.2 : w) * (shock ? 1.2 : 1), h = ew * T.h / T.w;
     drawQuad(T, p.x, p.y, ew, h * Math.max(0.08, blinkK), P.th, flip);
     const irisW = ew * (shock ? 0.26 : 0.5), m = Math.max(0, ew * 0.42 - irisW / 2) * 0.85, dx = lp.x - p.x, dy = lp.y - p.y, dl = Math.hypot(dx, dy) || 1;
-    const PT = TEX.pupil; if (PT) drawQuad(PT, p.x + (dx / dl) * Math.min(1, dl * 1.2) * m, p.y + (dy / dl) * Math.min(1, dl * 1.2) * m * 0.8, irisW, irisW * PT.h / PT.w * Math.max(0.08, blinkK), P.th, false);
+    const PT = TX('pupil'); if (PT) drawQuad(PT, p.x + (dx / dl) * Math.min(1, dl * 1.2) * m, p.y + (dy / dl) * Math.min(1, dl * 1.2) * m * 0.8, irisW, irisW * PT.h / PT.w * Math.max(0.08, blinkK), P.th, false);
   });
   const [mn, ms, open] = mouthState(), mp = patchPoint(P, F.mouthAt[0], F.mouthAt[1]);
   let name = Sp.mouth, w = F.mouthW * sAvg, sy = 1;
@@ -591,7 +628,7 @@ function drawTamaFace(P) {
   else if (mn === 'mouth_scream') { name = 'mouth_o'; w *= 0.7; sy = Math.max(1, ms * 1.4); }
   else if (open) { name = Sp.mouth === 'beak' ? 'beak' : Sp.laugh; w *= Sp.mouth === 'beak' ? 1.1 : 1.05; sy = Math.max(0.7, ms); }
   else if (sleepy && Sp.mouth !== 'beak') { name = 'mouth_o'; w *= 0.35; }
-  const MT = TEX[name]; if (MT) drawQuad(MT, mp.x, mp.y + w * MT.h / MT.w * 0.15, w, w * MT.h / MT.w * sy, P.th + (st.dizzyT > 0 ? Math.sin(st.t * 12) * 0.25 : 0), false);
+  const MT = TX(name); if (MT) drawQuad(MT, mp.x, mp.y + w * MT.h / MT.w * 0.15, w, w * MT.h / MT.w * sy, P.th + (st.dizzyT > 0 ? Math.sin(st.t * 12) * 0.25 : 0), false);
   if (sleepy) { const t = toWorldP(P, P.w * 0.36, -P.h * 0.45); if (Math.random() < 0.012) spawn('zz', t.x, t.y, rr(0.05, 0.2), -0.35, 1.8, 0.2); }
 }
 
@@ -625,7 +662,7 @@ const CREATURES = {
       if (L.kind === 'hand') {
         const bnc = this.moves === 'bounce' && !reduceMotion ? Math.sin(st.t * 6.5) : 0;
         let lx = side * hw * (1.08 + 0.06 * bnc), ly = P.h * 0.08 + (reduceMotion ? 0 : Math.sin(st.t * 2.2 + side) * 0.04) - 0.08 * bnc, rot = side * (0.25 + 0.3 * bnc);
-        if (st.hideT > 0) { const e = patchPoint(P, C.face.eyes[side < 0 ? 0 : 1][0], C.face.eyes[side < 0 ? 0 : 1][1]); return { x: e.x + side * 0.06, y: e.y + 0.02, rot: P.th - side * 0.2 }; }
+        if (st.hideT > 0) { const ei = C.face.eyes[Math.min(C.face.eyes.length - 1, side < 0 ? 0 : 1)], e = patchPoint(P, ei[0], ei[1]); return { x: e.x + side * 0.06, y: e.y + 0.02, rot: P.th - side * 0.2 }; }
         if (st.clapT > 0) { const c = Math.abs(Math.sin(st.clapT * 9)); lx = side * (0.12 + c * 0.35); ly = P.h * 0.12; rot = side * 0.9; }
         else if (st.waveT > 0 && side > 0) { lx = hw * 1.0 + Math.sin(st.t * 14) * 0.12; ly = -P.h * 0.5; rot = -0.2 + Math.sin(st.t * 14) * 0.45; }
         else if (st.funT > 0) { lx = side * hw * (1.1 + 0.2 * Math.sin(st.t * 18 + side)); ly = -P.h * 0.35 + Math.sin(st.t * 16 + side * 2) * 0.25; rot = Math.sin(st.t * 16) * 0.8; }
@@ -677,10 +714,12 @@ const CREATURES = {
     label: 'Au hasard', voice: 760, fm: 1,
     face: { eyes: [[0.4, 0.55], [0.6, 0.55]], eyeW: 0.3, mouthAt: [0.5, 0.7], mouthW: 0.3, mouth: 'mouth_smile' },
     async build() {
-      const S = this.spec = tamaSpec || rollTama(); tamaSpec = null;
-      const T = await tex('tama_' + S.body, '../assets/parts/' + S.set + '/' + S.body + '.png');
-      await Promise.all([...TAMA_FACE.map((n) => tex(n, '../assets/parts/tama-yeux/' + n + '.png')), ...TAMA_MOUTH.map((n) => tex(n, '../assets/parts/tama-bouches/' + n + '.png')), ...TAMA_LIMBS.map((n) => tex(n, '../assets/parts/tama-membres/' + n + '.png'))].map((pr) => pr.catch(() => null)));
-      const shape = bodyShape(T), B = TAMA_BODIES[S.body], aspect = T.h / T.w;
+      const S = this.spec = tamaSpec || rollCritter(); tamaSpec = null;
+      const K = KITS[S.kit || 'tama'], B = K.bodies[S.body];
+      const T = await tex(S.set + '/' + S.body, '../assets/parts/' + S.set + '/' + S.body + '.png');
+      const load = (set, n) => tex(set + '/' + n, '../assets/parts/' + set + '/' + n + '.png').then(() => { ALIAS[n] = set + '/' + n; }).catch(() => null);
+      await Promise.all([...TAMA_FACE.map((n) => load(S.face || 'tama-yeux', n)), ...TAMA_MOUTH.map((n) => load(S.mouthKit || 'tama-bouches', n)), ...Object.keys(K.limbSet).map((n) => load(K.limbSet[n], n))]);
+      const shape = bodyShape(T), aspect = T.h / T.w;
       const bw = Math.min(S.bw, 2.35 / aspect), floaty = S.limbs === 'mains' || (S.limbs === 'rien' && B.floaty);
       this.P = makePatch(T, bw, 11, { kShape: S.kShape, damp: floaty ? 0.986 : 0.994, lift: S.limbs === 'rien' || floaty ? 0 : S.limbs === 'oiseau' ? 0.24 : 0.28, grav: floaty ? 0.35 : 1 });
       const P = this.P; P.rx0 = P.rx.slice(); P.ry0 = P.ry.slice(); P.L0 = P.links.map((l) => l[2]);
@@ -688,17 +727,20 @@ const CREATURES = {
       this.float = floaty; this.moves = S.moves; this.voice = S.voice; this.fm = rr(0.8, 1.2);
       // face layout from the silhouette
       const fv = Math.max(shape.top + 0.12, Math.min(shape.bottom - 0.2, (B.faceV || (shape.centroid + 0.02)) + S.faceDy));
-      const row = shape.rowAt(fv), rw = row[1] - row[0], mid = (row[0] + row[1]) / 2;
+      const row = shape.rowAt(fv), rw = B.rw || row[1] - row[0], mid = B.mid || (row[0] + row[1]) / 2;
       const eyeW = bw * rw * S.eyeK, du = rw * S.spread, mouthDv = (eyeW * (S.eyes === 'big' ? 0.95 : 1.4)) / P.h;
       this.face = { eyes: [[mid - du, fv], [mid + du, fv]], eyeW, eyeW0: bw * rw * 0.15, mouthAt: [mid, Math.min(shape.bottom - 0.06, fv + mouthDv)], mouthW: bw * rw * (S.mouth === 'beak' ? 0.2 : 0.22), mouth: S.mouth };
+      if (S.eyeN === 1) { this.face.eyes = [[mid, fv]]; this.face.eyeScale = [1.6]; this.face.mouthAt[1] = Math.min(shape.bottom - 0.06, fv + mouthDv * 1.35); }
+      else if (S.eyeN === 3) { this.face.eyes = [[mid - du * 1.1, fv + 0.02], [mid + du * 1.1, fv + 0.02], [mid, fv - eyeW * 0.85 / P.h]]; this.face.eyeScale = [0.85, 0.85, 0.95]; this.face.mouthAt[1] = Math.min(shape.bottom - 0.06, this.face.mouthAt[1] + 0.02); }
       this.face.cheeks = [[mid - du * 1.55, fv + mouthDv * 0.55], [mid + du * 1.55, fv + mouthDv * 0.55]];
       this.shape = shape;
       // limbs
       const L = [];
-      if (S.limbs === 'mains-pieds' || S.limbs === 'mains') L.push(makeLimb('hand', -1, 'hand', bw * 0.2), makeLimb('hand', 1, 'hand', bw * 0.2));
-      if (S.limbs === 'mains-pieds' || S.limbs === 'pieds') L.push(makeLimb('foot', -1, 'foot', bw * 0.24), makeLimb('foot', 1, 'foot', bw * 0.24));
+      const hn = S.hand || 'hand', fn = S.foot || 'foot', hw0 = bw * (hn === 'claw' ? 0.26 : 0.2), fw0 = bw * (fn === 'sneaker' ? 0.28 : 0.24);
+      if (S.limbs === 'mains-pieds' || S.limbs === 'mains') L.push(makeLimb(hn, -1, 'hand', hw0), makeLimb(hn, 1, 'hand', hw0));
+      if (S.limbs === 'mains-pieds' || S.limbs === 'pieds') L.push(makeLimb(fn, -1, 'foot', fw0), makeLimb(fn, 1, 'foot', fw0));
       if (S.limbs === 'oiseau') L.push(makeLimb('wing', -1, 'wing', bw * 0.36), makeLimb('wing', 1, 'wing', bw * 0.36), makeLimb('bird_foot', -1, 'foot', bw * 0.2), makeLimb('bird_foot', 1, 'foot', bw * 0.2));
-      for (const l of L) { const Tl = TEX[l.name]; l.h = Tl ? l.w * Tl.h / Tl.w : l.w; if (l.kind === 'wing') { l.k = 260; l.c = 20; } const t = this.limbTarget(l); l.x = t.x; l.y = t.y; }
+      for (const l of L) { const Tl = TX(l.name); l.h = Tl ? l.w * Tl.h / Tl.w : l.w; if (l.kind === 'wing') { l.k = 260; l.c = 20; } const t = this.limbTarget(l); l.x = t.x; l.y = t.y; }
       this.limbs = L;
       this.acc = S.acc ? { name: S.acc, ang: 0, va: 0, u: shape.topU, v: shape.topV } : null;
       this.sleepy = 0; this.calm = 0; this.taps = [];
@@ -745,9 +787,10 @@ const CREATURES = {
       if (A && A.name === 'halo') { const t = toWorldP(P, (A.u - 0.5) * P.w, -P.h * 0.5 + (A.v - 0.5) * 0 - 0.22 + Math.sin(st.t * 2.4) * 0.04); quadW('halo', t.x, t.y, P.w * 0.5, P.th * 0.5 + A.ang * 0.3, false); }
       curHue = this.spec.hue; drawPatch(P); curHue = 0;
       if (A && A.name !== 'halo') {
-        const base = patchPoint(P, A.u, Math.min(0.98, A.v + 0.03)), Ta = TEX[A.name];
-        if (Ta) { const w = P.w * (A.name === 'bow' ? 0.42 : 0.26), h = w * Ta.h / Ta.w, a = P.th + A.ang, piv = A.name === 'bow' ? 0.1 : 0.48;
-          drawQuad(Ta, base.x + Math.sin(a) * h * piv, base.y - Math.cos(a) * h * piv, w, h, a, false); }
+        const base = patchPoint(P, A.u, Math.min(0.98, A.v + 0.03)), Ta = TX(A.name), cfg = ACC[A.name] || ACC.antenna;
+        if (Ta) { const w = P.w * cfg.w, h = w * Ta.h / Ta.w, a = P.th + A.ang, piv = cfg.piv;
+          const spin = A.name === 'propeller' ? 0.3 + 0.7 * Math.abs(Math.cos(st.t * (st.airT > 0.1 || st.funT > 0 ? 34 : 3))) : 1;
+          drawQuad(Ta, base.x + Math.sin(a) * h * piv, base.y - Math.cos(a) * h * piv, w * spin, h, a, false); }
       }
       drawTamaFace(P);
       for (const L of hands) quadW(L.name, L.x, L.y, L.w, L.rot, L.side > 0);
@@ -766,11 +809,12 @@ const CREATURES = {
   },
   poulpe: {
     label: 'Poulpe', voice: 600, fm: 0.85, sheet: 'proto-poulpe',
-    face: { eyes: [[0.38, 0.52], [0.62, 0.52]], eyeW: 0.4, eye: 'eye_lashes', iris: 'iris_ocean', irisK: 0.6, mouthAt: [0.5, 0.7], mouthW: 0.2, mouth: 'mouth_pout' },
+    face: { eyes: [[0.38, 0.52], [0.62, 0.52]], eyeW: 0.4, eye: 'eye_lashes', iris: 'iris_ocean', irisK: 0.6, mouthAt: [0.5, 0.7], mouthW: 0.3, mouth: 'mouth_pout' },
     async build() {
-      const body = await tex('o_body', '../assets/parts/proto-poulpe/body.png'); const t1 = await tex('o_tent', '../assets/parts/proto-poulpe/tentacle.png'); const t2 = await tex('o_tent2', '../assets/parts/proto-poulpe/tentacle_short.png');
+      const body = await tex('o_body', '../assets/parts/vinyle-classiques/poulpe_body.png'); const t1 = await tex('o_tent', '../assets/parts/vinyle-classiques/tentacle.png'); const t2 = await tex('o_tent2', '../assets/parts/vinyle-classiques/tentacle_short.png');
       this.P = makePatch(body, 1.6, 10, { kShape: 0.09, damp: 0.994, lift: 0.42 });
       placePatch(this.P, 0, -this.P.bottom - 0.9);
+      this.styleFace = await vinylFace('vinyle-yeux-2', 'eye_white', ['vinyle-yeux', 'pupil'], ['vinyle-bouches', 'mouth_cat']);
       const specs = [[-0.34, -0.8, t2, 0.85, true], [0.34, 0.8, t2, 0.85, true], [-0.2, -0.38, t1, 1.0, true], [0.2, 0.38, t1, 1.0, true], [-0.08, -0.12, t1, 0.95, false], [0.08, 0.12, t2, 0.85, false]];
       this.tents = specs.map(([u, a, T, len, back], k) => {
         const F = makeFrieze(T, len, 11, { ang: Math.PI - a * 1.25, stiff: 0.2, amp: 0.4, speed: 2.4, curl: (u < 0 ? -1 : 1) * 0.9, grav: 0.3 });
@@ -814,9 +858,10 @@ const CREATURES = {
     label: 'Flan', voice: 880, fm: 1.1, sheet: 'proto-flan',
     face: { eyes: [[0.37, 0.63], [0.63, 0.63]], eyeW: 0.36, eye: 'eye_round', iris: 'iris_amber', irisK: 0.58, mouthAt: [0.5, 0.81], mouthW: 0.24, mouth: 'mouth_cat' },
     async build() {
-      const body = await tex('f_flan', '../assets/parts/proto-flan/flan.png'); await tex('f_plate', '../assets/parts/proto-flan/plate.png');
+      const body = await tex('f_flan', '../assets/parts/vinyle-classiques/flan.png'); await tex('f_plate', '../assets/parts/vinyle-classiques/plate.png');
       this.P = makePatch(body, 1.8, 11, { kShape: 0.035, damp: 0.9985, k: 0.35, rest: 0.25, fric: 0.25 });
       const pl = TEX.f_plate; this.plate = { w: 2.6, h: 2.6 * pl.h / pl.w, x: 0 };
+      this.styleFace = await vinylFace('vinyle-yeux', 'eye_white', ['vinyle-yeux', 'pupil'], ['vinyle-bouches', 'mouth_smile']);
       this.plateTop = -this.plate.h * 0.42;
       placePatch(this.P, 0, this.plateTop - this.P.bottom);
       this.floorAt = (x) => (Math.abs(x - this.plate.x) < this.plate.w * 0.42 ? this.plateTop : 0);
@@ -860,7 +905,7 @@ function insidePatch(P, pt) {
 function zoneOf(P, pt) {
   let best = 0, bd = 1e9; for (let k = 0; k < P.n; k++) { const d = (P.x[k] - pt.x) ** 2 + (P.y[k] - pt.y) ** 2; if (d < bd) { bd = d; best = k; } }
   const u = P.u[best], v = P.v[best], F = C.face;
-  for (let k = 0; k < 2; k++) { const p = patchPoint(P, F.eyes[k][0], F.eyes[k][1]); if (Math.hypot(p.x - pt.x, p.y - pt.y) < F.eyeW * 0.6) { st.pokeEye = k; return 'eye'; } }
+  for (let k = 0; k < F.eyes.length; k++) { const p = patchPoint(P, F.eyes[k][0], F.eyes[k][1]); if (Math.hypot(p.x - pt.x, p.y - pt.y) < F.eyeW * 0.6) { st.pokeEye = k; return 'eye'; } }
   if (v > F.mouthAt[1] + 0.02) return 'belly';
   if (v < F.eyes[0][1] - 0.15) return 'head';
   return 'body';
@@ -967,7 +1012,7 @@ let last = performance.now(), accum = 0;
 /* ---------------- UI ---------------- */
 const chipsEl = document.getElementById('chips');
 const stylesEl = document.getElementById('styles');
-for (const key of Object.keys(STYLES)) {
+for (const key of Object.keys(STYLES).sort((a, b) => (b === 'da-vinyle') - (a === 'da-vinyle'))) {
   const b = document.createElement('button'); b.type = 'button'; b.dataset.s = key; b.textContent = STYLES[key].label; b.setAttribute('aria-pressed', String(key === curStyle));
   b.addEventListener('click', async () => {
     audio(); curStyle = key;
@@ -977,6 +1022,10 @@ for (const key of Object.keys(STYLES)) {
     sfx.hi();
   });
   stylesEl.appendChild(b);
+}
+async function vinylFace(eyeSet, eye, pupil, smile) {
+  const L = async (set, n) => (await tex(set + '/' + n, '../assets/parts/' + set + '/' + n + '.png'), set + '/' + n);
+  return { eye: await L(eyeSet, eye), pupil: await L(pupil[0], pupil[1]), happy: await L(eyeSet, 'eye_happy'), smile: await L(smile[0], smile[1]), open: await L('vinyle-bouches', 'mouth_open') };
 }
 async function choose(key) {
   const def = CREATURES[key];
@@ -1019,11 +1068,12 @@ document.getElementById('bFun').addEventListener('click', () => { audio(); if (!
   canvasTex('ink', 64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(45,25,60,0.9)'); gr.addColorStop(0.7, 'rgba(60,35,80,0.5)'); gr.addColorStop(1, 'rgba(60,35,80,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
   canvasTex('caramel', 64, 64, (g) => { g.fillStyle = '#B5651D'; g.beginPath(); g.moveTo(32, 4); g.bezierCurveTo(52, 30, 54, 60, 32, 60); g.bezierCurveTo(10, 60, 12, 30, 32, 4); g.fill(); g.fillStyle = 'rgba(255,255,255,0.6)'; g.beginPath(); g.arc(25, 40, 6, 0, Math.PI * 2); g.fill(); });
   await Promise.all(Object.entries(FACE_FILES).map(([n, set]) => tex(n, '../assets/parts/' + set + '/' + n + '.png').catch(() => null)));
-  await choose('bonhomme');
+  tex('v_heart', '../assets/parts/vinyle-classiques/heart.png').then(() => { ALIAS.fx_heart = 'v_heart'; }).catch(() => null);
+  await choose('hasard');
   requestAnimationFrame(frame);
 })();
 window.__st = st;
-window.__roll = (o) => { tamaSpec = Object.assign(rollTama(), o || {}); return choose('hasard').then(() => C.spec); };
+window.__roll = (o) => { tamaSpec = Object.assign(rollCritter(o && o.kit), o || {}); return choose('hasard').then(() => C.spec); };
 window.__lcd = (v) => setLook(v === true ? 1 : v || 0);
 window.__p = () => ({ C: C && C.label, n: C && C.P && C.P.n, tris: C && C.P && C.P.idx.length / 3, cx: C && C.P && C.P.cx, cy: C && C.P && C.P.cy, U, ox, oy, st: { dizzy: st.dizzyT, air: st.airT, stretch: st.stretch, squash: st.squash } });
 }
