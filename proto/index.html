@@ -17,16 +17,20 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Nunito',system-ui,sans-serif;overflow-x:clip}
-.app{min-height:100dvh;display:grid;grid-template-rows:auto auto minmax(360px,1fr) auto auto;max-width:900px;margin:0 auto;padding:14px max(3vw,12px);gap:10px}
+.app{min-height:100dvh;display:flex;flex-direction:column;max-width:900px;margin:0 auto;padding:14px max(3vw,12px);gap:10px}
 h1{margin:0;font:700 clamp(24px,5vw,36px)/1.05 'Fredoka',sans-serif;text-wrap:balance}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font:800 15px 'Nunito',sans-serif;cursor:pointer;box-shadow:inset 0 0 0 2px var(--line)}
 .chips button[aria-pressed=true]{background:var(--accent);color:#fff;box-shadow:none}
-.stage{position:relative;border-radius:28px;overflow:hidden;background:linear-gradient(#FFEFF5 0,#FFDCE9 82%,#FFCFE0 82%,#FFC0D6 100%)}
+.styles button{min-height:38px;font-size:14px;padding:0 13px}
+.styles button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.styles[hidden]{display:none}
+.stage{flex:1 1 auto;min-height:340px;position:relative;border-radius:28px;overflow:hidden;background:linear-gradient(#FFEFF5 0,#FFDCE9 82%,#FFCFE0 82%,#FFC0D6 100%)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .bubble{position:absolute;left:50%;top:14px;transform:translateX(-50%);margin:0;width:max-content;max-width:calc(100% - 28px);padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.88);color:#3B2340;font-weight:800;font-size:15px;line-height:1.35;text-align:center;pointer-events:none;box-shadow:0 4px 14px rgba(176,58,107,.16)}
-.bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bar button[aria-pressed=true]{background:#3A2420;color:#F5EDD6}
 .bar button{min-height:64px;border:0;border-radius:22px;background:var(--card);color:var(--ink);font:600 16px/1.2 'Fredoka',sans-serif;cursor:pointer;box-shadow:0 3px 0 light-dark(rgba(59,35,64,.08),rgba(0,0,0,.35))}
 button:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
 .note{margin:0;font-size:14px;font-weight:700;color:var(--soft);text-align:center}
@@ -36,6 +40,7 @@ button:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
 <main class="app">
 <h1>Tamashi : prototype du moteur</h1>
 <div class="chips" id="chips" role="group" aria-label="Choisis ta créature"></div>
+<div class="chips styles" id="styles" role="group" aria-label="Style graphique du bonhomme"></div>
 <section class="stage" id="stage">
 <canvas id="scene" role="img" aria-label="Une créature dessinée qui se déforme quand on la touche, la tire ou la lance."></canvas>
 <p class="bubble" id="status" aria-live="polite">Chargement…</p>
@@ -44,6 +49,7 @@ button:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
 <button type="button" id="bHop">Saute</button>
 <button type="button" id="bHug">Câlin</button>
 <button type="button" id="bFun">Fais le fou</button>
+<button type="button" id="bLcd" aria-pressed="false">Écran LCD</button>
 </nav>
 <p class="note">Tire-le, écrase-le à deux doigts, lance-le, touche ses yeux. Le son démarre au premier toucher.</p>
 </main>
@@ -61,18 +67,57 @@ const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: true });
 if (!gl) { statusEl.textContent = 'Ton navigateur ne gère pas WebGL.'; throw new Error('no webgl'); }
 const VS = 'attribute vec2 aPos;attribute vec2 aUV;uniform vec2 uScale;uniform vec2 uOff;varying vec2 vUV;void main(){vUV=aUV;gl_Position=vec4(aPos*uScale+uOff,0.0,1.0);}';
-const FS = 'precision mediump float;varying vec2 vUV;uniform sampler2D uTex;uniform float uAlpha;uniform float uGrey;uniform vec3 uTint;uniform float uTintK;void main(){vec4 c=texture2D(uTex,vUV);float g=dot(c.rgb,vec3(0.3,0.59,0.11));c.rgb=mix(c.rgb,vec3(g),uGrey);c.rgb=mix(c.rgb,c.rgb*uTint,uTintK);gl_FragColor=c*uAlpha;}';
+const FS = 'precision mediump float;varying vec2 vUV;uniform sampler2D uTex;uniform float uAlpha;uniform float uGrey;uniform vec3 uTint;uniform float uTintK;uniform float uHue;void main(){vec4 c=texture2D(uTex,vUV);if(uHue!=0.0){vec3 q=mat3(0.299,0.596,0.211,0.587,-0.274,-0.523,0.114,-0.322,0.312)*c.rgb;float cs=cos(uHue),sn=sin(uHue);q.yz=vec2(cs*q.y-sn*q.z,sn*q.y+cs*q.z);vec3 r=clamp(mat3(1.0,1.0,1.0,0.956,-0.272,-1.106,0.621,-0.647,1.703)*q,0.0,c.a);c.rgb=mix(c.rgb,r,smoothstep(0.16*c.a,0.34*c.a,q.x));}float g=dot(c.rgb,vec3(0.3,0.59,0.11));c.rgb=mix(c.rgb,vec3(g),uGrey);c.rgb=mix(c.rgb,c.rgb*uTint,uTintK);gl_FragColor=c*uAlpha;}';
 function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
 const prog = gl.createProgram();
 gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
 gl.useProgram(prog);
-const loc = { pos: gl.getAttribLocation(prog, 'aPos'), uv: gl.getAttribLocation(prog, 'aUV'), scale: gl.getUniformLocation(prog, 'uScale'), off: gl.getUniformLocation(prog, 'uOff'), alpha: gl.getUniformLocation(prog, 'uAlpha'), grey: gl.getUniformLocation(prog, 'uGrey'), tint: gl.getUniformLocation(prog, 'uTint'), tintK: gl.getUniformLocation(prog, 'uTintK') };
+const loc = { pos: gl.getAttribLocation(prog, 'aPos'), uv: gl.getAttribLocation(prog, 'aUV'), scale: gl.getUniformLocation(prog, 'uScale'), off: gl.getUniformLocation(prog, 'uOff'), alpha: gl.getUniformLocation(prog, 'uAlpha'), grey: gl.getUniformLocation(prog, 'uGrey'), tint: gl.getUniformLocation(prog, 'uTint'), tintK: gl.getUniformLocation(prog, 'uTintK'), hue: gl.getUniformLocation(prog, 'uHue') };
 const vbo = gl.createBuffer(), ibo = gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
 gl.enableVertexAttribArray(loc.pos); gl.enableVertexAttribArray(loc.uv);
 gl.vertexAttribPointer(loc.pos, 2, gl.FLOAT, false, 16, 0); gl.vertexAttribPointer(loc.uv, 2, gl.FLOAT, false, 16, 8);
 gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+
+/* 1-bit LCD screen: the scene is drawn small, then each pixel becomes ink or paper */
+const FS_LCD = 'precision mediump float;varying vec2 vUV;uniform sampler2D uTex;uniform vec2 uTexel;uniform float uFloor;uniform vec3 uInk;uniform vec3 uPaper;'
+  + 'float A(vec2 o){return texture2D(uTex,vUV+o*uTexel).a;}'
+  + 'void main(){vec2 cell=vUV/uTexel;vec2 px=floor(cell);vec2 f=fract(cell);vec4 c=texture2D(uTex,(px+0.5)*uTexel);float a=c.a;vec3 rgb=a>0.01?c.rgb/a:vec3(1.0);float l=dot(rgb,vec3(0.3,0.59,0.11));float ink=0.0;'
+  + 'if(a>0.5){vec2 o=(px+0.5)*uTexel-vUV;if(A(o/uTexel+vec2(1.0,0.0))<0.5||A(o/uTexel+vec2(-1.0,0.0))<0.5||A(o/uTexel+vec2(0.0,1.0))<0.5||A(o/uTexel+vec2(0.0,-1.0))<0.5)ink=1.0;'
+  + 'else if(l<0.34)ink=1.0;else if(l<0.5)ink=mod(px.x+px.y,2.0);else if(l<0.6)ink=(mod(px.x,2.0)+mod(px.y,2.0))<0.5?1.0:0.0;}'
+  + 'else if(abs(px.y-uFloor)<0.5&&mod(px.x,3.0)<2.0)ink=1.0;'
+  + 'float gap=step(0.86,max(f.x,f.y));vec3 paper=uPaper*(1.0-0.035*gap);vec3 col=mix(paper,uInk,ink*(1.0-0.55*gap));gl_FragColor=vec4(col,1.0);}';
+const progLcd = gl.createProgram();
+gl.attachShader(progLcd, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(progLcd, sh(gl.FRAGMENT_SHADER, FS_LCD));
+gl.bindAttribLocation(progLcd, loc.pos, 'aPos'); gl.bindAttribLocation(progLcd, loc.uv, 'aUV'); gl.linkProgram(progLcd);
+const locL = { scale: gl.getUniformLocation(progLcd, 'uScale'), off: gl.getUniformLocation(progLcd, 'uOff'), texel: gl.getUniformLocation(progLcd, 'uTexel'), floor: gl.getUniformLocation(progLcd, 'uFloor'), ink: gl.getUniformLocation(progLcd, 'uInk'), paper: gl.getUniformLocation(progLcd, 'uPaper') };
+const lcd = { on: false, px: 6, w: 0, h: 0, tex: null, fbo: null };
+function lcdTarget() {
+  const w = Math.max(16, Math.round(W / lcd.px)), h = Math.max(16, Math.round(H / lcd.px));
+  if (lcd.fbo && lcd.w === w && lcd.h === h) return;
+  lcd.w = w; lcd.h = h;
+  if (!lcd.tex) lcd.tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, lcd.tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  if (!lcd.fbo) lcd.fbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, lcd.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, lcd.tex, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+const LCD_QUAD = new Float32Array([-1, -1, 0, 0, 1, -1, 1, 0, 1, 1, 1, 1, -1, 1, 0, 1]);
+function lcdBegin() { lcdTarget(); gl.bindFramebuffer(gl.FRAMEBUFFER, lcd.fbo); gl.viewport(0, 0, lcd.w, lcd.h); }
+function lcdEnd() {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.useProgram(progLcd); gl.disable(gl.BLEND);
+  gl.uniform2f(locL.scale, 1, 1); gl.uniform2f(locL.off, 0, 0); gl.uniform2f(locL.texel, 1 / lcd.w, 1 / lcd.h);
+  gl.uniform1f(locL.floor, Math.floor((H - oy) / H * lcd.h) - 1); gl.uniform3f(locL.ink, 0.21, 0.13, 0.12); gl.uniform3f(locL.paper, 0.96, 0.93, 0.84);
+  gl.bindTexture(gl.TEXTURE_2D, lcd.tex);
+  gl.bufferData(gl.ARRAY_BUFFER, LCD_QUAD, gl.DYNAMIC_DRAW); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, QI, gl.DYNAMIC_DRAW);
+  gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+  gl.useProgram(prog); gl.enable(gl.BLEND);
+}
 
 let W = 0, H = 0, dpr = 1, U = 90, ox = 0, oy = 0, wall = 2, ceil = 4;
 function resize() {
@@ -104,11 +149,11 @@ async function tex(name, url) {
 }
 function canvasTex(name, w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); TEX[name] = { t: makeTexture(c), w, h }; }
 
-let curAlpha = 1, curGrey = 0, curTint = [1, 1, 1], curTintK = 0;
+let curAlpha = 1, curGrey = 0, curTint = [1, 1, 1], curTintK = 0, curHue = 0;
 function drawTris(T, verts, idx) {
   if (!T || !verts.length) return;
   gl.bindTexture(gl.TEXTURE_2D, T.t);
-  gl.uniform1f(loc.alpha, curAlpha); gl.uniform1f(loc.grey, curGrey); gl.uniform3fv(loc.tint, curTint); gl.uniform1f(loc.tintK, curTintK);
+  gl.uniform1f(loc.alpha, curAlpha); gl.uniform1f(loc.grey, curGrey); gl.uniform3fv(loc.tint, curTint); gl.uniform1f(loc.tintK, curTintK); gl.uniform1f(loc.hue, curHue);
   gl.bufferData(gl.ARRAY_BUFFER, verts, gl.DYNAMIC_DRAW); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.DYNAMIC_DRAW);
   gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
 }
@@ -344,7 +389,7 @@ const FACE_FILES = {
   mouth_scream: 'bouches-2', mouth_grin: 'bouches-2', mouth_blep: 'bouches-2',
   fx_heart: 'effets', fx_sparkle: 'effets', fx_puff: 'effets', fx_tear: 'effets'
 };
-const st = { t: 0, blinkT: 2, blinkP: 0, happyT: 0, laughT: 0, pokeT: 0, pokeEye: 0, dizzyT: 0, loveT: 0, airT: 0, mo: 0, stretch: 0, squash: 0, look: { x: 0, y: -1, t: 0 }, hideT: 0, waveT: 0, clapT: 0, inkT: 0, tentWaveT: 0, funT: 0, walkT: 0, walkDir: 1, walkNext: 4, phase: 0, hopT: 0, landCool: 0 };
+const st = { t: 0, blinkT: 2, blinkP: 0, happyT: 0, laughT: 0, pokeT: 0, pokeEye: 0, dizzyT: 0, loveT: 0, airT: 0, mo: 0, stretch: 0, squash: 0, look: { x: 0, y: -1, t: 0 }, hideT: 0, waveT: 0, clapT: 0, inkT: 0, tentWaveT: 0, funT: 0, walkT: 0, walkDir: 1, walkNext: 4, phase: 0, hopT: 0, landCool: 0, grumpyT: 0 };
 function eyeState(k) {
   if (st.dizzyT > 0) return 'eye_spiral';
   if (st.pokeT > 0) return k === st.pokeEye ? 'eye_squeeze' : 'eye_shock';
@@ -365,7 +410,35 @@ function mouthState() {
   if (st.happyT > 0) return ['mouth_laugh', 0.75, true];
   return [C.face.mouth, 1];
 }
+function drawStyleFace(P, SF) {
+  const F = C.face, blink = st.blinkP > 0 ? Math.abs(Math.cos((st.blinkP / 0.16) * Math.PI)) : 1;
+  const sc = patchStretch(P), sAvg = Math.sqrt(sc.sx * sc.sy), lp = activePointer() || st.look, es0 = eyeState(0);
+  F.eyes.forEach(([u, v], k) => {
+    const p = patchPoint(P, u, v), w = F.eyeW * sAvg, flip = k === 1, es = eyeState(k);
+    const closed = es === 'eye_happy' || es === 'eye_squeeze' || es === 'eye_heart' || es === 'eye_sparkle' || es === 'eye_closed';
+    if (closed) { quadW(SF.happy, p.x, p.y - w * 0.05, w * 0.9, P.th + (es === 'eye_squeeze' ? (flip ? -0.25 : 0.25) : 0), flip); return; }
+    const shock = es === 'eye_shock', spin = es === 'eye_spiral', big = shock ? 1.25 : 1;
+    const T = TEX[SF.eye]; if (!T) return;
+    const ew = w * big, h = ew * T.h / T.w;
+    drawQuad(T, p.x, p.y, ew, h * Math.max(0.06, blink), P.th, flip);
+    const irisW = ew * (shock ? 0.28 : 0.46), m = Math.max(0, ew * 0.4 - irisW / 2) * 0.85;
+    let lx, ly;
+    if (spin) { const a = st.t * 10 + k * Math.PI; lx = Math.cos(a) * m; ly = Math.sin(a) * m; }
+    else { const dx = lp.x - p.x, dy = lp.y - p.y, dl = Math.hypot(dx, dy) || 1; lx = (dx / dl) * Math.min(1, dl * 1.2) * m; ly = (dy / dl) * Math.min(1, dl * 1.2) * m * 0.8; }
+    const PT = TEX[SF.pupil]; if (PT) drawQuad(PT, p.x + lx, p.y + ly + h * 0.03, irisW, irisW * PT.h / PT.w * Math.max(0.06, blink), P.th, false);
+  });
+  const [mn, ms, open] = mouthState(), mp = patchPoint(P, F.mouthAt[0], F.mouthAt[1]);
+  const isOpen = open && mn !== 'mouth_pout', MT = TEX[isOpen ? SF.open : SF.smile];
+  if (MT) {
+    const w = (isOpen ? F.mouthW * 0.85 : F.mouthW) * sAvg * (mn === 'mouth_pout' ? 0.6 : 1), h = w * MT.h / MT.w * (isOpen ? Math.max(0.6, ms) : 1);
+    const wob = st.dizzyT > 0 ? Math.sin(st.t * 12) * 0.25 : 0;
+    drawQuad(MT, mp.x, mp.y + h * 0.15, w, h, P.th + wob, false);
+  }
+  if (st.dizzyT > 0) { const top = toWorldP(P, 0, -P.h * 0.62); for (let k = 0; k < 3; k++) { const a = st.t * 5 + k * 2.09; quadW('fx_sparkle', top.x + Math.cos(a) * P.w * 0.32, top.y + Math.sin(a) * 0.12, 0.16, 0); } }
+}
 function drawFace(P) {
+  if (C.spec) return drawTamaFace(P);
+  if (C.styleFace) return drawStyleFace(P, C.styleFace);
   const F = C.face, blink = st.blinkP > 0 ? Math.abs(Math.cos((st.blinkP / 0.16) * Math.PI)) : 1;
   const sc = patchStretch(P), sAvg = Math.sqrt(sc.sx * sc.sy);
   const lp = activePointer() || st.look;
@@ -392,7 +465,7 @@ function stepFx(dt) {
   for (let i = fx.length - 1; i >= 0; i--) {
     const f = fx[i]; f.life -= dt;
     if (f.life <= 0) { fx.splice(i, 1); continue; }
-    if (f.kind === 'heart') { f.x += f.vx * dt; f.y += f.vy * dt; }
+    if (f.kind === 'heart' || f.kind === 'zz') { f.x += f.vx * dt; f.y += f.vy * dt; }
     else if (f.kind === 'ink') { f.vx *= 0.96; f.vy *= 0.96; f.x += f.vx * dt; f.y += f.vy * dt; f.s += dt * 0.4; }
     else { f.vy += G * 0.8 * dt; f.x += f.vx * dt; f.y += f.vy * dt; const fl = floorAt(f.x) - 0.02; if (f.y > fl) { f.y = fl; f.vx *= 0.5; f.vy = 0; } }
   }
@@ -401,10 +474,112 @@ function drawFx() {
   for (const f of fx) {
     const a = Math.min(1, f.life / f.max * 2);
     if (f.kind === 'heart') quadW('fx_heart', f.x, f.y, f.s, 0, false, a);
+    else if (f.kind === 'zz') quadW('zz', f.x, f.y, f.s * (1.6 - f.life / f.max * 0.6), -0.2, false, a);
     else if (f.kind === 'ink') quadW('ink', f.x, f.y, f.s, 0, false, a * 0.85);
     else if (f.kind === 'drop') quadW('caramel', f.x, f.y, f.s, 0, false, a);
     else if (f.kind === 'puff') quadW('fx_puff', f.x, f.y, f.s * (2 - f.life / f.max), 0, false, a);
   }
+}
+
+/* ---------------- Art-direction styles for the little guy ---------------- */
+const STYLES = {
+  gelee: { label: 'Gelée', set: 'proto-bonhomme', own: false, phys: { kShape: 0.1, damp: 0.994 }, moves: 'jelly', voice: 760, fm: 1 },
+  'da-feutrine': { label: 'Feutrine', set: 'da-feutrine', own: true, phys: { kShape: 0.075, damp: 0.982, k: 0.42, rest: 0.05 }, moves: 'plush', voice: 640, fm: 0.85, limbK: 0.7 },
+  'da-aquarelle': { label: 'Aquarelle', set: 'da-aquarelle', own: true, phys: { kShape: 0.08, damp: 0.993, grav: 0.75 }, moves: 'float', voice: 820, fm: 1.1, limbK: 0.75 },
+  'da-retro': { label: 'Rétro 1930', set: 'da-retro', own: true, phys: { kShape: 0.12, damp: 0.995, rest: 0.3 }, moves: 'bounce', voice: 700, fm: 0.95, limbK: 1 },
+  'da-pate': { label: 'Pâte à modeler', set: 'da-pate', own: true, phys: { kShape: 0.05, damp: 0.978, rest: 0.03, fric: 0.4 }, moves: 'clay', voice: 560, fm: 0.8, limbK: 0.8 },
+  'da-vinyle': { label: 'Vinyle pop', set: 'da-vinyle', own: true, phys: { kShape: 0.17, damp: 0.996, k: 0.6, rest: 0.42 }, moves: 'toy', voice: 900, fm: 1.15, limbK: 1.4 }
+};
+const PEAR_FACE = { eyes: [[0.37, 0.585], [0.63, 0.585]], eyeW: 0.4, mouthAt: [0.5, 0.775], mouthW: 0.36 };
+for (const k in STYLES) if (STYLES[k].own) { STYLES[k].face = PEAR_FACE; STYLES[k].bw = 1.62; }
+let curStyle = 'gelee';
+
+/* ---------------- Random critters from the "tama" kit ---------------- */
+const TAMA_BODIES = {
+  egg: { set: 'tama-corps-a', top: true }, bean: { set: 'tama-corps-a', top: true }, apple: { set: 'tama-corps-a' }, strawberry: { set: 'tama-corps-a' },
+  onion: { set: 'tama-corps-a' }, ghost: { set: 'tama-corps-a', top: true, floaty: true }, robot: { set: 'tama-corps-a', toy: true }, chick: { set: 'tama-corps-a', bird: true },
+  loaf: { set: 'tama-corps-b' }, bunny: { set: 'tama-corps-b' }, cloud: { set: 'tama-corps-b', top: true, floaty: true }, urchin: { set: 'tama-corps-b' },
+  mushroom: { set: 'tama-corps-b', faceV: 0.78 }, drop: { set: 'tama-corps-b', top: true }, dino: { set: 'tama-corps-b' }, potato: { set: 'tama-corps-b', top: true }
+};
+const TAMA_FACE = ['eye_white', 'pupil', 'eye_dot', 'eye_happy', 'eye_sleepy', 'eye_angry', 'eye_spiral', 'blush'];
+const TAMA_MOUTH = ['mouth_smile', 'mouth_open', 'mouth_cat', 'mouth_o', 'mouth_teeth', 'mouth_pout', 'mouth_tongue', 'beak'];
+const TAMA_LIMBS = ['hand', 'foot', 'bird_foot', 'wing', 'antenna', 'sprout', 'bow', 'halo'];
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const chance = (k) => Math.random() < k;
+function tamaName() {
+  const a = ['Po', 'Mi', 'Ku', 'Mo', 'Pi', 'Ro', 'Na', 'Bu', 'Chu', 'Ta', 'Ki', 'Fu', 'Ne', 'Lu', 'Zo', 'Gu', 'Pa', 'Wi'], b = ['ru', 'mi', 'po', 'ki', 'nu', 'ro', 'ba', 'chi', 'mo', 'li', ''], c = ['tou', 'pi', 'mon', 'ko', 'chou', 'net', 'zou', 'lin', 'bul'];
+  return pick(a) + pick(b) + pick(c);
+}
+const TRAITS = {
+  timide: { label: 'un peu timide', voice: 1.15, moves: 'float', walk: 0.6 },
+  fou: { label: 'complètement fou', voice: 1.05, moves: 'bounce', walk: 1.6 },
+  dodo: { label: 'toujours fatigué', voice: 0.8, moves: 'jelly', walk: 0.5 },
+  ronchon: { label: 'un peu ronchon', voice: 0.75, moves: 'toy', walk: 1 },
+  gourmand: { label: 'très gourmand', voice: 0.95, moves: 'jelly', walk: 0.9 },
+  rigolo: { label: 'super rigolo', voice: 1.1, moves: 'bounce', walk: 1.2 }
+};
+function bodyShape(T) {
+  // Where the face goes: the widest calm band around the middle of the opaque area.
+  const cw = 64, chh = Math.max(8, Math.round(64 * T.h / T.w)), c = document.createElement('canvas'); c.width = cw; c.height = chh;
+  const g = c.getContext('2d'); g.drawImage(T.img, 0, 0, cw, chh); const A = g.getImageData(0, 0, cw, chh).data;
+  const rows = []; let top = -1, bot = 0, sumV = 0, sumN = 0;
+  for (let y = 0; y < chh; y++) {
+    let l = -1, r = -1; for (let x = 0; x < cw; x++) if (A[(y * cw + x) * 4 + 3] > 60) { if (l < 0) l = x; r = x; }
+    rows.push(l < 0 ? null : [l / cw, (r + 1) / cw]); if (l >= 0) { if (top < 0) top = y; bot = y; sumV += (y / chh) * (r - l + 1); sumN += r - l + 1; }
+  }
+  let topU = 0.5; const tr = rows[top]; if (tr) topU = (tr[0] + tr[1]) / 2;
+  // first row at u≈0.5 that is opaque: where a hat or antenna sits
+  let topV = top / chh; for (let y = 0; y < chh; y++) { const x = Math.round(cw * 0.5); if (A[(y * cw + x) * 4 + 3] > 60) { topV = y / chh; break; } }
+  const rowAt = (v) => rows[Math.max(0, Math.min(chh - 1, Math.round(v * chh)))] || [0.3, 0.7];
+  return { rows, rowAt, top: top / chh, bottom: (bot + 1) / chh, centroid: sumN ? sumV / sumN : 0.55, topV, topU };
+}
+function rollTama() {
+  const name = pick(Object.keys(TAMA_BODIES)), B = TAMA_BODIES[name], tk = pick(Object.keys(TRAITS)), tr = TRAITS[tk];
+  let limbs = B.floaty ? (chance(0.7) ? 'mains' : 'rien') : B.bird ? (chance(0.7) ? 'oiseau' : 'pieds') : pick(['mains-pieds', 'mains-pieds', 'mains-pieds', 'pieds', 'pieds', 'oiseau', 'rien', 'mains']);
+  const eyes = chance(0.55) ? 'big' : 'dot';
+  const mouth = (B.bird || limbs === 'oiseau') && chance(0.8) ? 'beak' : pick(['mouth_smile', 'mouth_smile', 'mouth_cat', 'mouth_tongue', 'mouth_cat']);
+  const acc = B.top && chance(0.55) ? pick(['antenna', 'sprout', 'bow', 'halo']) : (limbs !== 'oiseau' && chance(0.12) ? 'halo' : null);
+  return {
+    body: name, set: B.set, trait: tk, name: tamaName(), limbs, eyes, mouth, acc,
+    hue: chance(0.45) ? 0 : rr(-Math.PI, Math.PI), blush: chance(0.65), laugh: chance(0.35) ? 'mouth_teeth' : 'mouth_open',
+    bw: rr(1.45, 1.85), eyeK: eyes === 'big' ? rr(0.24, 0.32) : rr(0.12, 0.16), spread: rr(0.17, 0.23), faceDy: rr(-0.04, 0.03),
+    kShape: B.toy || tr.moves === 'toy' ? rr(0.14, 0.18) : rr(0.06, 0.13), voice: rr(620, 980) * tr.voice, moves: B.toy ? 'toy' : tr.moves, walk: tr.walk
+  };
+}
+let tamaSpec = null;
+function drawTamaFace(P) {
+  const F = C.face, Sp = C.spec, blinkK = st.blinkP > 0 ? Math.abs(Math.cos((st.blinkP / 0.16) * Math.PI)) : 1;
+  const sc = patchStretch(P), sAvg = Math.sqrt(sc.sx * sc.sy), lp = activePointer() || st.look, grumpy = st.grumpyT > 0, sleepy = C.sleepy > 0.5;
+  if (Sp.blush) for (let k = 0; k < 2; k++) { const [u, v] = F.cheeks[k], p = patchPoint(P, u, v); quadW('blush', p.x, p.y, F.eyeW0 * 1.35 * sAvg, P.th, k === 1, 0.9); }
+  F.eyes.forEach(([u, v], k) => {
+    const p = patchPoint(P, u, v), w = F.eyeW * sAvg, flip = k === 1;
+    let es = eyeState(k);
+    if (!es && grumpy) es = 'eye_angry';
+    if (!es && (sleepy || blinkK < 0.35)) es = 'eye_sleepy';
+    if (es === 'eye_spiral') { quadW('eye_spiral', p.x, p.y, w * (Sp.eyes === 'dot' ? 1.9 : 1.05), P.th + st.t * 6 * (flip ? -1 : 1), flip); return; }
+    if (es === 'eye_angry') { quadW('eye_angry', p.x, p.y, w * (Sp.eyes === 'dot' ? 2.0 : 1.1), P.th, !flip); return; }
+    if (es === 'eye_sleepy') { quadW('eye_sleepy', p.x, p.y + w * 0.1, w * (Sp.eyes === 'dot' ? 1.9 : 1.0), P.th, flip); return; }
+    if (es === 'eye_happy' || es === 'eye_squeeze' || es === 'eye_heart' || es === 'eye_sparkle') { quadW('eye_happy', p.x, p.y, w * (Sp.eyes === 'dot' ? 1.9 : 1.0), P.th + (es === 'eye_squeeze' ? (flip ? -0.35 : 0.35) : 0), flip); return; }
+    const shock = es === 'eye_shock';
+    if (Sp.eyes === 'dot' && !shock) {
+      const T = TEX.eye_dot; if (!T) return; const dx = lp.x - p.x, dy = lp.y - p.y, dl = Math.hypot(dx, dy) || 1, m = w * 0.12;
+      drawQuad(T, p.x + (dx / dl) * m, p.y + (dy / dl) * m, w, w * T.h / T.w * Math.max(0.08, blinkK), P.th, flip); return;
+    }
+    const T = TEX.eye_white; if (!T) return;
+    const ew = (Sp.eyes === 'dot' ? w * 2.2 : w) * (shock ? 1.2 : 1), h = ew * T.h / T.w;
+    drawQuad(T, p.x, p.y, ew, h * Math.max(0.08, blinkK), P.th, flip);
+    const irisW = ew * (shock ? 0.26 : 0.5), m = Math.max(0, ew * 0.42 - irisW / 2) * 0.85, dx = lp.x - p.x, dy = lp.y - p.y, dl = Math.hypot(dx, dy) || 1;
+    const PT = TEX.pupil; if (PT) drawQuad(PT, p.x + (dx / dl) * Math.min(1, dl * 1.2) * m, p.y + (dy / dl) * Math.min(1, dl * 1.2) * m * 0.8, irisW, irisW * PT.h / PT.w * Math.max(0.08, blinkK), P.th, false);
+  });
+  const [mn, ms, open] = mouthState(), mp = patchPoint(P, F.mouthAt[0], F.mouthAt[1]);
+  let name = Sp.mouth, w = F.mouthW * sAvg, sy = 1;
+  if (mn === 'mouth_wavy' || mn === 'mouth_pout' || (grumpy && !open)) { name = 'mouth_pout'; w *= 0.8; }
+  else if (mn === 'mouth_o') { name = 'mouth_o'; w *= 0.55; }
+  else if (mn === 'mouth_scream') { name = 'mouth_o'; w *= 0.7; sy = Math.max(1, ms * 1.4); }
+  else if (open) { name = Sp.mouth === 'beak' ? 'beak' : Sp.laugh; w *= Sp.mouth === 'beak' ? 1.1 : 1.05; sy = Math.max(0.7, ms); }
+  else if (sleepy && Sp.mouth !== 'beak') { name = 'mouth_o'; w *= 0.35; }
+  const MT = TEX[name]; if (MT) drawQuad(MT, mp.x, mp.y + w * MT.h / MT.w * 0.15, w, w * MT.h / MT.w * sy, P.th + (st.dizzyT > 0 ? Math.sin(st.t * 12) * 0.25 : 0), false);
+  if (sleepy) { const t = toWorldP(P, P.w * 0.36, -P.h * 0.45); if (Math.random() < 0.012) spawn('zz', t.x, t.y, rr(0.05, 0.2), -0.35, 1.8, 0.2); }
 }
 
 /* ---------------- Creatures ---------------- */
@@ -415,18 +590,28 @@ const CREATURES = {
     label: 'Bonhomme', voice: 760, fm: 1, sheet: 'proto-bonhomme',
     face: { eyes: [[0.38, 0.53], [0.62, 0.53]], eyeW: 0.4, eye: 'eye_oval', iris: 'pupil_black', irisK: 0.55, mouthAt: [0.5, 0.71], mouthW: 0.32, mouth: 'mouth_smile' },
     async build() {
-      const body = await tex('b_body', '../assets/parts/proto-bonhomme/body.png'); await tex('b_hand', '../assets/parts/proto-bonhomme/hand.png'); await tex('b_foot', '../assets/parts/proto-bonhomme/foot.png');
-      this.P = makePatch(body, 1.75, 11, { kShape: 0.1, damp: 0.994, lift: 0.3 });
+      const S0 = STYLES[curStyle], set = S0.set, pre = curStyle + '_';
+      const body = await tex(pre + 'body', '../assets/parts/' + set + '/body.png'); await tex(pre + 'hand', '../assets/parts/' + set + '/hand.png'); await tex(pre + 'foot', '../assets/parts/' + set + '/foot.png');
+      if (S0.own) {
+        for (const n of ['eye_white', 'pupil', 'eye_happy', 'mouth_smile', 'mouth_open']) await tex(pre + n, '../assets/parts/' + set + '/' + n + '.png');
+        this.styleFace = { eye: pre + 'eye_white', pupil: pre + 'pupil', happy: pre + 'eye_happy', smile: pre + 'mouth_smile', open: pre + 'mouth_open' };
+      } else this.styleFace = null;
+      Object.assign(this.face, S0.face || { eyes: [[0.38, 0.53], [0.62, 0.53]], eyeW: 0.4, mouthAt: [0.5, 0.71], mouthW: 0.32 });
+      this.moves = S0.moves; this.voice = S0.voice; this.fm = S0.fm;
+      this.P = makePatch(body, S0.bw || 1.75, 11, Object.assign({ lift: 0.3 }, S0.phys));
+      this.P.rx0 = this.P.rx.slice(); this.P.ry0 = this.P.ry.slice(); this.P.L0 = this.P.links.map((l) => l[2]);
       placePatch(this.P, 0, -this.P.bottom - 0.6);
-      this.limbs = [makeLimb('b_hand', -1, 'hand', 0.42), makeLimb('b_hand', 1, 'hand', 0.42), makeLimb('b_foot', -1, 'foot', 0.46), makeLimb('b_foot', 1, 'foot', 0.46)];
-      for (const L of this.limbs) { const T = TEX[L.name]; L.h = L.w * T.h / T.w; const t = this.limbTarget(L); L.x = t.x; L.y = t.y; }
+      const lk = S0.limbK || 1;
+      this.limbs = [makeLimb(pre + 'hand', -1, 'hand', 0.42), makeLimb(pre + 'hand', 1, 'hand', 0.42), makeLimb(pre + 'foot', -1, 'foot', 0.46), makeLimb(pre + 'foot', 1, 'foot', 0.46)];
+      for (const L of this.limbs) { L.k *= lk; L.c *= Math.sqrt(lk); const T = TEX[L.name]; L.h = L.w * T.h / T.w; const t = this.limbTarget(L); L.x = t.x; L.y = t.y; }
       this.floorAt = null;
     },
     limbTarget(L) {
       const P = this.P, hw = P.w / 2, side = L.side, grabbed = pointers.size > 0 && [...pointers.values()].some((p) => p.kind === 'body');
       const flying = st.airT > 0.12 || grabbed;
       if (L.kind === 'hand') {
-        let lx = side * hw * 1.08, ly = P.h * 0.08 + (reduceMotion ? 0 : Math.sin(st.t * 2.2 + side) * 0.04), rot = side * 0.25;
+        const bnc = this.moves === 'bounce' && !reduceMotion ? Math.sin(st.t * 6.5) : 0;
+        let lx = side * hw * (1.08 + 0.06 * bnc), ly = P.h * 0.08 + (reduceMotion ? 0 : Math.sin(st.t * 2.2 + side) * 0.04) - 0.08 * bnc, rot = side * (0.25 + 0.3 * bnc);
         if (st.hideT > 0) { const e = patchPoint(P, C.face.eyes[side < 0 ? 0 : 1][0], C.face.eyes[side < 0 ? 0 : 1][1]); return { x: e.x + side * 0.06, y: e.y + 0.02, rot: P.th - side * 0.2 }; }
         if (st.clapT > 0) { const c = Math.abs(Math.sin(st.clapT * 9)); lx = side * (0.12 + c * 0.35); ly = P.h * 0.12; rot = side * 0.9; }
         else if (st.waveT > 0 && side > 0) { lx = hw * 1.0 + Math.sin(st.t * 14) * 0.12; ly = -P.h * 0.5; rot = -0.2 + Math.sin(st.t * 14) * 0.45; }
@@ -442,6 +627,18 @@ const CREATURES = {
       const p = toWorldP(P, lx, ly); return { x: p.x, y: p.y, rot: P.th * 0.4 + rot };
     },
     step(dt) {
+      const P = this.P, mv = this.moves, grabbedNow = bodyGrabs().length > 0;
+      if (mv === 'bounce' && !grabbedNow && st.walkT <= 0 && !reduceMotion) { const b = Math.sin(st.t * 6.5); P.tsy = 1 + 0.09 * b; P.tsx = 1 - 0.07 * b; }
+      else if (mv === 'float' && !grabbedNow && !reduceMotion) { const f = Math.sin(st.t * 1.6); P.tsy = 1 + 0.035 * f; P.tsx = 1 - 0.02 * f; }
+      else if (mv !== 'jelly' && st.walkT <= 0) { P.tsy = 1; P.tsx = 1; }
+      if (mv === 'clay') {
+        const c = Math.cos(-P.th), s2 = Math.sin(-P.th);
+        for (let i = 0; i < P.n; i++) {
+          if (grabbedNow) { const dx = P.x[i] - P.cx, dy = P.y[i] - P.cy; P.rx[i] += (c * dx - s2 * dy - P.rx[i]) * 0.02; P.ry[i] += (s2 * dx + c * dy - P.ry[i]) * 0.02; }
+          else { P.rx[i] += (P.rx0[i] - P.rx[i]) * 0.0025; P.ry[i] += (P.ry0[i] - P.ry[i]) * 0.0025; }
+        }
+        for (let q = 0; q < P.links.length; q++) { const l = P.links[q]; if (grabbedNow) l[2] += (Math.hypot(P.x[l[0]] - P.x[l[1]], P.y[l[0]] - P.y[l[1]]) - l[2]) * 0.03; else l[2] += (P.L0[q] - l[2]) * 0.0025; }
+      }
       if (st.walkT > 0 && !pointers.size) { st.phase += dt * 11; for (let i = 0; i < this.P.n; i++) this.P.x[i] += st.walkDir * 1.1 * dt; this.P.tsy = 1 + 0.05 * Math.sin(st.phase * 2); }
       for (const L of this.limbs) stepLimb(L, this.limbTarget(L), dt);
     },
@@ -462,6 +659,97 @@ const CREATURES = {
       st.waveT = 1.4; st.happyT = 1; sfx.hi(); return 'Coucou ! Il te fait signe.';
     },
     hug() { st.clapT = 1.2; sfx.clap(); }
+  },
+  hasard: {
+    label: 'Au hasard', voice: 760, fm: 1,
+    face: { eyes: [[0.4, 0.55], [0.6, 0.55]], eyeW: 0.3, mouthAt: [0.5, 0.7], mouthW: 0.3, mouth: 'mouth_smile' },
+    async build() {
+      const S = this.spec = tamaSpec || rollTama(); tamaSpec = null;
+      const T = await tex('tama_' + S.body, '../assets/parts/' + S.set + '/' + S.body + '.png');
+      await Promise.all([...TAMA_FACE.map((n) => tex(n, '../assets/parts/tama-yeux/' + n + '.png')), ...TAMA_MOUTH.map((n) => tex(n, '../assets/parts/tama-bouches/' + n + '.png')), ...TAMA_LIMBS.map((n) => tex(n, '../assets/parts/tama-membres/' + n + '.png'))].map((pr) => pr.catch(() => null)));
+      const shape = bodyShape(T), B = TAMA_BODIES[S.body], aspect = T.h / T.w;
+      const bw = Math.min(S.bw, 2.35 / aspect), floaty = S.limbs === 'mains' || (S.limbs === 'rien' && B.floaty);
+      this.P = makePatch(T, bw, 11, { kShape: S.kShape, damp: floaty ? 0.986 : 0.994, lift: S.limbs === 'rien' || floaty ? 0 : S.limbs === 'oiseau' ? 0.24 : 0.28, grav: floaty ? 0.35 : 1 });
+      const P = this.P; P.rx0 = P.rx.slice(); P.ry0 = P.ry.slice(); P.L0 = P.links.map((l) => l[2]);
+      placePatch(P, rr(-0.6, 0.6), -P.bottom - (floaty ? 1.0 : 0.6));
+      this.float = floaty; this.moves = S.moves; this.voice = S.voice; this.fm = rr(0.8, 1.2);
+      // face layout from the silhouette
+      const fv = Math.max(shape.top + 0.12, Math.min(shape.bottom - 0.2, (B.faceV || (shape.centroid + 0.02)) + S.faceDy));
+      const row = shape.rowAt(fv), rw = row[1] - row[0], mid = (row[0] + row[1]) / 2;
+      const eyeW = bw * rw * S.eyeK, du = rw * S.spread, mouthDv = (eyeW * (S.eyes === 'big' ? 0.95 : 1.4)) / P.h;
+      this.face = { eyes: [[mid - du, fv], [mid + du, fv]], eyeW, eyeW0: bw * rw * 0.15, mouthAt: [mid, Math.min(shape.bottom - 0.06, fv + mouthDv)], mouthW: bw * rw * (S.mouth === 'beak' ? 0.2 : 0.22), mouth: S.mouth };
+      this.face.cheeks = [[mid - du * 1.55, fv + mouthDv * 0.55], [mid + du * 1.55, fv + mouthDv * 0.55]];
+      this.shape = shape;
+      // limbs
+      const L = [];
+      if (S.limbs === 'mains-pieds' || S.limbs === 'mains') L.push(makeLimb('hand', -1, 'hand', bw * 0.2), makeLimb('hand', 1, 'hand', bw * 0.2));
+      if (S.limbs === 'mains-pieds' || S.limbs === 'pieds') L.push(makeLimb('foot', -1, 'foot', bw * 0.24), makeLimb('foot', 1, 'foot', bw * 0.24));
+      if (S.limbs === 'oiseau') L.push(makeLimb('wing', -1, 'wing', bw * 0.36), makeLimb('wing', 1, 'wing', bw * 0.36), makeLimb('bird_foot', -1, 'foot', bw * 0.2), makeLimb('bird_foot', 1, 'foot', bw * 0.2));
+      for (const l of L) { const Tl = TEX[l.name]; l.h = Tl ? l.w * Tl.h / Tl.w : l.w; if (l.kind === 'wing') { l.k = 260; l.c = 20; } const t = this.limbTarget(l); l.x = t.x; l.y = t.y; }
+      this.limbs = L;
+      this.acc = S.acc ? { name: S.acc, ang: 0, va: 0, u: shape.topU, v: shape.topV } : null;
+      this.sleepy = 0; this.calm = 0; this.taps = [];
+      this.floorAt = null; this.hopNext = rr(1.5, 3);
+    },
+    limbTarget(L) {
+      const P = this.P;
+      if (L.kind === 'wing') {
+        const flying = st.airT > 0.12 || bodyGrabs().length > 0 || st.funT > 0, side = L.side, row = this.shape.rowAt(this.face.eyes[0][1] + 0.08), hw = (row[1] - row[0]) * P.w / 2;
+        const flap = flying ? Math.sin(st.t * 26) * 0.7 : (st.happyT > 0 || st.laughT > 0 ? Math.sin(st.t * 14) * 0.5 : Math.sin(st.t * 2.5) * 0.08);
+        const p = toWorldP(P, side * (hw + L.w * 0.25), P.h * 0.02); return { x: p.x, y: p.y, rot: P.th + side * (0.25 + flap) };
+      }
+      if (L.kind === 'foot' && this.float) { const p = toWorldP(P, L.side * P.w * 0.2, P.bottom + L.h * 0.5); return { x: p.x, y: p.y, rot: 0 }; }
+      return CREATURES.bonhomme.limbTarget.call(this, L);
+    },
+    step(dt) {
+      const P = this.P;
+      CREATURES.bonhomme.step.call(this, dt);
+      if (this.float && !bodyGrabs().length) { const hy = -1.05 - P.bottom + Math.sin(st.t * 1.7) * 0.12; for (let i = 0; i < P.n; i++) P.y[i] += (hy - P.cy) * 0.0045; }
+      const A = this.acc; if (A) { const v = patchVel(P); A.va += (-(A.ang) * 90 - A.va * 6 - v.x * 2.2) * dt; A.ang += A.va * dt; A.ang = Math.max(-0.9, Math.min(0.9, A.ang)); }
+    },
+    idle(dt) {
+      const S = this.spec, P = this.P;
+      this.calm = pointers.size ? 0 : this.calm + dt;
+      const sleepy = S.trait === 'dodo' ? this.calm > 5 : this.calm > 14;
+      this.sleepy += ((sleepy ? 1 : 0) - this.sleepy) * Math.min(1, dt * 2);
+      if (st.grumpyT > 0) st.grumpyT -= dt;
+      if (this.sleepy > 0.5) return;
+      if (S.limbs === 'rien' && !this.float) {
+        this.hopNext -= dt;
+        if (this.hopNext <= 0 && !pointers.size && P.touching > 1) { this.hopNext = rr(1.2, 3.2) / S.walk; hopToward(Math.max(-wall + 0.8, Math.min(wall - 0.8, P.cx + rr(-1.4, 1.4))), 5 + S.walk); }
+        return;
+      }
+      if (this.float) { if (!pointers.size) for (let i = 0; i < P.n; i++) P.x[i] += Math.sin(st.t * 0.6 + 1) * 0.0025 * S.walk; return; }
+      st.walkNext -= dt * S.walk;
+      if (st.walkNext <= 0 && !pointers.size && st.airT <= 0) { st.walkNext = rr(3.5, 6.5); st.walkT = rr(1.0, 2.0); st.walkDir = P.cx > wall * 0.4 ? -1 : P.cx < -wall * 0.4 ? 1 : chance(0.5) ? -1 : 1; }
+      if (st.walkT > 0) { st.walkT -= dt; if (st.walkT <= 0) P.tsy = 1; }
+    },
+    draw() {
+      const P = this.P, feet = this.limbs.filter((l) => l.kind === 'foot'), wings = this.limbs.filter((l) => l.kind === 'wing'), hands = this.limbs.filter((l) => l.kind === 'hand');
+      for (const L of wings) quadW(L.name, L.x, L.y, L.w, L.rot, L.side > 0);
+      for (const L of feet) quadW(L.name, L.x, L.y, L.w, L.rot, L.side > 0);
+      const A = this.acc;
+      if (A && A.name === 'halo') { const t = toWorldP(P, (A.u - 0.5) * P.w, -P.h * 0.5 + (A.v - 0.5) * 0 - 0.22 + Math.sin(st.t * 2.4) * 0.04); quadW('halo', t.x, t.y, P.w * 0.5, P.th * 0.5 + A.ang * 0.3, false); }
+      curHue = this.spec.hue; drawPatch(P); curHue = 0;
+      if (A && A.name !== 'halo') {
+        const base = patchPoint(P, A.u, Math.min(0.98, A.v + 0.03)), Ta = TEX[A.name];
+        if (Ta) { const w = P.w * (A.name === 'bow' ? 0.42 : 0.26), h = w * Ta.h / Ta.w, a = P.th + A.ang, piv = A.name === 'bow' ? 0.1 : 0.48;
+          drawQuad(Ta, base.x + Math.sin(a) * h * piv, base.y - Math.cos(a) * h * piv, w, h, a, false); }
+      }
+      drawTamaFace(P);
+      for (const L of hands) quadW(L.name, L.x, L.y, L.w, L.rot, L.side > 0);
+    },
+    tap(zone) {
+      const now = performance.now(), S = this.spec; this.calm = 0; this.sleepy = 0;
+      this.taps = this.taps.filter((t) => now - t < 1600); this.taps.push(now);
+      if (this.taps.length >= (S.trait === 'ronchon' ? 2 : 4)) { this.taps = []; st.grumpyT = 2.2; sfx.hmpf(); this.P.vsx += 4; return S.name + ' boude : arrête de le tripoter !'; }
+      const hasHands = this.limbs.some((l) => l.kind === 'hand');
+      if (zone === 'eye') { if (hasHands && S.trait === 'timide') { st.hideT = 1.6; return S.name + ' se cache, tout timide.'; } st.pokeT = 0.5; sfx.poke(); return 'Aïe, pas dans l’œil !'; }
+      if (zone === 'belly') { st.laughT = 1.3; if (hasHands) { st.clapT = 1.0; sfx.clap(); } sfx.giggle(); if (!this.float) hop(4); return S.name + ' rigole !'; }
+      if (zone === 'head') { st.happyT = 1.2; sfx.boing(1.1); this.P.vsy -= 3; return 'Boing ! Une caresse sur la tête.'; }
+      if (hasHands) st.waveT = 1.4; st.happyT = 1; sfx.hi(); return 'Coucou, c’est ' + S.name + ' !';
+    },
+    hug() { st.happyT = 1.2; if (this.limbs.some((l) => l.kind === 'hand')) { st.clapT = 1; sfx.clap(); } }
   },
   poulpe: {
     label: 'Poulpe', voice: 600, fm: 0.85, sheet: 'proto-poulpe',
@@ -649,6 +937,7 @@ function frame(now) {
     while (accum >= DT && n < 6) { time += DT; stepPatch(C.P, DT, bodyGrabs()); C.step(DT); accum -= DT; n++; }
     if (n === 6) accum = 0;
     updateState(dt); C.idle(dt); stepFx(dt);
+    if (lcd.on) lcdBegin();
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(loc.scale, (U * dpr * 2) / canvas.width, -(U * dpr * 2) / canvas.height);
     gl.uniform2f(loc.off, (ox * dpr * 2) / canvas.width - 1, 1 - (oy * dpr * 2) / canvas.height);
@@ -656,6 +945,7 @@ function frame(now) {
     const hgt = clamp01(-(low - floorAt(P.cx)) / 2), sw = (maxX - minX) * (1 - hgt * 0.35) * 1.1;
     if (!C.plate) quadW('shadow', P.cx, 0.01, sw, 0, false, 1 - hgt * 0.7, 0.9);
     C.draw(); drawFx();
+    if (lcd.on) lcdEnd();
   }
   requestAnimationFrame(frame);
 }
@@ -663,20 +953,35 @@ let last = performance.now(), accum = 0;
 
 /* ---------------- UI ---------------- */
 const chipsEl = document.getElementById('chips');
+const stylesEl = document.getElementById('styles');
+for (const key of Object.keys(STYLES)) {
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.s = key; b.textContent = STYLES[key].label; b.setAttribute('aria-pressed', String(key === curStyle));
+  b.addEventListener('click', async () => {
+    audio(); curStyle = key;
+    await choose('bonhomme');
+    const S0 = STYLES[key];
+    setStatus(S0.label + ' : ' + { jelly: 'tout en gelée, ça tremblote.', plush: 'tout doux, ça s’écrase sans rebondir.', float: 'léger comme une bulle de peinture.', bounce: 'il swingue en rythme, comme dans les vieux dessins animés.', clay: 'il garde la forme qu’on lui donne, puis revient doucement.', toy: 'jouet dur et rebondissant.' }[S0.moves], 2600);
+    sfx.hi();
+  });
+  stylesEl.appendChild(b);
+}
 async function choose(key) {
   const def = CREATURES[key];
   setStatus('Chargement…');
   pointers.clear(); fx.length = 0;
   try { await def.build(); } catch (e) { setStatus('Il manque des images pour ' + def.label + '.'); console.error(e); return; }
   C = def; VOICE = def.voice; FM = def.fm;
-  for (const k of ['happyT', 'laughT', 'pokeT', 'dizzyT', 'loveT', 'airT', 'hideT', 'waveT', 'clapT', 'inkT', 'tentWaveT', 'funT', 'walkT']) st[k] = 0;
+  stylesEl.hidden = key !== 'bonhomme';
+  for (const b of stylesEl.children) b.setAttribute('aria-pressed', String(b.dataset.s === curStyle));
+  for (const k of ['happyT', 'laughT', 'pokeT', 'dizzyT', 'loveT', 'airT', 'hideT', 'waveT', 'clapT', 'inkT', 'tentWaveT', 'funT', 'walkT', 'grumpyT']) st[k] = 0;
   for (const b of chipsEl.children) b.setAttribute('aria-pressed', String(b.dataset.k === key));
+  if (key === 'hasard') { const S = def.spec; idleText = S.name + ', ' + TRAITS[S.trait].label + '. Touche encore « Au hasard » pour un autre.'; setStatus(idleText); return; }
   idleText = { bonhomme: 'Touche-le : il salue, se cache les yeux, applaudit.', poulpe: 'Attrape un tentacule, ou touche ses yeux…', flan: 'Tapote le flan, écrase-le, lance-le !' }[key];
   setStatus(idleText);
 }
 for (const key of Object.keys(CREATURES)) {
   const b = document.createElement('button'); b.type = 'button'; b.dataset.k = key; b.textContent = CREATURES[key].label; b.setAttribute('aria-pressed', 'false');
-  b.addEventListener('click', () => { audio(); choose(key); });
+  b.addEventListener('click', () => { audio(); if (key === 'hasard') tamaSpec = null; choose(key); });
   chipsEl.appendChild(b);
 }
 document.getElementById('bHop').addEventListener('click', () => { audio(); if (C) { hop(6); sfx.hi(); setStatus('Hop !', 1000); } });
@@ -687,17 +992,22 @@ document.getElementById('bHug').addEventListener('click', () => {
   for (let k = 0; k < 4; k++) { const t = toWorldP(P, rr(-0.4, 0.4), -P.h * 0.55); spawn('heart', t.x, t.y, rr(-0.3, 0.3), rr(-1.1, -0.7), 1.3, 0.22); }
   sfx.hi(); setStatus('Gros câlin !', 1600);
 });
+document.getElementById('bLcd').addEventListener('click', (e) => { audio(); lcd.on = !lcd.on; e.currentTarget.setAttribute('aria-pressed', String(lcd.on)); setStatus(lcd.on ? 'Écran LCD : comme une vieille console de poche.' : 'Retour en couleurs.', 1800); });
 document.getElementById('bFun').addEventListener('click', () => { audio(); if (!C) return; st.funT = 2.4; C.P.vsy -= 5; sfx.giggle(); setStatus('Il fait le fou !', 1800); });
 
 (async () => {
   new ResizeObserver(resize).observe(stage); resize();
   canvasTex('shadow', 128, 64, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(120,40,80,0.35)'); gr.addColorStop(1, 'rgba(120,40,80,0)'); g.fillStyle = gr; g.save(); g.scale(1, h / w); g.beginPath(); g.arc(w / 2, w / 2, w / 2, 0, Math.PI * 2); g.restore(); g.fill(); });
+  canvasTex('zz', 64, 64, (g) => { g.font = '700 54px Fredoka, Nunito, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 8; g.strokeStyle = '#FFFFFF'; g.strokeText('z', 32, 34); g.fillStyle = '#2E3160'; g.fillText('z', 32, 34); });
   canvasTex('ink', 64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(45,25,60,0.9)'); gr.addColorStop(0.7, 'rgba(60,35,80,0.5)'); gr.addColorStop(1, 'rgba(60,35,80,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
   canvasTex('caramel', 64, 64, (g) => { g.fillStyle = '#B5651D'; g.beginPath(); g.moveTo(32, 4); g.bezierCurveTo(52, 30, 54, 60, 32, 60); g.bezierCurveTo(10, 60, 12, 30, 32, 4); g.fill(); g.fillStyle = 'rgba(255,255,255,0.6)'; g.beginPath(); g.arc(25, 40, 6, 0, Math.PI * 2); g.fill(); });
   await Promise.all(Object.entries(FACE_FILES).map(([n, set]) => tex(n, '../assets/parts/' + set + '/' + n + '.png').catch(() => null)));
   await choose('bonhomme');
   requestAnimationFrame(frame);
 })();
+window.__st = st;
+window.__roll = (o) => { tamaSpec = Object.assign(rollTama(), o || {}); return choose('hasard').then(() => C.spec); };
+window.__lcd = (v) => { lcd.on = v; };
 window.__p = () => ({ C: C && C.label, n: C && C.P && C.P.n, tris: C && C.P && C.P.idx.length / 3, cx: C && C.P && C.P.cx, cy: C && C.P && C.P.cy, U, ox, oy, st: { dizzy: st.dizzyT, air: st.airT, stretch: st.stretch, squash: st.squash } });
 }
 </script>
