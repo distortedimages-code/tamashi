@@ -1,0 +1,19 @@
+{
+  "title": "Vinyle : corps en gelée (2)",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-vinyle",
+  "parts": [
+    "j_blob",
+    "j_pear",
+    "j_cloud",
+    "j_pudding",
+    "j_bell",
+    "j_peanut",
+    "j_wobble",
+    "j_gem"
+  ],
+  "prompt": "A sprite sheet of 8 different jelly-candy bodies for cute vinyl-toy creatures. Each body is a glossy gummy jelly that looks translucent: lighter and see-through near the edges, with a deeper, darker, denser zone inside, a sprinkle of tiny glitter flakes suspended in the jelly, and a few small translucent bits floating inside (no air bubbles at all). Each body is shown alone, front view, with NO face at all (no eyes, no mouth, no blush), NO arms and NO legs. Keep a calm area in the middle for the face. Keep the thick outline. Everything must stay cute, funny and friendly, never spooky. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Jelly blob: an irregular cheerful blob with a wavy outline, grape purple jelly with a darker core and pink glitter.\n2. Jelly pear: a pear shape with a tiny stem, apple green jelly with gold flakes.\n3. Jelly cloud: a puffy cloud of round bumps, sky blue jelly with a deeper blue centre and white glitter.\n4. Jelly pudding: a tall wobbly jelly mould shape with ridges, cherry red jelly with darker stripes.\n\nBottom row, left to right:\n5. Jelly bell: a bell-shaped dome, tangerine jelly with tiny translucent orange bits inside.\n6. Jelly peanut: a peanut shape with a soft waist, caramel jelly with a darker core.\n7. Jelly wobble: a tall rounded shape leaning a little to one side as if wobbling, cola brown jelly with a lighter edge and glitter.\n8. Jelly gem: a chubby rounded gem shape with soft facets, turquoise jelly with a deeper centre and sparkles."
+}

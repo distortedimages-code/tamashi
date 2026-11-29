@@ -1,0 +1,19 @@
+{
+  "title": "Vinyle : 8 types de mains",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-vinyle",
+  "parts": [
+    "h_glove",
+    "h_mitten",
+    "h_nub",
+    "h_three",
+    "h_jelly",
+    "h_baby",
+    "h_balloon",
+    "h_star"
+  ],
+  "prompt": "A sprite sheet of 8 different kinds of single cartoon hands for cute vinyl-toy creatures. Every hand is open, palm facing the viewer, pointing up, with the thumb on the right side, drawn alone. Everything must stay cute, funny and friendly, never spooky. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Glove: a chunky white four-finger cartoon glove.\n2. Mitten: a round knitted-looking mitten with a thumb, sky blue.\n3. Nub: a simple round little hand like a soft ball with a tiny thumb bump, pale peach.\n4. Three fingers: a cartoon hand with three round fingers and a thumb, lemon yellow.\n\nBottom row, left to right:\n5. Jelly hand: a translucent gummy hand with four round fingers, pink jelly with glitter.\n6. Baby hand: a chubby baby hand with dimpled knuckles and five tiny fingers, rosy.\n7. Balloon hand: an inflated, puffy, shiny hand like a balloon, mint green with a little knot at the wrist.\n8. Star hand: a soft rounded five-pointed star used as a hand, orange."
+}

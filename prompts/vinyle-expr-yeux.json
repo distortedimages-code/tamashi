@@ -1,0 +1,19 @@
+{
+  "title": "Vinyle : yeux expressifs",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-vinyle",
+  "parts": [
+    "eye_heart",
+    "eye_star",
+    "eye_squeeze",
+    "eye_cry",
+    "eye_teary",
+    "eye_bored",
+    "eye_sparkle",
+    "eye_closed"
+  ],
+  "prompt": "A sprite sheet of separate expressive eye stickers for cute vinyl-toy creatures. Each sticker is ONE single eye (never a pair). Everything must stay cute, funny and friendly, never spooky. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Heart eye: one glossy red heart used as an eye.\n2. Star eye: one glossy yellow five-pointed star used as an eye.\n3. Squeezed eye: one tightly closed eye drawn as a thick '>' chevron.\n4. Crying eye: one closed eye, a thick downward arch, with a stream of light-blue tears.\n\nBottom row, left to right:\n5. Teary eye: one huge glossy eye brimming with tears, black with several white highlights and a wobbly blue tear line at the bottom.\n6. Bored eye: one eye with a flat heavy eyelid covering the top half, black pupil peeking below.\n7. Sparkly eye: one big kawaii eye, dark with a big white highlight, a small one and a tiny pink glint.\n8. Content eye: one closed eye drawn as a short thick flat line."
+}

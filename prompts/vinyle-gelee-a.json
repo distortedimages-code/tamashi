@@ -1,0 +1,19 @@
+{
+  "title": "Vinyle : corps en gelée (1)",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-vinyle",
+  "parts": [
+    "j_drop",
+    "j_cube",
+    "j_bear",
+    "j_heart",
+    "j_star",
+    "j_mochi",
+    "j_bean",
+    "j_egg"
+  ],
+  "prompt": "A sprite sheet of 8 different jelly-candy bodies for cute vinyl-toy creatures. Each body is a glossy gummy jelly that looks translucent: lighter and see-through near the edges, with a deeper, darker, denser zone inside, a sprinkle of tiny glitter flakes suspended in the jelly, and a few small translucent bits floating inside (no air bubbles at all). Each body is shown alone, front view, with NO face at all (no eyes, no mouth, no blush), NO arms and NO legs. Keep a calm area in the middle for the face. Keep the thick outline. Everything must stay cute, funny and friendly, never spooky. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Jelly drop: a plump drop shape with a soft point on top, raspberry red jelly with a darker core and gold glitter.\n2. Jelly cube: a wobbly rounded cube, lime green jelly with little translucent fruit pieces inside.\n3. Jelly round body with two small round ear bumps on top, orange jelly with a darker belly zone and white glitter.\n4. Jelly heart: a chubby heart, pink jelly with a deeper magenta core and silver glitter.\n\nBottom row, left to right:\n5. Jelly star: a fat five-pointed star with very rounded tips, lemon jelly with tiny star-shaped sprinkles inside.\n6. Jelly mochi: a soft flattened round dome, peach jelly with a darker swirl inside.\n7. Jelly bean: a big upright jelly bean, blueberry blue with a darker centre and rainbow glitter.\n8. Jelly egg: an upright egg, clear mint jelly with a darker yellow-green yolk-like zone in the middle."
+}

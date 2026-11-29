@@ -1,0 +1,19 @@
+{
+  "title": "Vinyle : gestes du gant",
+  "size": "1536x1024",
+  "rows": 2,
+  "cols": 4,
+  "grid": true,
+  "style": "style-vinyle",
+  "parts": [
+    "g_fist",
+    "g_point",
+    "g_peace",
+    "g_thumbs",
+    "g_ok",
+    "g_spread",
+    "g_side",
+    "g_cup"
+  ],
+  "prompt": "A sprite sheet of 8 gestures of the same chunky white four-finger cartoon glove hand, a right hand seen from the front, pointing up, with the thumb on the right side, each gesture drawn alone. Same size and style for all eight. Everything must stay cute, funny and friendly, never spooky. Arrange exactly 8 parts in a neat grid of 2 rows and 4 columns, evenly spaced, each centred in its own cell, in this exact order.\n\nTop row, left to right:\n1. Fist: a closed round fist.\n2. Pointing: the index finger pointing straight up, other fingers folded.\n3. Peace sign: index and middle fingers up in a V.\n4. Thumbs up: a fist with the thumb pointing up.\n\nBottom row, left to right:\n5. OK sign: thumb and index finger touching in a circle, other fingers up.\n6. Jazz hand: all fingers spread wide open.\n7. Side hand: a flat open hand seen from the side, as for clapping.\n8. Cupped hand: an open hand slightly cupped as if holding something small."
+}
